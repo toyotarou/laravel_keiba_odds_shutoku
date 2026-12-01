@@ -195,6 +195,12 @@ class AdminController extends Controller
      */
     public function changeAdmin(Request $request)
     {
+        // @ANCHOR-20261201-ADMIN-GUARD  管理者の user_id とパスワードをサーバで確かめる（豊田さん 12/1）
+        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・eternal にできてしまうため
+        if ($error = $this->memberAdminCheck($request)) {
+            return $error;
+        }
+
         $id      = $request->input('id');
         $isAdmin = $request->input('is_admin');
 
@@ -216,6 +222,12 @@ class AdminController extends Controller
      */
     public function changeDelete(Request $request)
     {
+        // @ANCHOR-20261201-ADMIN-GUARD  管理者の user_id とパスワードをサーバで確かめる（豊田さん 12/1）
+        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・eternal にできてしまうため
+        if ($error = $this->memberAdminCheck($request)) {
+            return $error;
+        }
+
         $id       = $request->input('id');
         $isDelete = $request->input('is_delete');
         
@@ -241,6 +253,12 @@ class AdminController extends Controller
      */
     public function changeCourse(Request $request)
     {
+        // @ANCHOR-20261201-ADMIN-GUARD  管理者の user_id とパスワードをサーバで確かめる（豊田さん 12/1）
+        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・eternal にできてしまうため
+        if ($error = $this->memberAdminCheck($request)) {
+            return $error;
+        }
+
         $id     = (int) $request->input('id');
         $course = (string) $request->input('course');
 
@@ -301,6 +319,12 @@ class AdminController extends Controller
      */
     public function changePushNotifierUserDelete(Request $request)
     {
+        // @ANCHOR-20261201-ADMIN-GUARD  管理者の user_id とパスワードをサーバで確かめる（豊田さん 12/1）
+        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・eternal にできてしまうため
+        if ($error = $this->memberAdminCheck($request)) {
+            return $error;
+        }
+
         $id       = $request->input('id');
         $isDelete = $request->input('is_delete');
         

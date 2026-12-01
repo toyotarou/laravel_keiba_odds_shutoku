@@ -183,9 +183,10 @@ Route::get('getHorseOddsFinderAiAnalysisRecord2', [AiController::class, 'getHors
 // ログインユーザー一覧を返す（管理画面用・機密情報除外）
 Route::get('getHorseOddsFinderLoginUsers', [AdminController::class, 'getHorseOddsFinderLoginUsers']);
 // ユーザーの管理者権限を変更する（管理画面用）
-Route::post('changeAdmin', [AdminController::class, 'changeAdmin']);
+// 20261201 管理者のパスワードを確かめるので、changeCourse と同じく送る回数を制限する（豊田さん）
+Route::post('changeAdmin', [AdminController::class, 'changeAdmin'])->middleware('throttle:30,1,member_admin');
 // ユーザーの削除フラグを変更する（管理画面用・論理削除）
-Route::post('changeDelete', [AdminController::class, 'changeDelete']);
+Route::post('changeDelete', [AdminController::class, 'changeDelete'])->middleware('throttle:30,1,member_admin');   // 20261201 回数制限（豊田さん）
 // @ANCHOR-20261201-COURSE-CHANGE  ユーザーのコース（standard / medium / premium / eternal）を変更する（管理画面用・利用者リスト）
 Route::post('changeCourse', [AdminController::class, 'changeCourse'])->middleware('throttle:30,1,member_admin');
 // @ANCHOR-20261201-MEMBER-NUMBER  会員番号の発行・パスワードを戻す・発行した会員番号の一覧（管理者の user_id とパスワードをサーバで確かめる）
@@ -197,7 +198,7 @@ Route::get('getPasswordResetRequestCount', [AdminController::class, 'getPassword
 // プッシュ通知サブスクリプション一覧を返す（管理画面用）
 Route::get('getHorseOddsFinderPushSubscriptions', [AdminController::class, 'getHorseOddsFinderPushSubscriptions']);
 // プッシュ通知サブスクリプションの削除フラグを変更する（管理画面用・論理削除で通知停止）
-Route::post('changePushNotifierUserDelete', [AdminController::class, 'changePushNotifierUserDelete']);
+Route::post('changePushNotifierUserDelete', [AdminController::class, 'changePushNotifierUserDelete'])->middleware('throttle:30,1,member_admin');   // 20261201 回数制限（豊田さん）
 // 各テーブルの日付別レコード件数を返す（バッチ処理のデータ投入状況確認用）
 Route::get('getHorseOddsFinderSummaryTableCount', [AdminController::class, 'getHorseOddsFinderSummaryTableCount']);
 // 開発者向けプッシュ通知の送信ログ一覧を返す
