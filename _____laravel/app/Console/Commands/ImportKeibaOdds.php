@@ -503,7 +503,12 @@ $timing    = ($diff === $timings[0]) ? Constants::ODDS_DB_FIRST : (($diff === 0)
                         //   AI予想（約1分）が終わるまでこのオッズ取得が止まっていた。
                         //   その結果、取得監査の available_at が情報上限（6分前＋30秒）を過ぎ、
                         //   全レースで COLLECTION_AUDIT_MISSING になっていた（10/31 laravel.log）。
-                        '(cd %s && nohup %s artisan keiba:ai-analysis-compensate --quiet-skip >> %s 2>&1) > /dev/null 2>&1 &',
+                        // '(cd %s && nohup %s artisan keiba:ai-analysis-compensate --quiet-skip >> %s 2>&1) > /dev/null 2>&1 &',   // 旧（20261201）
+                        // @ANCHOR-20261201-PREWARM-AS-APACHE  cron（importOdds）は centos で動くので、裏で起こす補完も centos のままでした。
+                        //   centos がキャッシュのフォルダを作ると、apache（画面のAPI）がその中にファイルを作れず、
+                        //   11/29 10:49〜10:59 に画面のAPIが「Unable to create lockable file」で失敗し続けました（f3 が centos の持ち物）。
+                        //   cron の補完と同じく sudo -u apache で起こします（crontab の「※sudo -u apache 必須」と同じ理由）。
+                        '(cd %s && nohup sudo -u apache %s artisan keiba:ai-analysis-compensate --quiet-skip >> %s 2>&1) > /dev/null 2>&1 &',
                         escapeshellarg(base_path()),
                         escapeshellarg(PHP_BINARY),
                         escapeshellarg(storage_path('logs/aiPrewarm.log'))
