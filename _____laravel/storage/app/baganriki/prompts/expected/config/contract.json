@@ -141,14 +141,14 @@
     "rule": "全帯：次点の E5 が最後の候補の E5 を上回り、かつ次点の p5_raw が次点自身の p0_5 を上回るとき SWAP。E3 は使わない"
   },
   "system_file_sha256": {
-    "prompt_1st.txt": "168ffae16878962560ec0a81b8d64d22365d50dcd1026ea275d115e781d91dea",
-    "prompt_2nd.txt": "5a6d51be975c2c74fd3a2f902e578b9d4d2e56fe53341e3e59cb0cf06d0b8a34",
+    "prompt_1st.txt": "6c876d16a5993cada7a4d22390a39c978e06a6a0e7a18bf08d70653b967d18f7",
+    "prompt_2nd.txt": "ef11a5494e804ed75e4611cc7d8662ac89a0bd0fd3ceca2517710871ffa770ce",
     "SOURCE_TABLE_V1_ADDENDUM_V2.txt": "0b1327bcfa17ecb96a3a22b3519229f29c56d2fa4537782ed0517d9b82d2cce5",
     "SOURCE_DICT_V3_ADDENDUM_V1.txt": "7abcebd6cb483837c5d1b27104645a892583e4a02fce784f4de25b86345d17ad"
   },
   "score_evidence_policy": "W2_R14_SCORE_MATERIALS_V1",
   "family_evidence_policy": "W2_R14_FAMILY_MATERIALS_V1",
-  "active_text_revision": "E5_SCORE8_R5_20261125_02",
+  "active_text_revision": "E5_SCORE8_R5_20261130_03",
   "archived_text_revisions": {
     "ORIGINAL_R15_18": {
       "prompt_1st.txt": "fc73c229618a7d2ba1c5462bddafaa08b61a760395c0b165d325914b187660fb",
@@ -194,6 +194,12 @@
       "prompt_2nd.txt": "fb25d2d2d1c39416a960f01614e9fecb2b45ec17ec4691bcf1c4d981470f6725",
       "SOURCE_TABLE_V1_ADDENDUM_V2.txt": "0b1327bcfa17ecb96a3a22b3519229f29c56d2fa4537782ed0517d9b82d2cce5",
       "SOURCE_DICT_V3_ADDENDUM_V1.txt": "7edbaa488e098fe21c5458daf5daf2ac6f2ae9ee7cf6bf439b1c65195b376a49"
+    },
+    "E5_SCORE8_R5_20261125_02": {
+      "prompt_1st.txt": "168ffae16878962560ec0a81b8d64d22365d50dcd1026ea275d115e781d91dea",
+      "prompt_2nd.txt": "5a6d51be975c2c74fd3a2f902e578b9d4d2e56fe53341e3e59cb0cf06d0b8a34",
+      "SOURCE_TABLE_V1_ADDENDUM_V2.txt": "0b1327bcfa17ecb96a3a22b3519229f29c56d2fa4537782ed0517d9b82d2cce5",
+      "SOURCE_DICT_V3_ADDENDUM_V1.txt": "7abcebd6cb483837c5d1b27104645a892583e4a02fce784f4de25b86345d17ad"
     }
   },
   "validation_contract_revision": "w2-r15.21",
@@ -221,6 +227,10 @@
     "E5_SCORE8_R5_20261125_02": {
       "1st": "SOURCE_DICT_V3",
       "2nd": "SOURCE_TABLE_V1"
+    },
+    "E5_SCORE8_R5_20261130_03": {
+      "1st": "SOURCE_DICT_V3",
+      "2nd": "SOURCE_TABLE_V1"
     }
   },
   "race_metrics_policy": {
@@ -239,7 +249,8 @@
       "COMPACT_TEXT_20261109_06": "RACE_METRICS_SELECTION_V1",
       "COMPACT_TEXT_20261124_07": false,
       "E5_SCORE8_R5_20261125": false,
-      "E5_SCORE8_R5_20261125_02": false
+      "E5_SCORE8_R5_20261125_02": false,
+      "E5_SCORE8_R5_20261130_03": false
     },
     "producer_by_text_revision": {
       "COMPACT_TEXT_20261109_04": "1st",
@@ -247,7 +258,8 @@
       "COMPACT_TEXT_20261109_06": "1st",
       "COMPACT_TEXT_20261124_07": "server",
       "E5_SCORE8_R5_20261125": "server",
-      "E5_SCORE8_R5_20261125_02": "server"
+      "E5_SCORE8_R5_20261125_02": "server",
+      "E5_SCORE8_R5_20261130_03": "server"
     }
   },
   "role_wire_format": {
@@ -270,7 +282,8 @@
     "COMPACT_TEXT_20261109_06": "baganriki-post-slot-grace-v2-early",
     "COMPACT_TEXT_20261124_07": "baganriki-post-slot-grace-v2-early",
     "E5_SCORE8_R5_20261125": "baganriki-post-slot-grace-v2-early",
-    "E5_SCORE8_R5_20261125_02": "baganriki-post-slot-grace-v2-early"
+    "E5_SCORE8_R5_20261125_02": "baganriki-post-slot-grace-v2-early",
+    "E5_SCORE8_R5_20261130_03": "baganriki-post-slot-grace-v2-early"
   },
   "early_freeze_policy": {
     "id": "EARLY_AFTER_SLOT6_V1",
@@ -317,7 +330,8 @@
     "text_revisions": [
       "COMPACT_TEXT_20261124_07",
       "E5_SCORE8_R5_20261125",
-      "E5_SCORE8_R5_20261125_02"
+      "E5_SCORE8_R5_20261125_02",
+      "E5_SCORE8_R5_20261130_03"
     ],
     "display_from_race_date": "2026-11-28",
     "wave_level": "レースの型の点数 S=2*X1+X2+X3+X4+X5+X6-2*Z。0以下=1、1=2、2〜3=3、4〜5=4、6以上=5。不明の信号があれば点数の下限〜上限を残し、段階がまたがれば低い方を暫定",
@@ -369,5 +383,10 @@
     "（11/25 追記）なるの元ファイル（馬眼力_プレミア_8項目86点_E5専用_エンジニア用.zip）を受け取り、本文3つ（prompt_1st・prompt_2nd・common_prompt）と付録2つ、schemas/e5_score8/ の output_schema.json・recovery_schema.json を、ZIPのファイルそのものに置き換えた。本文の版は E5_SCORE8_R5_20261125_02",
     "E5_SCORE8_R5_20261125（PDFから取り出した本文。空白以外は _02 と同じ）は prompts/versions/E5_SCORE8_R5_20261125/ に保存。11/25 の非公開試験（世代900）の再現に使う",
     "E5専用版の expected_v01.rows から E3・p3_raw・p0_3 を外した（入力の形 schemas/e5_score8/input_schema.json と、入力の検査も合わせた）"
+  ],
+  "local_changes_20261130": [
+    "1st・2nd の本文の先頭に「このサービスと依頼の説明」（5行）を足した版を E5_SCORE8_R5_20261130_03 とした。規則の本体は変えていない。11/28 東京3R で 1st が「出典が確かめられない」「購入に関わる」として評価を断ったための対策（豊田さん 11/30 決定、なるさんには報告で伝える）",
+    "直前の本文（E5_SCORE8_R5_20261125_02）は prompts/versions/E5_SCORE8_R5_20261125_02/ に保管し、archived_text_revisions に登録した。11/30 までに凍結したレースは、その版のまま検査・再現できる",
+    "版ごとの設定（initial_transport・race_metrics_policy・time_contract_by_text_revision・server_race_metrics_policy）は _02 と同じ値を _03 にも入れた"
   ]
 }

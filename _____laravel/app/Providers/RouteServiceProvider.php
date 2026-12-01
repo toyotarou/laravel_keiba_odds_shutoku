@@ -58,7 +58,12 @@ class RouteServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', function (Request $request) {
             // return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
-            return Limit::perMinute(300)->by(optional($request->user())->id ?: $request->ip());
+            // return Limit::perMinute(300)->by(optional($request->user())->id ?: $request->ip());   // 旧（20261201 まで）
+            // @ANCHOR-20261201-API-RATE-LIMIT  11/28 東京9R「予期せぬエラーが発生しました」の原因。
+            //   よっしーさんのiPhone（iCloudプライベートリレー経由のIP）が、AI予想の待ち受けと画面の読み直しで
+            //   1分に300回を超え、14:11:52〜14:12:20 に全APIが 429（回数制限）になって画面がエラーになった（公開の締切 14:12:30 の直前）。
+            //   プライベートリレーのIPは他の人と共有されることもあるので、上限を1分1200回に上げる。
+            return Limit::perMinute(1200)->by(optional($request->user())->id ?: $request->ip());
         });
     }
 }

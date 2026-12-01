@@ -68,7 +68,7 @@ final class BaganrikiMetricsSelection
     public static function frozenSpecCheck(object $snapshot,array $seed):array
     {
         if (self::$force===true) return ['ok'=>true,'reason'=>null,'frozen_spec'=>null,'test_force'=>true];
-        $row=\DB::table('baganriki_audit_events')->where('snapshot_id',(int)$snapshot->id)->where('kind',self::SPEC_EVENT)->orderBy('id')->get();
+        $row=\DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id',(int)$snapshot->id)->where('kind',self::SPEC_EVENT)->orderBy('id')->get();
         if (count($row)!==1) return ['ok'=>false,'reason'=>count($row)===0?'SPEC_NOT_FROZEN':'SPEC_DUPLICATE','frozen_spec'=>null];
         $spec=json_decode((string)$row[0]->diagnostics,true);
         if (!is_array($spec)) return ['ok'=>false,'reason'=>'SPEC_NOT_FROZEN','frozen_spec'=>null];

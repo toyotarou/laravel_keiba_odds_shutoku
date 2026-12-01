@@ -251,6 +251,8 @@ class ImportKeibaSchedule extends Command
                 'dist'        => $r['dist']        ?? 0,
                 'inner_outer' => $r['inner_outer'] ?? null,
                 'grade'       => $r['grade']       ?? null,
+                // @ANCHOR-20261130-RACE-CONDITION  レースの条件（例「3歳以上2勝クラス」）。races に race_condition 列を足してから入れる
+                'race_condition' => $r['race_condition'] ?? null,
             ], $racesFiltered);
 
             $horsesRows = array_map(fn($r) => [

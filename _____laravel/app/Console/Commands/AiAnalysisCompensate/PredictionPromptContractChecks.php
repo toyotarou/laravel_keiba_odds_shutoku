@@ -856,7 +856,7 @@ trait PredictionPromptContractChecks
     private function runAcquisitionAuditCheck(): void
     {
         self::loadPredictionClasses();
-        $T = 'baganriki_acquisition_batches';
+        $T = 't_horse_odds_finder_acquisition_batches';
         $this->info('════════════════════════════════════════════════════════');
         $this->info(' 新方式 取得監査の記録の確認（DBへ残る書き込みは0件）');
         $this->info('════════════════════════════════════════════════════════');

@@ -27,7 +27,7 @@ final class BaganrikiRaceState
     public static function roleResponseVersion(int $snapshotId, string $role): string
     {
         $parts = [];
-        $rows = \DB::table('baganriki_ai_attempts')
+        $rows = \DB::table('t_horse_odds_finder_ai_attempts')
                   ->where('snapshot_id', $snapshotId)
                   ->where('role', $role)
                   ->orderBy('attempt_no')
@@ -55,7 +55,7 @@ final class BaganrikiRaceState
                                                ?int $nowUs = null): array
     {
         $out = ['marked' => false, 'version' => null, 'already' => false];
-        if (!\Schema::hasTable('baganriki_audit_events')) { return $out; }
+        if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) { return $out; }
 
         $ver = AiController::roleResponseVersion($snapshotId, $role);
         $out['version'] = $ver;
@@ -64,8 +64,8 @@ final class BaganrikiRaceState
         $cur = AiController::roleSettled($snapshotId, $role);
         if ($cur['settled']) { $out['already'] = true; return $out; }
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
-        $live = \DB::table('baganriki_live_states')
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
+        $live = \DB::table('t_horse_odds_finder_live_states')
                   ->where('snapshot_id', $snapshotId)->first();
         $now  = $nowUs !== null ? $nowUs : BaganrikiWorker::nowUs();
 
@@ -95,7 +95,7 @@ final class BaganrikiRaceState
     {
         $out = ['settled' => false, 'version' => null, 'found' => 0, 'stale' => 0,
                 'by' => null];
-        if (!\Schema::hasTable('baganriki_audit_events')) {
+        if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) {
             // 監査表が無い環境では、印で待たせません（従来どおりの数え方）
             $out['settled'] = true;
             return $out;
@@ -115,13 +115,13 @@ final class BaganrikiRaceState
         //   遅れます。公開期限は応答期限の30秒後しかありません。
         //   なので「採るものが無い」ことを確定として数えます。
         //   RECEIVED のときは<b>数えません</b>。それが010の2-4です。
-        $f = \DB::table('baganriki_ai_attempts')
+        $f = \DB::table('t_horse_odds_finder_ai_attempts')
                ->where('snapshot_id', $snapshotId)->where('role', $role)
                ->where('attempt_no', BaganrikiWorker::FIRST)->first();
         if ($f !== null
             && in_array((string) $f->status,
                         [BaganrikiWorker::FAILED, BaganrikiWorker::UNKNOWN], true)) {
-            $x = \DB::table('baganriki_ai_attempts')
+            $x = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('snapshot_id', $snapshotId)->where('role', $role)
                    ->where('attempt_no', BaganrikiWorker::FIX)->first();
             if ($x === null
@@ -133,7 +133,7 @@ final class BaganrikiRaceState
             }
         }
 
-        $rows = \DB::table('baganriki_audit_events')
+        $rows = \DB::table('t_horse_odds_finder_audit_events')
                   ->where('snapshot_id', $snapshotId)
                   ->where('kind', 'R122_ROLE_SETTLED')
                   ->where('related_id', $role)
@@ -167,7 +167,7 @@ final class BaganrikiRaceState
     {
         $out = ['path' => null, 'fixed' => false, 'already' => false];
         if ($path !== 'JOB' && $path !== 'SYNC') { return $out; }
-        if (!\Schema::hasTable('baganriki_audit_events')) {
+        if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) {
             $out['path'] = $path;   // 監査表が無ければ記録できません
             return $out;
         }
@@ -177,7 +177,7 @@ final class BaganrikiRaceState
             $out['already'] = true;
             return $out;
         }
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         BaganrikiWorker::event(
             (string) ($snap->race_id ?? ''), $snapshotId, AiController::PATH_FIXED_AUDIT_KIND,
             null, null, ['path' => $path], $path, BaganrikiWorker::nowUs()
@@ -193,8 +193,8 @@ final class BaganrikiRaceState
      */
     public static function processingPathOf(int $snapshotId): ?string
     {
-        if (!\Schema::hasTable('baganriki_audit_events')) { return null; }
-        $r = \DB::table('baganriki_audit_events')
+        if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) { return null; }
+        $r = \DB::table('t_horse_odds_finder_audit_events')
                ->where('snapshot_id', $snapshotId)
                ->where('kind', AiController::PATH_FIXED_AUDIT_KIND)
                ->orderBy('id')->first(['diagnostics', 'related_id']);
@@ -324,7 +324,7 @@ final class BaganrikiRaceState
      */
     public static function roleNeedsWork(int $snapshotId, string $role): bool
     {
-        $f = \DB::table('baganriki_ai_attempts')
+        $f = \DB::table('t_horse_odds_finder_ai_attempts')
                ->where('snapshot_id', $snapshotId)->where('role', $role)
                ->where('attempt_no', BaganrikiWorker::FIRST)->first(['status']);
         if ($f === null) { return true; }
@@ -359,9 +359,9 @@ final class BaganrikiRaceState
                 $out['code'] = 'JOBS_OFF';
                 return $out;
             }
-            $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
             if ($snap === null) { $out['code'] = 'NO_SNAPSHOT'; return $out; }
-            $live = \DB::table('baganriki_live_states')
+            $live = \DB::table('t_horse_odds_finder_live_states')
                       ->where('snapshot_id', $snapshotId)->first();
             $dl = BaganrikiWorker::deadlines($snap, $live);
             if (!$dl['ok'] || $dl['reply'] === null) {
@@ -370,7 +370,7 @@ final class BaganrikiRaceState
             }
             $reply = (int) $dl['reply'];
             $out['reply_us'] = $reply;
-            $done = \DB::table('baganriki_audit_events')
+            $done = \DB::table('t_horse_odds_finder_audit_events')
                       ->where('snapshot_id', $snapshotId)
                       ->where('kind', 'DEADLINE_AGG_SCHEDULED')
                       ->where('related_id', (string) $reply)->exists();
@@ -413,11 +413,11 @@ final class BaganrikiRaceState
     {
         $out = ['ran' => false, 'code' => null, 'live_close_us' => null];
         try {
-            $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
             if ($snap === null) { $out['code'] = 'NO_SNAPSHOT'; return $out; }
             $close = BaganrikiWorker::closeFromRaceStartTime($snap);
             if ($close === null) { $out['code'] = 'NO_CHANGE'; return $out; }
-            $live = \DB::table('baganriki_live_states')->where('snapshot_id', $snapshotId)->first();
+            $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snapshotId)->first();
             $cur  = ($live === null) ? null : BaganrikiWorker::dbUs($live->live_close ?? null);
             if ($cur !== null && $close >= $cur) { $out['code'] = 'NO_CHANGE'; return $out; }
             $change = ['cancellations' => [], 'live_close_us' => $close];
@@ -452,9 +452,9 @@ final class BaganrikiRaceState
     {
         $out = ['checked' => 0, 'ran' => 0, 'codes' => []];
         try {
-            if (!BaganrikiPrompt::enabled() || !\Schema::hasTable('baganriki_snapshots')) { return $out; }
+            if (!BaganrikiPrompt::enabled() || !\Schema::hasTable('t_horse_odds_finder_snapshots')) { return $out; }
             $d = str_replace('-', '', substr($date, 0, 10));
-            foreach (\DB::table('baganriki_snapshots')->where('generation', 0)
+            foreach (\DB::table('t_horse_odds_finder_snapshots')->where('generation', 0)
                         ->where('race_id', 'like', $d . '-%')->get(['id', 'race_id']) as $sn) {
                 $p = explode('-', (string) $sn->race_id);
                 if (count($p) !== 5 || $p[2] !== (string) $basho || (int) $p[4] !== $race) { continue; }
@@ -491,13 +491,13 @@ final class BaganrikiRaceState
         $out = ['ran' => false, 'code' => null, 'cancellations' => [], 'live_close_us' => null];
         try {
             if (!BaganrikiPrompt::enabled()) { $out['code'] = 'FLAG_OFF'; return $out; }
-            if (!\Schema::hasTable('baganriki_snapshots')
-                || !\Schema::hasTable('baganriki_live_states')) {
+            if (!\Schema::hasTable('t_horse_odds_finder_snapshots')
+                || !\Schema::hasTable('t_horse_odds_finder_live_states')) {
                 $out['code'] = 'TABLE_MISSING'; return $out;
             }
             $rid = AiController::buildPredictionRaceId(substr((string) $race->date, 0, 10), $race->kaisuu,
                                                $race->basho, $race->day, (int) $race->race);
-            $snap = \DB::table('baganriki_snapshots')->where('race_id', $rid)
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $rid)
                       ->where('generation', 0)->first();
             if ($snap === null) { $out['code'] = 'NO_SNAPSHOT'; return $out; }
 
@@ -538,7 +538,7 @@ final class BaganrikiRaceState
             }
 
             // ── いまの実状態と比べて、新しいものだけ渡します ─────────────
-            $live = \DB::table('baganriki_live_states')->where('snapshot_id', (int) $snap->id)->first();
+            $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', (int) $snap->id)->first();
             if (BaganrikiWorker::isExpectedSnapshot($snap)) {
                 $saved = BaganrikiWorker::verifiedLiveRoster($snap, $live, true, $issue);
                 if ($saved === null) { return array_replace($out, BaganrikiWorker::liveStateFailure($issue)); }

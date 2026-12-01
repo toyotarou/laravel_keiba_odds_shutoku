@@ -38,7 +38,7 @@ final class BaganrikiInput
      *     時刻契約を作ります。発走時刻で代用しません。
      *   ・取得監査の実時刻（request_started_at / response_received_at /
      *     available_at / batch_id / raw_payload）も既定ではDBにありません。
-     *     baganriki_acquisition_batches に確定行があればそれを使います。
+     *     t_horse_odds_finder_acquisition_batches に確定行があればそれを使います。
      *     無ければ作りません。$override['assume_audit'] を立てたときだけ、
      *     「予定時刻で埋めた仮の監査」で組み立て、結果に assumed を立てます
      *     （本番送信には使いません。送信文の形を確かめる用です）。
@@ -193,8 +193,8 @@ final class BaganrikiInput
         $audit  = null;
         $batchCells = [];     // 採用バッチの原値 [馬番][スロット][項目]
         $batchCancel = [];    // 採用バッチの中の取消 [馬番] => [スロット]
-        if (\Schema::hasTable('baganriki_acquisition_batches')) {
-            $rows = \DB::table('baganriki_acquisition_batches')
+        if (\Schema::hasTable('t_horse_odds_finder_acquisition_batches')) {
+            $rows = \DB::table('t_horse_odds_finder_acquisition_batches')
                        ->where('race_id', $raceId)->get();
             if (count($rows) > 0) {
                 $bySlot = [];
@@ -706,6 +706,23 @@ final class BaganrikiInput
      *   「2.1」→ 2.1、「11」→ 11。桁を増やしたり減らしたりしません。
      *   読めないものは文字列のまま返します（作り話をしないため）。
      */
+    /**
+     * @ANCHOR-20261130-SIMILAR-PERCENT  0〜1 の小数の文字列を、小数点を2けた右へずらして percent の文字列にする（計算はしない）
+     *   "0.0349" → "3.49"、"0.2107" → "21.07"、"0.1" → "10"、"0" → "0"、"1" → "100"、"1.0000" → "100"。
+     *   数として読めない文字列は、そのまま返す（後の parseNumericValue と検査で今までどおり扱う）。
+     */
+    public static function decimalTimes100(string $t): string
+    {
+        if (preg_match('/^(-?)(\d+)(?:\.(\d*))?$/', $t, $m) !== 1) { return $t; }
+        $sign = $m[1]; $int = $m[2]; $frac = $m[3] ?? '';
+        $frac = str_pad($frac, 2, '0');
+        $int  = ltrim($int . substr($frac, 0, 2), '0');
+        $rest = rtrim(substr($frac, 2), '0');
+        if ($int === '') { $int = '0'; }
+        $out = ($rest === '') ? $int : $int . '.' . $rest;
+        return ($out === '0') ? '0' : $sign . $out;
+    }
+
     public static function parseNumericValue(string $s)
     {
         // @ANCHOR-20261020-PREDICTION-DIGITS
@@ -959,16 +976,30 @@ final class BaganrikiInput
                         continue;
                     }
                 }
-                foreach (['top3_rate' => 'rate', 'top5_rate' => 'rate',
+                // foreach (['top3_rate' => 'rate', 'top5_rate' => 'rate',
+                //           'avg_finishing_position' => 'position',
+                //           'outside_rate' => 'rate', 'sample_count' => 'races',
+                //           'reliability' => 'label'] as $f => $unit) {   // 旧（20261130 まで）
+                // @ANCHOR-20261130-SIMILAR-PERCENT  なるさん 11/28 指摘③：類似成績の単位の食い違いを直す
+                //   AIへの指示（本文）は「成績率は percent=0～100、ratio=0～1」「H4 は3着内率・5着内率（percent単位、0～100）と正の整数の母数」。
+                //   ところが入力は 0.0349（unit=rate）と母数（unit=races）で送っていて、本文に無い単位のため「単位不明」になりうる上、
+                //   サーバ側の採点材料の判定（BaganrikiScoreMaterials：percent と count だけを認める）でも材料と認められていなかった。
+                //   集計表（t_horse_odds_finder_similar_race_stats）の値は 0〜1 の小数なので、小数点を2けた右へずらして percent にする
+                //   （0.0349 → 3.49。割り算・掛け算はしないので、表の値の桁はそのまま）。母数は unit=count にする。値そのものは変えない。
+                foreach (['top3_rate' => 'percent', 'top5_rate' => 'percent',
                           'avg_finishing_position' => 'position',
-                          'outside_rate' => 'rate', 'sample_count' => 'races',
+                          'outside_rate' => 'percent', 'sample_count' => 'count',
                           'reliability' => 'label'] as $f => $unit) {
                     $v = $r->{$f};
                     if ($v === null) continue;
                     $ref = 'similar_' . $band . '_p' . $pop . '_' . $f;
                     // Keep the recorded statistic exactly, including integers beyond PHP's range.
+                    // $val = ($f === 'reliability') ? (string) $v
+                    //      : AiController::parseNumericValue(trim((string) $v));   // 旧（20261130 まで）
+                    $txt = trim((string) $v);
+                    if ($unit === 'percent') { $txt = self::decimalTimes100($txt); }   // @ANCHOR-20261130-SIMILAR-PERCENT
                     $val = ($f === 'reliability') ? (string) $v
-                         : AiController::parseNumericValue(trim((string) $v));
+                         : AiController::parseNumericValue($txt);
                     $add[$ref] = [
                         'source_ref'           => $ref,
                         'race_id'              => $raceId,

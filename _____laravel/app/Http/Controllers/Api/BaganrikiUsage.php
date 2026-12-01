@@ -43,8 +43,8 @@ final class BaganrikiUsage
                                            int $attemptNo, array $call): void
     {
         try {
-            if (!\Schema::hasTable('baganriki_audit_events')) { return; }
-            $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+            if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) { return; }
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
             $u = $call['usage'] ?? null;
             BaganrikiWorker::event(
                 (string) ($snap->race_id ?? ''), $snapshotId, 'R122_USAGE',
@@ -110,8 +110,8 @@ final class BaganrikiUsage
     public static function aiUsageOf(int $snapshotId): array
     {
         $out = ['rows' => [], 'by_model' => []];
-        if (!\Schema::hasTable('baganriki_audit_events')) { return $out; }
-        $rows = \DB::table('baganriki_audit_events')
+        if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) { return $out; }
+        $rows = \DB::table('t_horse_odds_finder_audit_events')
                   ->where('snapshot_id', $snapshotId)
                   ->where('kind', 'R122_USAGE')
                   ->orderBy('id')->get(['diagnostics', 'happened_at']);
@@ -252,7 +252,7 @@ final class BaganrikiUsage
     {
         $day = (new \DateTimeImmutable('@' . intdiv($nowUs, 1000000)))
                  ->setTimezone(new \DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
-        $rows = AiController::budgetDb()->table('baganriki_audit_events')
+        $rows = AiController::budgetDb()->table('t_horse_odds_finder_audit_events')
                   ->whereIn('kind', ['R122_BUDGET_HOLD', 'R122_BUDGET_SETTLE', 'R122_BUDGET_RELEASE'])
                   ->where('happened_at', '>=', $day . ' 00:00:00')
                   ->orderBy('id')
@@ -302,7 +302,7 @@ final class BaganrikiUsage
             $c = AiController::costFromUsage($role, $model, $u, 'conservative');
             $worst = $call['budget_worst_usd'] ?? null;
             $amount = ($c !== null) ? $c : (is_numeric($worst) ? (float) $worst : null);
-            AiController::budgetDb()->table('baganriki_audit_events')->insert([
+            AiController::budgetDb()->table('t_horse_odds_finder_audit_events')->insert([
                 'race_id' => $raceId, 'snapshot_id' => null, 'kind' => 'R122_BUDGET_SETTLE',
                 'happened_at' => BaganrikiWorker::toDb(BaganrikiWorker::nowUs()),
                 'old_revision' => null, 'new_revision' => null,
@@ -323,7 +323,7 @@ final class BaganrikiUsage
     {
         if ($hold === null || $hold === '') { return; }
         try {
-            AiController::budgetDb()->table('baganriki_audit_events')->insert([
+            AiController::budgetDb()->table('t_horse_odds_finder_audit_events')->insert([
                 'race_id' => $raceId, 'snapshot_id' => null, 'kind' => 'R122_BUDGET_RELEASE',
                 'happened_at' => BaganrikiWorker::toDb(BaganrikiWorker::nowUs()),
                 'old_revision' => null, 'new_revision' => null,
@@ -374,7 +374,7 @@ final class BaganrikiUsage
                         'spent' => $spent, 'worst' => $worst, 'budget' => $budget];
             }
             $hold = 'B' . substr(hash('sha256', $raceId . $role . $now . random_bytes(4)), 0, 30);
-            $db->table('baganriki_audit_events')->insert([
+            $db->table('t_horse_odds_finder_audit_events')->insert([
                 'race_id' => $raceId, 'snapshot_id' => null, 'kind' => 'R122_BUDGET_HOLD',
                 'happened_at' => BaganrikiWorker::toDb($now), 'old_revision' => null, 'new_revision' => null,
                 'diagnostics' => json_encode(['amount_usd' => round($worst, 6), 'role' => $role, 'model' => $model,

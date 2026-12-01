@@ -27,7 +27,7 @@
 0 7 * * * php /var/www/horse_odds_finder/artisan keiba:importBaseOdds >> /var/www/horse_odds_finder/storage/logs/importBaseOdds.log 2>&1
 
 # 毎日7:30 過去の出走情報から、claude apiで、注目する馬番を抽出する（レース無しの日はAPIを呼ばず終了）
-30 7 * * * flock -n /tmp/keiba_summaryForecastFromLastRace.lock php /var/www/horse_odds_finder/artisan keiba:summaryForecastFromLastRace >> /var/www/horse_odds_finder/storage/logs/summaryForecastFromLastRace.log 2>&1
+# 20261201停止 30 7 * * * flock -n /tmp/keiba_summaryForecastFromLastRace.lock php /var/www/horse_odds_finder/artisan keiba:summaryForecastFromLastRace >> /var/www/horse_odds_finder/storage/logs/summaryForecastFromLastRace.log 2>&1
 
 # 毎日8:00 類似リストを作成するために、t_horse_odds_finder_races_popularity_ratioとt_horse_odds_finder_racesの比較を行う
 0 8 * * * php /var/www/horse_odds_finder/artisan keiba:ImportRacesPopularityRatio >> /var/www/horse_odds_finder/storage/logs/ImportRacesPopularityRatio.log 2>&1
@@ -97,10 +97,10 @@
 20 21 * * * flock -n /tmp/keiba_SummaryComputeOddsCorrection.lock php /var/www/horse_odds_finder/artisan keiba:SummaryComputeOddsCorrection >> /var/www/horse_odds_finder/storage/logs/SummaryComputeOddsCorrection.log 2>&1
 
 # 毎日21:30 期待数値でピックアップした馬の中に、勝ち馬が何頭入っているか、のチェック
-30 21 * * * php /var/www/horse_odds_finder/artisan keiba:popularityHorseCheck >> /var/www/horse_odds_finder/storage/logs/popularityHorseCheck.log 2>&1
+# 20261201停止 30 21 * * * php /var/www/horse_odds_finder/artisan keiba:popularityHorseCheck >> /var/www/horse_odds_finder/storage/logs/popularityHorseCheck.log 2>&1
 
 # 毎日21:40 オッズの動き方のクセ（パターン）を過去データで統計化し、回収率に反映させる仕組み
-40 21 * * * flock -n /tmp/keiba_SummaryOddsPhasePatternRecoveryRate.lock php /var/www/horse_odds_finder/artisan keiba:SummaryOddsPhasePatternRecoveryRate >> /var/www/horse_odds_finder/storage/logs/SummaryOddsPhasePatternRecoveryRate.log 2>&1
+# 20261201停止 40 21 * * * flock -n /tmp/keiba_SummaryOddsPhasePatternRecoveryRate.lock php /var/www/horse_odds_finder/artisan keiba:SummaryOddsPhasePatternRecoveryRate >> /var/www/horse_odds_finder/storage/logs/SummaryOddsPhasePatternRecoveryRate.log 2>&1
 
 # 毎日21:50 払い戻し金を取得する（t_horse_odds_finder_race_result_payout。22:40〜23:10 の payout 系はこの後）
 50 21 * * * php /var/www/horse_odds_finder/artisan keiba:importRaceResultPayout >> /var/www/horse_odds_finder/storage/logs/importRaceResultPayout.log 2>&1
@@ -115,7 +115,7 @@
 20 22 * * * flock -n /tmp/keiba_SummaryOddsGapRecoveryRate.lock php /var/www/horse_odds_finder/artisan keiba:SummaryOddsGapRecoveryRate >> /var/www/horse_odds_finder/storage/logs/SummaryOddsGapRecoveryRate.log 2>&1
 
 # 毎日22:30 人気順ごとの過去平均オッズをt_horse_odds_finder_opi_recoveryに記録する（popularity_rank_average を使う → 21:10 の後）
-30 22 * * * flock -n /tmp/keiba_SummaryOpiRecoveryRate.lock php /var/www/horse_odds_finder/artisan keiba:SummaryOpiRecoveryRate >> /var/www/horse_odds_finder/storage/logs/SummaryOpiRecoveryRate.log 2>&1
+# 20261201停止 30 22 * * * flock -n /tmp/keiba_SummaryOpiRecoveryRate.lock php /var/www/horse_odds_finder/artisan keiba:SummaryOpiRecoveryRate >> /var/www/horse_odds_finder/storage/logs/SummaryOpiRecoveryRate.log 2>&1
 
 # 20261028 追加：毎日22:40 t_horse_odds_finder_race_result_payoutのrace_condition（クラスの条件テキスト）を埋める（今後分のみ。改良期待数値用）
 #   keibaOddsGetRaceGrade.mjs を使うため、23:10 の keiba:importPayoutGrade と重ならない時刻にする
@@ -144,7 +144,7 @@
 40 23 * * * flock -n /tmp/keiba_summaryExpectedScore.lock php /var/www/horse_odds_finder/artisan keiba:summaryExpectedScore >> /var/www/horse_odds_finder/storage/logs/summaryExpectedScore.log 2>&1
 
 # 毎日23:50 断層パターン学習の正解ラベル(M1〜M4)をレース結果から算出しml_snapshotへ保存する（日付を使わない）
-50 23 * * * flock -n /tmp/keiba_updateMlResultLabels.lock php /var/www/horse_odds_finder/artisan keiba:updateMlResultLabels >> /var/www/horse_odds_finder/storage/logs/updateMlResultLabels.log 2>&1
+# 20261201停止 50 23 * * * flock -n /tmp/keiba_updateMlResultLabels.lock php /var/www/horse_odds_finder/artisan keiba:updateMlResultLabels >> /var/www/horse_odds_finder/storage/logs/updateMlResultLabels.log 2>&1
 
 # 毎日0:00 t_horse_odds_finder_race_introspectionのintrospectionをまとめて、馬眼力の脳みそを作成する（日付を使わない。20:50 の反省文の後）
 0 0 * * * flock -n /tmp/keiba_makeBaganrikiBrain.lock php /var/www/horse_odds_finder/artisan keiba:makeBaganrikiBrain >> /var/www/horse_odds_finder/storage/logs/makeBaganrikiBrain.log 2>&1

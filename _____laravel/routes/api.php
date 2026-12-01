@@ -19,7 +19,14 @@ use App\Http\Controllers\Api\WebPushController;
 // 新規ユーザー登録（user_id・email・password を受け取り確認メールを送信）
 Route::post('signup', [AuthController::class, 'signup']);
 // サインイン認証（user_id・password を照合し成功時に user_id を返す）
-Route::post('signin', [AuthController::class, 'signin']);
+// Route::post('signin', [AuthController::class, 'signin']);   // 旧（20261201 まで）
+// @ANCHOR-20261201-MEMBER-NUMBER  会員番号は数字だけで当てずっぽうに試しやすいので、ログインの失敗を含めて1分に10回まで（同じIPから）
+Route::post('signin', [AuthController::class, 'signin'])->middleware('throttle:10,1,signin');
+// パスワードの変更（会員番号の人が「0000」から変えるときなど。user_id・current_password・new_password）
+Route::post('changePassword', [AuthController::class, 'changePassword'])->middleware('throttle:10,1,change_password');
+// @ANCHOR-20261201-PASSWORD-RESET  パスワードをお忘れの方の受付（会員番号またはメールアドレス）と、メールのリンクから決め直す
+Route::post('requestPasswordReset', [AuthController::class, 'requestPasswordReset'])->middleware('throttle:5,1,password_reset');
+Route::post('resetPasswordByToken', [AuthController::class, 'resetPasswordByToken'])->middleware('throttle:10,1,password_reset_token');
 
 ////////////////////////////////////////////////////////////////////////////////////
 // RaceController — レース基本データ
@@ -175,6 +182,12 @@ Route::get('getHorseOddsFinderLoginUsers', [AdminController::class, 'getHorseOdd
 Route::post('changeAdmin', [AdminController::class, 'changeAdmin']);
 // ユーザーの削除フラグを変更する（管理画面用・論理削除）
 Route::post('changeDelete', [AdminController::class, 'changeDelete']);
+// @ANCHOR-20261201-MEMBER-NUMBER  会員番号の発行・パスワードを戻す・発行した会員番号の一覧（管理者の user_id とパスワードをサーバで確かめる）
+Route::post('issueMemberNumber', [AdminController::class, 'issueMemberNumber'])->middleware('throttle:30,1,member_admin');
+Route::post('resetMemberPassword', [AdminController::class, 'resetMemberPassword'])->middleware('throttle:30,1,member_admin');
+Route::post('getMemberNumbers', [AdminController::class, 'getMemberNumbers'])->middleware('throttle:30,1,member_admin');
+// @ANCHOR-20261201-PASSWORD-RESET  パスワードを戻してほしいというお願いの件数（管理者の画面の赤い印）
+Route::get('getPasswordResetRequestCount', [AdminController::class, 'getPasswordResetRequestCount']);
 // プッシュ通知サブスクリプション一覧を返す（管理画面用）
 Route::get('getHorseOddsFinderPushSubscriptions', [AdminController::class, 'getHorseOddsFinderPushSubscriptions']);
 // プッシュ通知サブスクリプションの削除フラグを変更する（管理画面用・論理削除で通知停止）

@@ -142,8 +142,8 @@ final class BaganrikiWorker
     /** 必要な表がそろっているか */
     public static function ready(): bool
     {
-        foreach (['baganriki_snapshots', 'baganriki_ai_attempts',
-                  'baganriki_live_states', 'baganriki_audit_events'] as $t) {
+        foreach (['t_horse_odds_finder_snapshots', 't_horse_odds_finder_ai_attempts',
+                  't_horse_odds_finder_live_states', 't_horse_odds_finder_audit_events'] as $t) {
             if (!\Schema::hasTable($t)) { return false; }
         }
         return true;
@@ -219,7 +219,7 @@ final class BaganrikiWorker
                                  ?int $old, ?int $new, array $diag,
                                  ?string $related, int $nowUs): void
     {
-        \DB::table('baganriki_audit_events')->insert([
+        \DB::table('t_horse_odds_finder_audit_events')->insert([
             'race_id'      => $raceId,
             'snapshot_id'  => $snapshotId,
             'kind'         => $kind,
@@ -239,14 +239,14 @@ final class BaganrikiWorker
      */
     public static function ensureLive(int $snapshotId, int $nowUs): void
     {
-        $has = \DB::table('baganriki_live_states')
+        $has = \DB::table('t_horse_odds_finder_live_states')
                  ->where('snapshot_id', $snapshotId)->exists();
         if ($has) { return; }
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         // E3・E5版のライブ行は凍結時に作る。欠落時に正式取消を空として再作成しない。
         if ($snap === null || self::isExpectedSnapshot($snap)) { return; }
         $frozen = json_decode((string) $snap->frozen_nums, true);
-        \DB::table('baganriki_live_states')->insertOrIgnore([
+        \DB::table('t_horse_odds_finder_live_states')->insertOrIgnore([
             'snapshot_id'          => $snapshotId,
             'cancellations'        => self::j([]),
             'active_count'         => is_array($frozen) ? count($frozen) : null,
@@ -469,7 +469,7 @@ final class BaganrikiWorker
 
     public static function slots(int $snapshotId, ?string $role = null): array
     {
-        $q = \DB::table('baganriki_ai_attempts')->where('snapshot_id', $snapshotId);
+        $q = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $snapshotId);
         if ($role !== null) { $q->where('role', $role); }
         $out = [];
         foreach ($q->orderBy('role')->orderBy('attempt_no')->get() as $r) {
@@ -491,7 +491,7 @@ final class BaganrikiWorker
     private static function rowsOf(int $snapshotId, string $role): array
     {
         $out = [];
-        foreach (\DB::table('baganriki_ai_attempts')
+        foreach (\DB::table('t_horse_odds_finder_ai_attempts')
                     ->where('snapshot_id', $snapshotId)->where('role', $role)
                     ->get() as $r) {
             $out[(int) $r->attempt_no] = $r;
@@ -559,9 +559,9 @@ final class BaganrikiWorker
         try {
             return \DB::transaction(function () use ($snapshotId, $role, $attemptNo,
                                                      $nowUs, $expect) {
-                $live = \DB::table('baganriki_live_states')
+                $live = \DB::table('t_horse_odds_finder_live_states')
                           ->where('snapshot_id', $snapshotId)->lockForUpdate()->first();
-                $snap = \DB::table('baganriki_snapshots')
+                $snap = \DB::table('t_horse_odds_finder_snapshots')
                           ->where('id', $snapshotId)->first();
                 if ($snap === null) {
                     return self::fin(false, 'NO_SNAPSHOT', '凍結入力がありません');
@@ -623,7 +623,7 @@ final class BaganrikiWorker
                 // ⑤ 予約します
                 $token = hash('sha256', $snapshotId . '|' . $role . '|' . $attemptNo
                                         . '|' . $nowUs . '|' . bin2hex(random_bytes(16)));
-                \DB::table('baganriki_ai_attempts')->insert([
+                \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                     'snapshot_id'    => $snapshotId,
                     'role'           => $role,
                     'attempt_no'     => $attemptNo,
@@ -640,7 +640,7 @@ final class BaganrikiWorker
                 $old = ($live === null) ? null : (int) $live->response_revision;
                 $new = ($old === null) ? null : ($old + 1);
                 if ($live !== null) {
-                    \DB::table('baganriki_live_states')
+                    \DB::table('t_horse_odds_finder_live_states')
                       ->where('snapshot_id', $snapshotId)
                       ->update(['response_revision' => $new,
                                 'updated_at' => self::toDb($nowUs)]);
@@ -688,15 +688,15 @@ final class BaganrikiWorker
     public static function allowSend(string $token, int $nowUs): array
     {
         return \DB::transaction(function () use ($token, $nowUs) {
-            $pre = \DB::table('baganriki_ai_attempts')
+            $pre = \DB::table('t_horse_odds_finder_ai_attempts')
                      ->where('token', $token)->first(['snapshot_id']);
             if ($pre === null) {
                 return self::fin(false, 'NO_TOKEN', 'その予約はありません');
             }
             // @ANCHOR-20261023-NARU-011  ロックで読んだ最新の live 行を使います（011再精査2版）
-            $liveLocked = \DB::table('baganriki_live_states')
+            $liveLocked = \DB::table('t_horse_odds_finder_live_states')
               ->where('snapshot_id', $pre->snapshot_id)->lockForUpdate()->first();
-            $a = \DB::table('baganriki_ai_attempts')
+            $a = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('token', $token)->lockForUpdate()->first();
             if ($a === null) {
                 return self::fin(false, 'NO_TOKEN', 'その予約はありません');
@@ -714,7 +714,7 @@ final class BaganrikiWorker
             if ($st !== self::RESERVED) {
                 return self::fin(false, 'INVALID_STATUS', '予約中の枠だけが送信許可を取れます（' . $st . '）');
             }
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('id', $a->snapshot_id)->first();
             $live = $liveLocked;
             if ($snap === null) {
@@ -731,7 +731,7 @@ final class BaganrikiWorker
                 return self::fin(false, 'DEADLINE_PASSED',
                     '送信前の期限検査で超過しています');
             }
-            \DB::table('baganriki_ai_attempts')->where('token', $token)
+            \DB::table('t_horse_odds_finder_ai_attempts')->where('token', $token)
               ->update(['status' => self::SENT]);
             self::event((string) $snap->race_id, (int) $a->snapshot_id,
                 'QUEUE_SENT', null, null,
@@ -757,14 +757,14 @@ final class BaganrikiWorker
         return \DB::transaction(function () use ($token, $raw, $complete, $nowUs) {
             // @ANCHOR-20261020-PREDICTION-QUEUE  ロックの順番は
             //   ライブ状態 → 枠 に統一します（予約と同じ順番。取り合いを避けます）
-            $pre = \DB::table('baganriki_ai_attempts')
+            $pre = \DB::table('t_horse_odds_finder_ai_attempts')
                      ->where('token', $token)->first(['snapshot_id']);
             if ($pre === null) {
                 return self::fin(false, 'NO_TOKEN', 'その予約はありません');
             }
-            $live = \DB::table('baganriki_live_states')
+            $live = \DB::table('t_horse_odds_finder_live_states')
                       ->where('snapshot_id', $pre->snapshot_id)->lockForUpdate()->first();
-            $a = \DB::table('baganriki_ai_attempts')
+            $a = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('token', $token)->lockForUpdate()->first();
             if ($a === null) {
                 return self::fin(false, 'NO_TOKEN', 'その予約はありません');
@@ -794,7 +794,7 @@ final class BaganrikiWorker
                 return self::fin(false, 'INVALID_STATUS', '送信許可済みの枠だけが新たに受領できます');
             }
 
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('id', $a->snapshot_id)->first();
             if ($snap === null) {
                 return self::fin(false, 'NO_SNAPSHOT', '凍結入力がありません');
@@ -824,7 +824,7 @@ final class BaganrikiWorker
                 }
             }
 
-            \DB::table('baganriki_ai_attempts')->where('token', $token)->update([
+            \DB::table('t_horse_odds_finder_ai_attempts')->where('token', $token)->update([
                 'status'        => self::RECEIVED,
                 'received_at'   => self::toDb($nowUs),
                 'complete'      => $complete ? 1 : 0,
@@ -834,7 +834,7 @@ final class BaganrikiWorker
             $old = ($live === null) ? null : (int) $live->response_revision;
             $new = ($old === null) ? null : ($old + 1);
             if ($live !== null) {
-                \DB::table('baganriki_live_states')->where('snapshot_id', $a->snapshot_id)
+                \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $a->snapshot_id)
                   ->update(['response_revision' => $new,
                             'updated_at' => self::toDb($nowUs)]);
             }
@@ -855,14 +855,14 @@ final class BaganrikiWorker
                                bool $unknown = false): array
     {
         return \DB::transaction(function () use ($token, $reason, $nowUs, $unknown) {
-            $pre = \DB::table('baganriki_ai_attempts')
+            $pre = \DB::table('t_horse_odds_finder_ai_attempts')
                      ->where('token', $token)->first(['snapshot_id']);
             if ($pre === null) {
                 return self::fin(false, 'NO_TOKEN', 'その予約はありません');
             }
-            $live = \DB::table('baganriki_live_states')
+            $live = \DB::table('t_horse_odds_finder_live_states')
                       ->where('snapshot_id', $pre->snapshot_id)->lockForUpdate()->first();
-            $a = \DB::table('baganriki_ai_attempts')
+            $a = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('token', $token)->lockForUpdate()->first();
             if ($a === null) {
                 return self::fin(false, 'NO_TOKEN', 'その予約はありません');
@@ -873,17 +873,17 @@ final class BaganrikiWorker
                     'すでに終わっています（' . $st . '）。付け替えません');
             }
             $to = $unknown ? self::UNKNOWN : self::FAILED;
-            \DB::table('baganriki_ai_attempts')->where('token', $token)->update([
+            \DB::table('t_horse_odds_finder_ai_attempts')->where('token', $token)->update([
                 'status' => $to, 'failure_reason' => $reason,
             ]);
             $old = ($live === null) ? null : (int) $live->response_revision;
             $new = ($old === null) ? null : ($old + 1);
             if ($live !== null) {
-                \DB::table('baganriki_live_states')->where('snapshot_id', $a->snapshot_id)
+                \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $a->snapshot_id)
                   ->update(['response_revision' => $new,
                             'updated_at' => self::toDb($nowUs)]);
             }
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('id', $a->snapshot_id)->first();
             self::event(($snap === null) ? '' : (string) $snap->race_id,
                 (int) $a->snapshot_id, 'QUEUE_' . $to, $old, $new,
@@ -906,7 +906,7 @@ final class BaganrikiWorker
     public static function resume(int $snapshotId, int $nowUs): array
     {
         $kept = []; $unknown = [];
-        foreach (\DB::table('baganriki_ai_attempts')
+        foreach (\DB::table('t_horse_odds_finder_ai_attempts')
                     ->where('snapshot_id', $snapshotId)
                     ->orderBy('role')->orderBy('attempt_no')->get() as $a) {
             $st = (string) $a->status;

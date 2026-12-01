@@ -127,25 +127,35 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const context = await browser.newContext({
         viewport: { width: 1280, height: 800 },
     });
+    // @ANCHOR-20261130-STARTTIME-LIGHT  画像・フォント・動画は読み込まない（発走時刻の文字だけあればよい）
+    //   豊田さん 11/29「コードの直しで軽くする」：開催中は毎分このブラウザが動くので、オッズ取得と同じ軽い取り方にする。
+    await context.route('**/*', (route) => {
+        const type = route.request().resourceType();
+        if (type === 'image' || type === 'font' || type === 'media') return route.abort();
+        return route.continue();
+    });
     const page = await context.newPage();
 
     // ─────────────────────────────────────────────────────────
     // 【ブロック 7】Step A: JRAトップ → オッズ開催選択ページへ遷移
     // ─────────────────────────────────────────────────────────
     log('[Step A] JRAサイトにアクセス中...');
-    await page.goto('https://www.jra.go.jp/', { waitUntil: 'networkidle', timeout: 60000 });
+    // await page.goto('https://www.jra.go.jp/', { waitUntil: 'networkidle', timeout: 60000 });   // 旧（20261130 まで：広告や計測の通信が落ち着くまで待っていた）
+    // @ANCHOR-20261130-STARTTIME-LIGHT  networkidle を待たず、「オッズ」のリンクが出たら進む
+    await page.goto('https://www.jra.go.jp/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.getByRole('link', { name: 'オッズ', exact: true }).first().waitFor({ timeout: 15000 });
 
     log('[Step B] 「オッズ」リンクをクリック...');
     await Promise.all([
-        page.waitForNavigation({ waitUntil: 'networkidle', timeout: 30000 }),
+        page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),   // @ANCHOR-20261130-STARTTIME-LIGHT  旧は waitUntil: 'networkidle'
         page.evaluate(() => {
             [...document.querySelectorAll('a')]
                 .find(a => a.textContent.trim() === 'オッズ')
                 ?.click();
         }).catch(e => { if (!e.message.includes('closed')) throw e; }),
     ]);
-    await sleep(1000);
-
+    // await sleep(1000);   // 旧（20261130 まで）
+    await page.waitForSelector('h3.sub_header', { timeout: 15000 }).catch(() => {});   // @ANCHOR-20261130-STARTTIME-LIGHT  開催の見出しが出るまで待つ
     // ─────────────────────────────────────────────────────────
     // 【ブロック 8】Step C: 開催情報の収集
     // ─────────────────────────────────────────────────────────
@@ -200,14 +210,15 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         // D-1: 開催リンクをクリック → レース一覧ページへ遷移
         log(`  開催「${kaisai.label}」クリック...`);
         await Promise.all([
-            page.waitForNavigation({ waitUntil: 'networkidle', timeout: 30000 }),
+            page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),   // @ANCHOR-20261130-STARTTIME-LIGHT  旧は waitUntil: 'networkidle'
             page.evaluate((onclick) => {
                 [...document.querySelectorAll('a')]
                     .find(a => a.getAttribute('onclick') === onclick)
                     ?.click();
             }, kaisai.onclick).catch(e => { if (!e.message.includes('closed')) throw e; }),
         ]);
-        await sleep(1000);
+        // await sleep(1000);   // 旧（20261130 まで）
+        await page.waitForSelector('tbody tr td.time', { timeout: 15000 }).catch(() => {});   // @ANCHOR-20261130-STARTTIME-LIGHT  発走時刻の列が出るまで待つ
 
         // D-2: レース一覧を読み取り（発走時刻・レース名・レース番号）
         const raceInfoList = await page.evaluate(() => {
@@ -275,14 +286,15 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         // 開催選択ページへ戻る
         log(`  ${kaisai.label} 完了 → 開催選択へ戻る`);
         await Promise.all([
-            page.waitForNavigation({ waitUntil: 'networkidle', timeout: 30000 }),
+            page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),   // @ANCHOR-20261130-STARTTIME-LIGHT  旧は waitUntil: 'networkidle'
             page.evaluate(() => {
                 [...document.querySelectorAll('a')]
                     .find(a => a.textContent.includes('開催選択へ戻る'))
                     ?.click();
             }).catch(e => { if (!e.message.includes('closed')) throw e; }),
         ]);
-        await sleep(1000);
+        // await sleep(1000);   // 旧（20261130 まで）
+        await page.waitForSelector('h3.sub_header', { timeout: 15000 }).catch(() => {});   // @ANCHOR-20261130-STARTTIME-LIGHT
     }
 
     // ─────────────────────────────────────────────────────────

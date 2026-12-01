@@ -26,7 +26,8 @@ final class BaganrikiRaceMetrics
      */
     // public const SERVER_COMPUTED_REVISIONS=['COMPACT_TEXT_20261124_07'];   // 旧
     // public const SERVER_COMPUTED_REVISIONS=['COMPACT_TEXT_20261124_07','E5_SCORE8_R5_20261125'];   // 旧（〜11/25 朝）
-    public const SERVER_COMPUTED_REVISIONS=['COMPACT_TEXT_20261124_07','E5_SCORE8_R5_20261125','E5_SCORE8_R5_20261125_02'];   // 20261125 _02＝なるの元ファイルそのものの本文     // 20261125 E5専用版も3指標はサーバ計算
+    public const SERVER_COMPUTED_REVISIONS=['COMPACT_TEXT_20261124_07','E5_SCORE8_R5_20261125','E5_SCORE8_R5_20261125_02','E5_SCORE8_R5_20261130_03'];   // 20261130 _03＝_02 の先頭に「このサービスと依頼の説明」を足した版
+    //   // 20261125 _02＝なるの元ファイルそのものの本文     // 20261125 E5専用版も3指標はサーバ計算
 
     public static function serverComputed(array $in):bool
     {

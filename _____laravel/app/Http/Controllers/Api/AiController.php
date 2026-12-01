@@ -579,7 +579,7 @@ class AiController extends Controller
     //     {
     //         $day = (new \DateTimeImmutable('@' . intdiv($nowUs, 1000000)))
     //                  ->setTimezone(new \DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
-    //         $rows = \DB::table('baganriki_audit_events')
+    //         $rows = \DB::table('t_horse_odds_finder_audit_events')
     //                   ->whereIn('kind', ['R122_USAGE', 'R122_BUDGET_HOLD'])
     //                   ->where('happened_at', '>=', $day . ' 00:00:00')
     //                   ->get(['kind', 'diagnostics', 'related_id']);
@@ -807,8 +807,8 @@ class AiController extends Controller
     private static function predictionSlot6Ready(string $raceId, int $nowUs): bool
     {
         try {
-            if (!\Schema::hasTable('baganriki_acquisition_batches')) { return false; }
-            foreach (\DB::table('baganriki_acquisition_batches')->where('race_id', $raceId)->where('slot', 6)
+            if (!\Schema::hasTable('t_horse_odds_finder_acquisition_batches')) { return false; }
+            foreach (\DB::table('t_horse_odds_finder_acquisition_batches')->where('race_id', $raceId)->where('slot', 6)
                         ->where('committed', 1)->whereNotNull('available_at')->get(['available_at']) as $b) {
                 $at = BaganrikiTime::us((string) AiController::dbTimeToRfc3339($b->available_at));
                 if ($at !== null && $at <= $nowUs) { return true; }
@@ -1268,13 +1268,13 @@ class AiController extends Controller
         //   3つの版と公開履歴は<b>ひとつの読取取引</b>でそろえて取ります。
         //   書込ロックは持ちません（契約8章）。
         $snap = null; $live = null; $pub = null; $slots = null; $w2 = null; $closeSrc = null;
-        if (\Schema::hasTable('baganriki_snapshots')) {
+        if (\Schema::hasTable('t_horse_odds_finder_snapshots')) {
             [$snap, $live, $pub, $slots, $w2, $closeSrc] = \DB::transaction(function () use ($race_id) {
-                $s = \DB::table('baganriki_snapshots')->where('race_id', $race_id)
+                $s = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $race_id)
                        ->where('generation', 0)->first();
                 $l = null; $p = null; $w = null; $view = null; $source = null;
-                if ($s !== null && \Schema::hasTable('baganriki_live_states')) {
-                    $l = \DB::table('baganriki_live_states')
+                if ($s !== null && \Schema::hasTable('t_horse_odds_finder_live_states')) {
+                    $l = \DB::table('t_horse_odds_finder_live_states')
                            ->where('snapshot_id', $s->id)->first();
                 }
                 if ($s !== null && BaganrikiWorker::isExpectedSnapshot($s)) {
@@ -1284,16 +1284,16 @@ class AiController extends Controller
                     } catch (\InvalidArgumentException $error) {
                         $view = ['error' => $error->getMessage()];
                     }
-                } elseif ($s !== null && \Schema::hasTable('baganriki_publications')) {
-                    $p = \DB::table('baganriki_publications')
+                } elseif ($s !== null && \Schema::hasTable('t_horse_odds_finder_publications')) {
+                    $p = \DB::table('t_horse_odds_finder_publications')
                            ->where('snapshot_id', $s->id)
                            ->orderByDesc('published_at')->first();
                 }
-                if ($s !== null && \Schema::hasTable('baganriki_ai_attempts')) {
+                if ($s !== null && \Schema::hasTable('t_horse_odds_finder_ai_attempts')) {
                     $w = BaganrikiWorker::slots((int) $s->id);
                 }
-                if (\Schema::hasTable('baganriki_audit_events') && $s !== null) {
-                    $ce = \DB::table('baganriki_audit_events')
+                if (\Schema::hasTable('t_horse_odds_finder_audit_events') && $s !== null) {
+                    $ce = \DB::table('t_horse_odds_finder_audit_events')
                             ->where('snapshot_id', $s->id)
                             ->where('kind', 'SALES_CLOSE_SOURCE')
                             ->orderByDesc('id')->first();
@@ -1372,7 +1372,7 @@ class AiController extends Controller
                 'publication_target_count' => $pub->publication_target_count ?? null,
                 'publication_quota'        => json_decode((string) ($pub->publication_quota ?? 'null'), true),
                 // @ANCHOR-20261023-R122-COUNTS  正式公開したときの頭数（変更計画書8章「正式公開時の頭数と現在頭数を区別」）
-                //   公開時に baganriki_publications.active_count へ保存してある値です。いまの頭数は live_state.active_count。
+                //   公開時に t_horse_odds_finder_publications.active_count へ保存してある値です。いまの頭数は live_state.active_count。
                 'active_count'             => isset($pub->active_count) ? (int) $pub->active_count : null,
                 'candidates'               => $w2['candidates'] ?? json_decode((string) ($pub->candidates ?? '[]'), true),
                 'evidence'                 => json_decode((string) ($pub->evidence ?? '[]'), true),
@@ -1703,7 +1703,7 @@ class AiController extends Controller
         $v = strtolower(trim((string) env('BAGANRIKI_PREDICTION_PUBLIC', '0')));
         if (!in_array($v, ['1', 'true', 'on', 'yes'], true)) { return false; }
         if (!(BaganrikiPrompt::sending() && BaganrikiWorker::blocking() && BaganrikiWorker::ready())) { return false; }
-        foreach (['baganriki_race_runs', 'baganriki_publications'] as $t) {
+        foreach (['t_horse_odds_finder_race_runs', 't_horse_odds_finder_publications'] as $t) {
             if (!\Schema::hasTable($t)) { return false; }
         }
         return true;
@@ -1740,6 +1740,53 @@ class AiController extends Controller
         }
     }
 
+    /**
+     * 20261201: 先週以前のレースの予想を、当日お客様が見たのと同じ組み立てで返します
+     * @ANCHOR-20261201-PAST-WEEK-PREDICTION-FULL  宿題6章の残り（補充（参考）の馬・選出理由・3指標が先週以前では出ていなかった）
+     *
+     *   predictionAnswerFor は t_horse_odds_finder_races（土曜の deleteKeibaTableRecords で空になる）からレースを読むため、
+     *   先週以前のレースでは null になります。ここでは発走時刻を凍結の記録（t_horse_odds_finder_snapshots.anchor_at）から読み、
+     *   当日と同じ predictionAnswerForRace（公開した候補・補充・理由・3指標。同じキャッシュのキー）で組み立てます。
+     *   馬名は t_horse_odds_finder_horses も空になっているので、毎週消さない t_horse_odds_finder_summary から補います。
+     *   凍結の記録が無いレースは null（呼び出し側は今までどおり旧方式の保存済みのまま）。
+     */
+    public function predictionAnswerForPastRace(string $date, $kaisuu, $basho, $day, $race): ?array
+    {
+        if (!self::predictionPublicEnabled()) { return null; }
+        try {
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) { return null; }
+            $raceId = self::buildPredictionRaceId($date, $kaisuu, $basho, $day, (int) $race);
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)->where('generation', 0)
+                      ->first(['anchor_at']);
+            if ($snap === null || $snap->anchor_at === null) { return null; }
+            $row = (object) [
+                'date' => $date, 'kaisuu' => $kaisuu, 'basho' => $basho, 'day' => $day, 'race' => (int) $race,
+                'start_time' => date('H:i:s', strtotime((string) $snap->anchor_at)),
+            ];
+            $ans = $this->predictionAnswerForRace($raceId, $row, $date, $kaisuu, $basho, $day, $race);
+            if (is_array($ans) && is_array($ans['second']['merged_horses'] ?? null)) {
+                $names = [];
+                foreach (\DB::table('t_horse_odds_finder_summary')->where('date', $date)->where('kaisuu', $kaisuu)
+                            ->where('basho', $basho)->where('day', $day)->where('race', (int) $race)
+                            ->get(['num', 'horse_name']) as $h) {
+                    $names[(int) $h->num] = (string) $h->horse_name;
+                }
+                foreach ($ans['second']['merged_horses'] as $i => $h) {
+                    if (is_array($h) && (string) ($h['name'] ?? '') === '') {
+                        $ans['second']['merged_horses'][$i]['name'] = $names[(int) ($h['num'] ?? 0)] ?? '';
+                    }
+                }
+            }
+            return $ans;
+        } catch (\Throwable $e) {
+            \Log::error('[PAST-WEEK-PREDICTION] 先週以前の予想を組み立てられません', [
+                'date' => $date, 'kaisuu' => $kaisuu, 'basho' => $basho, 'day' => $day, 'race' => $race,
+                'message' => $e->getMessage(),
+            ]);
+            return null;
+        }
+    }
+
     private function predictionAnswerForRace(string $raceId, object $row, string $date,
                                              $kaisuu, $basho, $day, $race): ?array
     {
@@ -1752,13 +1799,13 @@ class AiController extends Controller
         $anchor = self::predictionAnchorUs($date, (string) ($row->start_time ?? ''));
 
         // 旧方式へ切り替えると決めたレースは、最後まで旧方式（あとから凍結できても、こちらは使わない）
-        if (\DB::table('baganriki_audit_events')->where('race_id', $raceId)
+        if (\DB::table('t_horse_odds_finder_audit_events')->where('race_id', $raceId)
                 ->where('kind', self::PREDICTION_FALLBACK_KIND)->exists()) {
             return null;
         }
 
-        // $snap = \DB::table('baganriki_snapshots')->where('race_id', $raceId)->where('generation', 0)   // 旧
-        $snap = \DB::table('baganriki_snapshots')->where('race_id', $raceId)->where('generation', self::$answerTestGeneration ?? 0)
+        // $snap = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)->where('generation', 0)   // 旧
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)->where('generation', self::$answerTestGeneration ?? 0)
                   // ->first(['id', 'input_invalid_code', 'sales_close_at', 'mode', 'mode_status',
                   //          'allocation_mode', 'display_rating']);   // 旧
                   // @ANCHOR-20261115-PREDICTION-METRICS-VERSION  release_version も読みます
@@ -1778,14 +1825,14 @@ class AiController extends Controller
                 return self::predictionNotReady($date, $kaisuu, $basho, $day, $race, 'FREEZING');
             }
             // 発走後・発走時刻が読めない：旧方式の保存済みがあれば、それを見せるだけ（旧方式のAIは呼ばない）
-            $tried = \DB::table('baganriki_race_runs')->where('race_id', $raceId)->exists();
+            $tried = \DB::table('t_horse_odds_finder_race_runs')->where('race_id', $raceId)->exists();
             return self::predictionLegacySavedOrUndetermined($date, $kaisuu, $basho, $day, $race, $tried
                        ? '新しい予想の入力を固められなかったため、このレースの予想は出せませんでした'
                        : 'このレースの予想はありません');
         }
 
-        $live = \DB::table('baganriki_live_states')->where('snapshot_id', $snap->id)->first();
-        $pub  = \DB::table('baganriki_publications')->where('snapshot_id', $snap->id)
+        $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snap->id)->first();
+        $pub  = \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snap->id)
                   ->orderByDesc('published_at')->orderByDesc('id')->first();
         $cancelled = array_map('intval', (array) json_decode((string) ($live->cancellations ?? '[]'), true));
 
@@ -1827,7 +1874,7 @@ class AiController extends Controller
         // 公開がまだ：期限の前なら「まだ」、過ぎていれば出せなかった
         $pastDeadline = false;
         $dl = BaganrikiWorker::deadlines(
-                  \DB::table('baganriki_snapshots')->where('id', $snap->id)->first(), $live);
+                  \DB::table('t_horse_odds_finder_snapshots')->where('id', $snap->id)->first(), $live);
         if (($dl['ok'] ?? false) === true) {
             $pastDeadline = $now > (int) $dl['publish'];
         } else {
@@ -1873,7 +1920,7 @@ class AiController extends Controller
     private function predictionPublishedAnswer(object $snap, ?object $pub, array $cancelled,
                                                $date, $kaisuu, $basho, $day, $race): array
     {
-        $full = \DB::table('baganriki_snapshots')->where('id', $snap->id)->first(['input_json_1st', 'quota_1st']);
+        $full = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snap->id)->first(['input_json_1st', 'quota_1st']);
         $in = json_decode((string) ($full->input_json_1st ?? ''), true);
         $in = is_array($in) ? $in : [];
         $reg = (array) ($in['source_registry'] ?? []);
@@ -1966,7 +2013,7 @@ class AiController extends Controller
             // @ANCHOR-20261115-PREDICTION-REFILL  なる11/14「無効なAI回答の順位を、そのまま正常な順位として流用しない」
             //   検査を通らなかった role の順位は使いません（その帯は6分前の人気順で補います）。
             if (!isset($okRoles[$role])) { continue; }
-            // foreach (\DB::table('baganriki_ai_attempts')->where('snapshot_id', $snap->id)->where('role', $role)
+            // foreach (\DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $snap->id)->where('role', $role)
             //             ->where('status', BaganrikiWorker::RECEIVED)->orderBy('attempt_no')->get(['raw_response']) as $at) {
             //     $ex = BaganrikiResponse::extract((string) $at->raw_response);
             //     if (!$ex['ok'] || !is_array($ex['json']['band_ranks'] ?? null)) { continue; }
@@ -2103,7 +2150,7 @@ class AiController extends Controller
                 }
             }
         } else {
-            foreach (\DB::table('baganriki_ai_attempts')->where('snapshot_id', $snap->id)->where('role', '1st')
+            foreach (\DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $snap->id)->where('role', '1st')
                         ->where('status', BaganrikiWorker::RECEIVED)->orderBy('attempt_no')->get(['raw_response']) as $at) {
                 $metrics = self::predictionMetricsFromRaw((string) $at->raw_response);
                 if ($metrics !== null) { break; }
@@ -2194,13 +2241,13 @@ class AiController extends Controller
         if ($role !== '1st' && $role !== '2nd') {
             return $fail('ROLE_INVALID', 'role は 1st か 2nd だけです（' . $role . '）');
         }
-        if (!\Schema::hasTable('baganriki_snapshots')) {
+        if (!\Schema::hasTable('t_horse_odds_finder_snapshots')) {
             return $fail('TABLE_MISSING',
                 'r12.2 のテーブルがありません（--prediction-install で作ります）');
         }
 
         // ── ① 固定入力を探します（本番は generation=0 だけ）──────────
-        $snap = \DB::table('baganriki_snapshots')
+        $snap = \DB::table('t_horse_odds_finder_snapshots')
                   ->where('race_id', $raceId)->where('generation', 0)->first();
 
         // ── ② 無ければ1回だけ作って固定します ────────────────────────
@@ -2213,7 +2260,7 @@ class AiController extends Controller
                              (string) ($fz['reason'] ?? '固定入力を作れません'));
             }
             $notes[] = 'このレースの固定入力をいま作りました（1回だけ）';
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('race_id', $raceId)->where('generation', 0)->first();
         } else {
             $notes[] = '固定済みの入力をそのまま使いました（作り直していません）';
@@ -2307,7 +2354,7 @@ class AiController extends Controller
      *     何もせず「既存」を返します。上書きしません。
      *   ・generation は期限の延長では増やしません（契約5章）。
      *   ・入力が作れないときは snapshot を作りません。
-     *     代わりに baganriki_race_runs へ理由コードつきで1行残します
+     *     代わりに t_horse_odds_finder_race_runs へ理由コードつきで1行残します
      *     （「何も起きなかった」と「入力が不正だった」を区別するため）。
      *   ・frozen_at は実際に保存した時刻です。input_freeze_at とは別物で、
      *     予定時刻で埋めません。
@@ -2350,14 +2397,15 @@ class AiController extends Controller
                 }
                 \Log::error('[PREDICTION-FREEZE-TIMING] 凍結の段階ごとの秒数', [
                     'race_id' => $raceId, 'result' => $result, 'sec' => $sec,
+                    'expected_parts' => AiController::$expectedPartsLast,   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING
                     'load' => $load, 'mem_available_mb' => $mem,
                     'php_peak_mb' => (int) round(memory_get_peak_usage(true) / 1048576),
                 ]);
             } catch (\Throwable $e) { /* 記録できなくても凍結には影響させません */ }
         };
 
-        if (!\Schema::hasTable('baganriki_snapshots')
-            || !\Schema::hasTable('baganriki_race_runs')) {
+        if (!\Schema::hasTable('t_horse_odds_finder_snapshots')
+            || !\Schema::hasTable('t_horse_odds_finder_race_runs')) {
             $out['code']   = 'TABLE_MISSING';
             $out['reason'] = 'r12.2 のテーブルがありません（--prediction-install で作ります）';
             return $out;
@@ -2434,7 +2482,7 @@ class AiController extends Controller
         }
 
         // ── すでに固定済みなら触りません（同じ世代だけを見ます）──────
-        $exists = \DB::table('baganriki_snapshots')
+        $exists = \DB::table('t_horse_odds_finder_snapshots')
                      ->where('race_id', $raceId)->where('generation', $generation)->first();
         if ($exists !== null) {
             $out['ok'] = true; $out['skipped'] = true;
@@ -2500,7 +2548,7 @@ class AiController extends Controller
         }
         // ── 入力が作れないとき：race_runs だけ残します ────────────────
         if ($bad !== null) {
-            \DB::table('baganriki_race_runs')->insert([
+            \DB::table('t_horse_odds_finder_race_runs')->insert([
                 'run_id' => $runId, 'race_id' => $raceId, 'generation' => $generation,
                 'run_kind' => $runKind, 'status' => 'INPUT_INVALID',
                 'entry_count' => $entryCount, 'acquired_count' => (int) $acquired,
@@ -2545,7 +2593,7 @@ class AiController extends Controller
             $entryCount, $acquired, $frozenCount, $activeCount, $toDb, $j, $generation,
             $closeSrc, $release, $ex
         ) {
-            \DB::table('baganriki_race_runs')->insert([
+            \DB::table('t_horse_odds_finder_race_runs')->insert([
                 'run_id' => $runId, 'race_id' => $raceId, 'generation' => $generation,
                 'run_kind' => $runKind, 'status' => 'FROZEN',
                 'entry_count' => $entryCount, 'acquired_count' => (int) $acquired,
@@ -2554,7 +2602,7 @@ class AiController extends Controller
                 'release_version' => $release,
                 'created_at' => $nowDb, 'updated_at' => $nowDb,
             ]);
-            $snapId = \DB::table('baganriki_snapshots')->insertGetId([
+            $snapId = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 'race_id' => $raceId, 'generation' => $generation, 'run_id' => $runId,
                 'release_version'  => $release,
                 'common_json'      => $hash['json'],
@@ -2590,10 +2638,10 @@ class AiController extends Controller
                 'created_at'       => $nowDb,
             ] + ($ex === null ? [] : ['expected_proof' => $j($ex['proof'])]));
             // @ANCHOR-20261110-PREDICTION-EXPECTED-FREEZE  E3・E5 の計算の監査（過去レースの一覧・除外理由など）はDBだけに残します（AIには送りません）
-            if ($ex !== null && \Schema::hasTable('baganriki_audit_events')) {
+            if ($ex !== null && \Schema::hasTable('t_horse_odds_finder_audit_events')) {
                 $au = $ex['audit']; unset($au['expected_proof']);
                 $au['saved_history_audit'] = AiController::$expectedSavedHistoryAudit;   // @ANCHOR-20261116-EXPECTED-SAVED-CONFIRM
-                \DB::table('baganriki_audit_events')->insert([
+                \DB::table('t_horse_odds_finder_audit_events')->insert([
                     'race_id' => $raceId, 'snapshot_id' => $snapId, 'kind' => 'PREDICTION_EXPECTED_AUDIT',
                     'happened_at' => $nowDb, 'old_revision' => null, 'new_revision' => null,
                     'diagnostics' => $j($au), 'related_id' => null,
@@ -2601,9 +2649,9 @@ class AiController extends Controller
             }
             // @ANCHOR-20261116-METRICS-SPEC-FREEZE  なる11/16 仕上げ②：3指標の選出仕様（ID・有効/無効・パラメータの照合値）を凍結のときに記録します。
             //   公開のときは、この記録と今のコードの仕様が一致するときだけ選出を補正します（AIには送りません。凍結入力も変えません）。
-            if (\Schema::hasTable('baganriki_audit_events')) {
+            if (\Schema::hasTable('t_horse_odds_finder_audit_events')) {
                 $revSpec = ($ex !== null) ? ($ex['common']['prompt_text_revision'] ?? null) : ($in['prompt_text_revision'] ?? null);
-                \DB::table('baganriki_audit_events')->insert([
+                \DB::table('t_horse_odds_finder_audit_events')->insert([
                     'race_id' => $raceId, 'snapshot_id' => $snapId, 'kind' => BaganrikiMetricsSelection::SPEC_EVENT,
                     'happened_at' => $nowDb, 'old_revision' => null, 'new_revision' => null,
                     'diagnostics' => $j(BaganrikiMetricsSelection::specFor($revSpec)), 'related_id' => null,
@@ -2612,8 +2660,8 @@ class AiController extends Controller
             // @ANCHOR-20261020-PREDICTION-CLOSE  投票締切の出どころを監査へ残します。
             //   INPUT_JSON の time_contract は閉じた形なので入れられません。
             //   どの規則で締切を決めたかは、ここで必ず追えるようにします。
-            if (\Schema::hasTable('baganriki_audit_events')) {
-                \DB::table('baganriki_audit_events')->insert([
+            if (\Schema::hasTable('t_horse_odds_finder_audit_events')) {
+                \DB::table('t_horse_odds_finder_audit_events')->insert([
                     'race_id'     => $raceId,
                     'snapshot_id' => $snapId,
                     'kind'        => 'SALES_CLOSE_SOURCE',
@@ -2636,8 +2684,8 @@ class AiController extends Controller
             // @ANCHOR-20261020-PREDICTION-QUEUE  ライブ状態の行をここで作ります。
             //   state_revision / response_revision / publication_revision の
             //   置き場所です。キューの予約・終端はここを数えます。
-            if (\Schema::hasTable('baganriki_live_states')) {
-                \DB::table('baganriki_live_states')->insertOrIgnore([
+            if (\Schema::hasTable('t_horse_odds_finder_live_states')) {
+                \DB::table('t_horse_odds_finder_live_states')->insertOrIgnore([
                     'snapshot_id'           => $snapId,
                     'cancellations'         => $j([]),
                     'active_count'          => $activeCount,
@@ -2691,12 +2739,12 @@ class AiController extends Controller
                 $out['reason'] = '本文の段が 0 なので何もしません';
                 return $out;
             }
-            if (!\Schema::hasTable('baganriki_snapshots')) {
+            if (!\Schema::hasTable('t_horse_odds_finder_snapshots')) {
                 $out['code'] = 'TABLE_MISSING';
                 return $out;
             }
             $raceId = self::buildPredictionRaceId($date, $kaisuu, $basho, $day, $race);
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('race_id', $raceId)->where('generation', 0)->first();
             if ($snap !== null) {
                 $out['code'] = 'ALREADY';
@@ -2761,7 +2809,7 @@ class AiController extends Controller
                     $out['skipped'][$rid] = 'race_id の形が違います';
                     continue;
                 }
-                $has = \DB::table('baganriki_snapshots')
+                $has = \DB::table('t_horse_odds_finder_snapshots')
                          ->where('race_id', $rid)->where('generation', 0)->exists();
                 if ($has) { continue; }
                 $d = substr($p[0], 0, 4) . '-' . substr($p[0], 4, 2) . '-' . substr($p[0], 6, 2);
@@ -2885,7 +2933,7 @@ class AiController extends Controller
 
         try {
             // ① 凍結入力。本番は generation=0 だけを見ます（REPLAY は 900）
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('race_id', $raceId)->where('generation', 0)->first();
             if ($snap === null) {
                 $fz = $this->freezePredictionInput($date, $kaisuu, $basho, $day, $race,
@@ -2895,7 +2943,7 @@ class AiController extends Controller
                     $out['reason'] = (string) ($fz['reason'] ?? '凍結入力を作れません');
                     return $out;
                 }
-                $snap = \DB::table('baganriki_snapshots')
+                $snap = \DB::table('t_horse_odds_finder_snapshots')
                           ->where('race_id', $raceId)->where('generation', 0)->first();
             }
             if ($snap === null) {
@@ -2914,7 +2962,7 @@ class AiController extends Controller
 
             // ③ 枠を予約（ライブと公開の版は見張ります。応答の版は
             //    予約そのもので増えるので見張りに入れません）
-            $live = \DB::table('baganriki_live_states')
+            $live = \DB::table('t_horse_odds_finder_live_states')
                       ->where('snapshot_id', $snap->id)->first();
             $expect = ($live === null) ? [] : [
                 'state_revision'       => (int) $live->state_revision,
@@ -3028,13 +3076,13 @@ class AiController extends Controller
                 // @ANCHOR-20261020-PREDICTION-COMPLETE  既定は「未完了あつかい」
                 'complete' => false, 'normal_kept' => [], 'salvaged' => []];
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         if ($snap === null) {
             $out['stage'] = 'snapshot'; $out['code'] = 'NO_SNAPSHOT';
             $out['reason'] = '凍結入力がありません';
             return $out;
         }
-        $a = \DB::table('baganriki_ai_attempts')
+        $a = \DB::table('t_horse_odds_finder_ai_attempts')
                ->where('snapshot_id', $snapshotId)->where('role', $role)
                ->where('attempt_no', $attemptNo)->first();
         if ($a === null) {
@@ -3370,7 +3418,7 @@ class AiController extends Controller
         if ($current && $window !== null && $window['snapshot_id'] === $snapshotId) {
             $deadline = $window['deadlines'];
         } else {
-            $live = \DB::table('baganriki_live_states')->where('snapshot_id',$snapshotId)->first();
+            $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id',$snapshotId)->first();
             $deadline = BaganrikiWorker::deadlines($snap,$live);
         }
         $receivedAt = BaganrikiWorker::dbUs($a->received_at ?? null);
@@ -3387,7 +3435,7 @@ class AiController extends Controller
                 $sent = $this->inspectionSentAt($a,$snapshotId,$src['race_id'],$role,$attemptNo);
                 $timeIssue = BaganrikiAttemptWindow::receiveTimeIssue($sent,$got,$ready,$now,$frozenLimit);
                 if ($timeIssue===null && $attemptNo===BaganrikiWorker::FIX) {
-                    $prior = \DB::table('baganriki_ai_attempts')->where('snapshot_id',$snapshotId)->where('role',$role)
+                    $prior = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id',$snapshotId)->where('role',$role)
                         ->where('attempt_no',BaganrikiWorker::FIRST)->where('status',BaganrikiWorker::RECEIVED)->first();
                     $priorTime = self::dbTimeToRfc3339($prior->received_at ?? null);
                     if ($priorTime===null || !BaganrikiAttemptWindow::isComplete($prior->complete ?? null))
@@ -3482,7 +3530,7 @@ class AiController extends Controller
      * ■ 局所回復
      *   馬番欠落・重複・未知馬・局所の項目不正は、その範囲だけ隔離します。
      *   正常な他馬はそのまま残します。
-     *   直してよい範囲は repair_scope として baganriki_validation_results に残します。
+     *   直してよい範囲は repair_scope として t_horse_odds_finder_validation_results に残します。
      *
      * @return array ['ok','stage','code','reason','accepted','needs_fix',
      *                'repair_scope','normal','row_valid','diag']
@@ -3492,8 +3540,8 @@ class AiController extends Controller
     {
         $value=$attempt->sent_at ?? null;
         if ($value===null) {
-            if (!\Schema::hasTable('baganriki_audit_events')) throw new \InvalidArgumentException('SEND_TIME_MISSING');
-            $rows=\DB::table('baganriki_audit_events')->where('snapshot_id',$snapshotId)->where('race_id',$race)
+            if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) throw new \InvalidArgumentException('SEND_TIME_MISSING');
+            $rows=\DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id',$snapshotId)->where('race_id',$race)
                 ->where('kind','R122_USAGE')->where('related_id',$role.'#'.$slot)->get();
             $found=false;
             foreach ($rows as $row) {
@@ -3550,14 +3598,14 @@ class AiController extends Controller
             return $out;
         }
 
-        $rowsA = \DB::table('baganriki_ai_attempts')
+        $rowsA = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('snapshot_id', $snapshotId)->where('role', $role)
                    ->whereIn('attempt_no', [BaganrikiWorker::FIRST, BaganrikiWorker::FIX])
                    ->get()->keyBy('attempt_no');
         $firstAt = self::dbTimeToRfc3339($rowsA[BaganrikiWorker::FIRST]->received_at ?? null);
         $fixAt   = self::dbTimeToRfc3339($rowsA[BaganrikiWorker::FIX]->received_at ?? null);
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         $frozen = [];
         foreach ((array) json_decode((string) ($snap->frozen_nums ?? '[]'), true) as $n) {
             $frozen[] = (int) $n;
@@ -3689,7 +3737,7 @@ class AiController extends Controller
      */
     public function acceptedHorsesOf(int $snapshotId, string $role): array
     {
-        $has = \DB::table('baganriki_ai_attempts')
+        $has = \DB::table('t_horse_odds_finder_ai_attempts')
                  ->where('snapshot_id', $snapshotId)->where('role', $role)
                  ->where('attempt_no', BaganrikiWorker::FIX)
                  ->where('status', BaganrikiWorker::RECEIVED)->exists();
@@ -3709,7 +3757,7 @@ class AiController extends Controller
                                         ?array $rankSources,
                                         ?array $normalMap = null): void
     {
-        if (!\Schema::hasTable('baganriki_validation_results')) { return; }
+        if (!\Schema::hasTable('t_horse_odds_finder_validation_results')) { return; }
         if ($this->dryInspectRaw !== null) { return; }   // @ANCHOR-20261110-PREDICTION-RESEND-VERIFY  試しの検査は保存しません
         $validator = $out['validator_version'] ?? BaganrikiDiagnose::VERSION;
         $j = static fn($v) => ($v === null) ? null : (string) json_encode($v,
@@ -3734,12 +3782,12 @@ class AiController extends Controller
             //   10/23 の実測で、同じ応答を何度も検証する流れ（採否確定・公開判定）で
             //   一意キー（attempt_id＋validator_version）の重複エラーが出ていました。
             //   検証は同じ入力なら同じ結果なので、最初の1件を正とし、2回目以降は書きません。
-            if (\DB::table('baganriki_validation_results')
+            if (\DB::table('t_horse_odds_finder_validation_results')
                     ->where('attempt_id', $attemptId)
                     ->where('validator_version', $validator)->exists()) {
                 return;
             }
-            \DB::table('baganriki_validation_results')->insert([
+            \DB::table('t_horse_odds_finder_validation_results')->insert([
                 'attempt_id'        => $attemptId,
                 'validator_version' => $validator,
                 'normal_part'       => $jn($normal),
@@ -3773,17 +3821,17 @@ class AiController extends Controller
     {
         $out = ['ok' => false, 'code' => null, 'reason' => null,
                 'value' => null, 'map' => BaganrikiJson::emptyMap(), 'raw' => null];
-        if (!\Schema::hasTable('baganriki_validation_results')) {
+        if (!\Schema::hasTable('t_horse_odds_finder_validation_results')) {
             $out['code'] = 'TABLE_MISSING';
             return $out;
         }
         if ($validator === null) {
-            $release = \DB::table('baganriki_ai_attempts as a')
-                ->join('baganriki_snapshots as s','s.id','=','a.snapshot_id')
+            $release = \DB::table('t_horse_odds_finder_ai_attempts as a')
+                ->join('t_horse_odds_finder_snapshots as s','s.id','=','a.snapshot_id')
                 ->where('a.id',$attemptId)->value('s.release_version');
             $validator = BaganrikiDiagnose::revision($release);
         }
-        $r = \DB::table('baganriki_validation_results')
+        $r = \DB::table('t_horse_odds_finder_validation_results')
                ->where('attempt_id', $attemptId)
                ->where('validator_version', $validator)
                ->orderByDesc('id')->first(['normal_part']);
@@ -3879,14 +3927,14 @@ class AiController extends Controller
 
         $t0 = (int) ($opt['now_us'] ?? BaganrikiWorker::nowUs());   // 検証開始時刻
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         if ($snap === null) {
             $out['code'] = 'NO_SNAPSHOT'; $out['reason'] = '凍結入力がありません';
             return $out;
         }
         // 原応答手渡しは、ジャーナルがあるレースでは受け付けません（契約10章）
         if (!empty($opt['handed'])) {
-            $hasJournal = \DB::table('baganriki_ai_attempts')
+            $hasJournal = \DB::table('t_horse_odds_finder_ai_attempts')
                             ->where('snapshot_id', $snapshotId)->exists();
             if ($hasJournal) {
                 $out['code'] = 'HANDED_REFUSED';
@@ -3896,7 +3944,7 @@ class AiController extends Controller
         }
 
         BaganrikiWorker::ensureLive($snapshotId, $t0);
-        $live = \DB::table('baganriki_live_states')
+        $live = \DB::table('t_horse_odds_finder_live_states')
                   ->where('snapshot_id', $snapshotId)->first();      // ロックしません
         $readRev = [
             'state'       => ($live === null) ? 0 : (int) $live->state_revision,
@@ -4171,7 +4219,7 @@ class AiController extends Controller
             $res = \DB::transaction(function () use ($snapshotId, $snap, $intentHash,
                     $jobId, $readRev, $cands, $quota, $publicationData, $t0, $t1, $cancelled,
                     $activeNums, $readDeadlines, $opt) {
-                $live = \DB::table('baganriki_live_states')
+                $live = \DB::table('t_horse_odds_finder_live_states')
                           ->where('snapshot_id', $snapshotId)->lockForUpdate()->first();
                 $now = $readRev;
                 if ($live !== null) {
@@ -4180,7 +4228,7 @@ class AiController extends Controller
                             'publication' => (int) $live->publication_revision];
                 }
                 // 同じ intent の再実行は同じ publication_id を返します
-                $same = \DB::table('baganriki_publication_intents')
+                $same = \DB::table('t_horse_odds_finder_publication_intents')
                           ->where('snapshot_id', $snapshotId)
                           ->where('intent_hash', $intentHash)->lockForUpdate()->first();
                 if ($same !== null && BaganrikiWorker::isExpectedSnapshot($snap)) {
@@ -4261,7 +4309,7 @@ class AiController extends Controller
                 }
                 $pubId = 'pub-' . $snap->race_id . '-' . $snap->generation . '-'
                        . substr($intentHash, 0, 12);
-                $intentId = \DB::table('baganriki_publication_intents')->insertGetId([
+                $intentId = \DB::table('t_horse_odds_finder_publication_intents')->insertGetId([
                     'snapshot_id' => $snapshotId, 'job_id' => $jobId,
                     'intent_hash' => $intentHash,
                     'read_state_revision'       => $readRev['state'],
@@ -4279,7 +4327,7 @@ class AiController extends Controller
                         $proofs[(string) $c['horse_no']] = $c['public_proof_hash'];
                     }
                 }
-                \DB::table('baganriki_publications')->insert([
+                \DB::table('t_horse_odds_finder_publications')->insert([
                     'publication_id' => $pubId, 'snapshot_id' => $snapshotId,
                     'intent_id' => $intentId,
                     'published_at' => BaganrikiWorker::toDb($t2),
@@ -4299,7 +4347,7 @@ class AiController extends Controller
                     'used_response_revision' => $readRev['response'],
                     'public_proof_hash'      => $j($proofs),
                 ]);
-                \DB::table('baganriki_live_states')->where('snapshot_id', $snapshotId)
+                \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snapshotId)
                   ->update(['publication_revision' => $readRev['publication'] + 1,
                             'latest_publication_id' => $pubId,
                             'updated_at' => BaganrikiWorker::toDb($t2)]);
@@ -4376,7 +4424,7 @@ class AiController extends Controller
               // どの帯の順位をどこから採ったか（監査・APIへ出します）
               'rank_source' => [], 'fallback' => [], 'rank_notes' => []];
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         if ($snap === null) { return $o; }
 
         $rankTypes = null;
@@ -4416,7 +4464,7 @@ class AiController extends Controller
         // ── ① 使う応答（訂正があれば訂正、無ければ初回）──────────────
         $useNo = null; $useRes = null; $useInsp = null; $useRow = null;
         foreach ($try as $no) {
-            $a = \DB::table('baganriki_ai_attempts')
+            $a = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('snapshot_id', $snapshotId)->where('role', $role)
                    ->where('attempt_no', $no)
                    ->where('status', BaganrikiWorker::RECEIVED)->first();
@@ -4477,7 +4525,7 @@ class AiController extends Controller
         $allowBands = [];      // 訂正で順位を変えてよい帯
         $prevSeen   = false;   // 初回の応答を読めたか
         if ($useNo === BaganrikiWorker::FIX) {
-            $p = \DB::table('baganriki_ai_attempts')
+            $p = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('snapshot_id', $snapshotId)->where('role', $role)
                    ->where('attempt_no', BaganrikiWorker::FIRST)
                    ->where('status', BaganrikiWorker::RECEIVED)->first();
@@ -4660,7 +4708,7 @@ class AiController extends Controller
             // Partial horse recovery keeps the original ranks. Display repairs have their own
             // receipt binding and must not silently fall back to those original, invalid fields.
             if ($partial && !empty($accepted['metric_repairs'])) {
-                $metricFix=\DB::table('baganriki_ai_attempts')->where('snapshot_id',$snapshotId)
+                $metricFix=\DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id',$snapshotId)
                     ->where('role',$role)->where('attempt_no',BaganrikiWorker::FIX)
                     ->where('status',BaganrikiWorker::RECEIVED)->first();
                 if ($metricFix!==null && ($accepted['metric_receipts']??null)===[$useRow->response_hash,$metricFix->response_hash]) {
@@ -4702,7 +4750,7 @@ class AiController extends Controller
         //       JSON検証結果を揃えてください。」
         //   応答の usage と、API が名乗ったモデル名をそのまま残します。
         //   <b>こちらで決めた名前ではなく、応答に書かれていたもの</b>です。
-        //   入れる場所は baganriki_audit_events です（新しい表は作りません）。
+        //   入れる場所は t_horse_odds_finder_audit_events です（新しい表は作りません）。
         $out = ['ok' => false, 'raw' => '', 'complete' => false,
                 'code' => null, 'reason' => null,
                 'usage' => null, 'model' => null, 'stop' => null,
@@ -5106,8 +5154,8 @@ class AiController extends Controller
             $late2 = null;
             if ($snapshotId > 0) {
                 try {
-                    $snL = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
-                    $lvL = \DB::table('baganriki_live_states')->where('snapshot_id', $snapshotId)->first();
+                    $snL = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
+                    $lvL = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snapshotId)->first();
                     $dlL = ($snL === null) ? ['ok' => false] : BaganrikiWorker::deadlines($snL, $lvL);
                     $late2 = (($dlL['ok'] ?? false) !== true || !is_int($dlL['reply'] ?? null)) ? true : ($arrived2Us > (int) $dlL['reply']);
                 } catch (\Throwable $e) {
@@ -5323,9 +5371,9 @@ class AiController extends Controller
             // 取消と公式時刻を同じ判断にそろえる。通信前にロックを解放する。
             return \DB::transaction(static function () use ($snapshotId, $role, $w2Input, $slot, $systemHash, $userHash) {
                 $live = null;
-                $query = \DB::table('baganriki_snapshots')->where('id', $snapshotId);
+                $query = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId);
                 if ($w2Input !== null) {
-                    $live = \DB::table('baganriki_live_states')->where('snapshot_id', $snapshotId)->lockForUpdate()->first();
+                    $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snapshotId)->lockForUpdate()->first();
                     $query->lockForUpdate();
                 }
                 $snap = $query->first();
@@ -5342,7 +5390,7 @@ class AiController extends Controller
                     }
                 }
                 if ($w2Input === null) {
-                    $live = \DB::table('baganriki_live_states')->where('snapshot_id', $snapshotId)->lockForUpdate()->first();
+                    $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snapshotId)->lockForUpdate()->first();
                 }
                 $deadline = BaganrikiWorker::deadlines($snap, $live, true, true);
                 if (!$deadline['ok']) { return $deadline; }
@@ -5352,7 +5400,7 @@ class AiController extends Controller
                 $raw = $snap->$column ?? null;
                 $refused = ['ok'=>false,'code'=>'OUTBOUND_MISMATCH','reason'=>'予約枠・実送信原文・役割別の凍結原文を照合できません'];
                 if (!is_string($raw) || $raw === '') { return $refused; }
-                $attempt = \DB::table('baganriki_ai_attempts')->where('snapshot_id',$snapshotId)->where('role',$role)
+                $attempt = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id',$snapshotId)->where('role',$role)
                     ->where('attempt_no',$slot)->lockForUpdate()->first();
                 if ($attempt === null || $attempt->status !== BaganrikiWorker::SENT || !is_string($attempt->token ?? null)
                     || $attempt->token === '') { return $refused; }
@@ -5361,7 +5409,7 @@ class AiController extends Controller
                 $request = BaganrikiDispatch::requestHash($snap->race_id,$snap->snapshot_hash,$role,$slot,$format,$systemHash,$userHash);
                 $binding = BaganrikiDispatch::sendBinding($snapshotId,$attempt->token,$raw,$request);
                 if (($attempt->send_proof ?? null) !== 'R' . $binding) { return $refused; }
-                $n = \DB::table('baganriki_ai_attempts')->where('token',$attempt->token)->where('status',BaganrikiWorker::SENT)
+                $n = \DB::table('t_horse_odds_finder_ai_attempts')->where('token',$attempt->token)->where('status',BaganrikiWorker::SENT)
                     ->where('send_proof','R'.$binding)->update(['send_proof'=>'U'.$binding]);
                 return $n === 1 ? $deadline : $refused;
             });
@@ -5387,7 +5435,7 @@ class AiController extends Controller
         $out = ['ok' => false, 'code' => null, 'reason' => null,
                 'system' => null, 'user' => null, 'user_bytes' => 0, 'sha256' => null];
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         if ($snap === null) {
             $out['code'] = 'NO_SNAPSHOT'; $out['reason'] = '凍結入力がありません';
             return $out;
@@ -5400,7 +5448,7 @@ class AiController extends Controller
             return $out;
         }
 
-        $a = \DB::table('baganriki_ai_attempts')
+        $a = \DB::table('t_horse_odds_finder_ai_attempts')
                ->where('snapshot_id', $snapshotId)->where('role', $role)
                ->where('attempt_no', BaganrikiWorker::FIRST)->first();
         if ($a === null || (string) $a->status !== BaganrikiWorker::RECEIVED) {
@@ -5486,7 +5534,7 @@ class AiController extends Controller
         //   同じ token で送り直します（なる 10/23 重要4）。送信済み・結果不明は送り直しません。
         $fixResumeToken = null;
         if (!$fa['ok'] && (string) $fa['code'] === 'SLOT_TAKEN') {
-            $fx0 = \DB::table('baganriki_ai_attempts')
+            $fx0 = \DB::table('t_horse_odds_finder_ai_attempts')
                      ->where('snapshot_id', $snapshotId)->where('role', $role)
                      ->where('attempt_no', BaganrikiWorker::FIX)->first();
             if ($fx0 !== null && (string) $fx0->status === BaganrikiWorker::RESERVED) {
@@ -5498,8 +5546,8 @@ class AiController extends Controller
             return $out;
         }
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
-        $live = \DB::table('baganriki_live_states')
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
+        $live = \DB::table('t_horse_odds_finder_live_states')
                   ->where('snapshot_id', $snapshotId)->first();
         if ($snap === null) {
             $out['code'] = 'NO_SNAPSHOT'; $out['reason'] = '凍結入力がありません';
@@ -5647,7 +5695,7 @@ class AiController extends Controller
 
     public function resumeReceivedRole(int $snapshotId, string $role): array
     {
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         if ($snap === null) { return ['ran' => false]; }
         $p = explode('-', (string) $snap->race_id);
         if (count($p) !== 5) { return ['ran' => false]; }
@@ -5691,7 +5739,7 @@ class AiController extends Controller
             $out['reason'] = '本文の段か枠の段が上がっていないので初回は送りません';
             return $out;
         }
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         // 非公開の試験（試験の時計を使っている artisan の実行）だけは、試験の世代900も送れるようにします。本番は世代0だけ
         $privateRun = ($snap !== null && (int) $snap->generation === 900
                        && BaganrikiWorker::$testNowUs !== null && app()->runningInConsole());
@@ -5709,7 +5757,7 @@ class AiController extends Controller
         //   受領済み・採否未確定 … AIへは送り直さず、保存した応答の診断・訂正・採否確定から再開
         //   受領済み・採否確定 … 何もしない（ALREADY）
         //   【旧】枠があれば状態を見ずに ALREADY で終わっていました。
-        $existing = \DB::table('baganriki_ai_attempts')
+        $existing = \DB::table('t_horse_odds_finder_ai_attempts')
                  ->where('snapshot_id', $snapshotId)->where('role', $role)
                  ->where('attempt_no', BaganrikiWorker::FIRST)->first();
         $resumeToken = null;
@@ -5752,7 +5800,7 @@ class AiController extends Controller
             }
             if ($owned === null) { self::fixProcessingPath($snapshotId, $mine); }
         }
-        $live = \DB::table('baganriki_live_states')
+        $live = \DB::table('t_horse_odds_finder_live_states')
                   ->where('snapshot_id', $snapshotId)->first();
         $dl = BaganrikiWorker::deadlines($snap, $live);
         if (!$dl['ok']) {
@@ -5773,7 +5821,7 @@ class AiController extends Controller
             return $out;
         }
         // @ANCHOR-20261102-PREDICTION-PUBLIC  旧方式へ切り替えたレースは、あとから凍結できても送りません（二重の課金を防ぐ）
-        if (\DB::table('baganriki_audit_events')->where('race_id', (string) $snap->race_id)
+        if (\DB::table('t_horse_odds_finder_audit_events')->where('race_id', (string) $snap->race_id)
                 ->where('kind', self::PREDICTION_FALLBACK_KIND)->exists()) {
             $out['code']   = 'FALLBACK_LEGACY';
             $out['reason'] = 'このレースは旧方式へ切り替えたので、新しい予想は送りません';
@@ -5915,17 +5963,17 @@ class AiController extends Controller
             if ($role !== $in['ai_role'] || $record['attempt_no'] !== $attemptNo || $token === '') { return $refused; }
             $ready = 'R' . BaganrikiDispatch::sendBinding($snapshotId,$token,$frozen->raw(),$record['request_sha256']);
             return \DB::transaction(static function () use ($snapshotId,$role,$attemptNo,$token,$frozen,$in,$record,$ready,$refused) {
-                $snap = \DB::table('baganriki_snapshots')->where('id',$snapshotId)->first();
+                $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id',$snapshotId)->first();
                 $column = 'input_json_' . $role;
                 if ($snap === null || !BaganrikiWorker::isExpectedSnapshot($snap) || $snap->race_id !== $in['race_id']
                     || $snap->snapshot_hash !== $in['snapshot_hash'] || ($snap->$column ?? null) !== $frozen->raw()
                     || !is_string($snap->common_json ?? null) || hash('sha256',$snap->common_json) !== $snap->snapshot_hash) { return $refused; }
-                $slot = \DB::table('baganriki_ai_attempts')->where('token',$token)->where('snapshot_id',$snapshotId)
+                $slot = \DB::table('t_horse_odds_finder_ai_attempts')->where('token',$token)->where('snapshot_id',$snapshotId)
                     ->where('role',$role)->where('attempt_no',$attemptNo)->lockForUpdate()->first();
                 if ($slot === null || $slot->status !== BaganrikiWorker::RESERVED) { return $refused; }
                 $saved = $slot->send_proof ?? null;
                 if ($saved === null) {
-                    $updated = \DB::table('baganriki_ai_attempts')->where('token',$token)->where('status',BaganrikiWorker::RESERVED)
+                    $updated = \DB::table('t_horse_odds_finder_ai_attempts')->where('token',$token)->where('status',BaganrikiWorker::RESERVED)
                         ->whereNull('send_proof')->update(['send_proof'=>$ready,
                             'sent_request'=>json_encode($record,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)]);
                     if ($updated !== 1) { return $refused; }
@@ -5992,8 +6040,11 @@ class AiController extends Controller
         $course = (string) ($race->course ?? '');
         $surface = (mb_strpos($course, '芝') !== false) ? 'TURF' : ((mb_strpos($course, 'ダ') !== false) ? 'DIRT' : null);
         $dist = (int) preg_replace('/\D/', '', (string) ($race->dist ?? ''));
+        // $class = \App\Console\Commands\SummaryExpectedScore::classGroup($course, (string) ($race->grade ?? ''),
+        //            (string) ($race->race_name ?? ''), null);   // 旧（20261130 まで：条件を渡していなかったので、特別戦はクラスが決まらなかった）
+        // @ANCHOR-20261130-RACE-CONDITION  なるさん 11/28 指摘①：出馬表から読んだレースの条件（races.race_condition）も渡す
         $class = \App\Console\Commands\SummaryExpectedScore::classGroup($course, (string) ($race->grade ?? ''),
-                   (string) ($race->race_name ?? ''), null);
+                   (string) ($race->race_name ?? ''), (string) ($race->race_condition ?? ''));
         $roster = [];
         foreach ((array) $base['runners'] as $h) {
             $no = (int) $h['horse_no'];
@@ -6032,7 +6083,110 @@ class AiController extends Controller
      *   結果が使えるようになった時刻の記録は無いので、レース当日の 23:59:59（日本時間）とします（翌日以降の予想にだけ使う）。
      *   照会に失敗したら null（＝履歴未提供）、照会できて0件なら []。
      */
+    /**
+     * @ANCHOR-20261130-EXPECTED-HISTORY-DAY-CACHE  E5 の過去レースを、その日のうちは1回だけ作って使い回します（豊田さん 11/29「コードの直しで軽くする」）
+     *   11/29・30 の laravel.log：凍結のたびに過去730日分（expected_score と race_result_history 約10万行）を読み直していて、
+     *   E5 の計算が平均4〜6.5秒（混むと20秒）、予想1件のメモリが約170MB かかっていた。
+     *   過去レースは対象日の前日までの記録なので、その日のうちは変わらない。そこで、
+     *   ・キーに「対象日」と「元の記録の版」（件数・最大ID・結果の確認記録の更新時刻と大きさ・障害の扱い・古い過去レースの方針）を入れ、
+     *     元の記録が1件でも増えた・確認記録が書き換わったら、別のキーになって作り直します（古い中身を使い続けない）。
+     *   ・作った中身と、そのときの監査（$expectedSavedHistoryAudit）を一緒に1日だけ保存し、2レース目からはそれを返します。
+     *   ・版を確かめられないとき・保存や読み出しに失敗したときは、今までどおりその場で作ります（結果は同じ）。
+     *   中身の作り方（expectedHistoryBuild）は1文字も変えていません。
+     */
     private static function expectedHistory(string $targetDate): ?array
+    {
+        try {
+            $ledger = self::expectedSavedLedgerFile();
+            clearstatcache(true, $ledger);   // 確認記録の更新時刻・大きさを、前に読んだ値ではなく今の値で見る
+            $ver = [
+                'es_n'   => \DB::table('t_horse_odds_finder_expected_score')->where('date', '<', $targetDate)->count(),
+                'es_max' => \DB::table('t_horse_odds_finder_expected_score')->where('date', '<', $targetDate)->max('id'),
+                'rh_n'   => \DB::table('t_horse_odds_finder_race_result_history')->where('date', '<', $targetDate)->count(),
+                'rh_max' => \DB::table('t_horse_odds_finder_race_result_history')->where('date', '<', $targetDate)->max('id'),
+                'ledger' => $ledger, 'ledger_mtime' => @filemtime($ledger), 'ledger_size' => @filesize($ledger),
+                'jump_flat' => self::$expectedLegacyJumpAsFlat, 'old_hist' => self::expectedOldHistoryEnabled(),
+            ];
+            $key = 'expected_hist:v1:' . $targetDate . ':' . md5(json_encode($ver));
+            self::$expectedHistoryKeyLast = $key;   // @ANCHOR-20261130-EXPECTED-POOL-MEMO  下ごしらえの使い回しも、この鍵に結びつける
+        } catch (\Throwable $e) {
+            self::$expectedHistoryKeyLast = null;   // @ANCHOR-20261130-EXPECTED-POOL-MEMO  鍵が無いときは使い回さない
+            return self::expectedHistoryBuild($targetDate);
+        }
+        // try {
+        //     $hit = \Cache::get($key);
+        //     if (is_array($hit) && array_key_exists('out', $hit) && is_array($hit['audit'] ?? null)) {
+        //         self::$expectedSavedHistoryAudit = $hit['audit'];
+        //         return $hit['out'];
+        //     }
+        // } catch (\Throwable $e) { /* 読めなければ作り直す */ }
+        // $out = self::expectedHistoryBuild($targetDate);
+        // if ($out !== null) {
+        //     try { \Cache::put($key, ['out' => $out, 'audit' => self::$expectedSavedHistoryAudit], 86400); } catch (\Throwable $e) { /* 保存できなくても結果は同じ */ }
+        // }
+        // return $out;   // 旧（20261130 夜まで：Laravel の cache を使っていた）
+        // @ANCHOR-20261130-EXPECTED-HISTORY-OWN-FILE  使い回しの置き場所を、Laravel の cache から専用のファイルに替えました
+        //   凍結は、cron の先読み（apache）と、オッズ取り込みから起こす先読み（centos）の両方で動きます。
+        //   Laravel の cache の置き場所は apache の持ち物のフォルダがあり、centos からは書けない（11/30 の queue:restart で確認）ため、
+        //   centos で動いた凍結では使い回しが保存されず、毎回作り直しになるおそれがありました。
+        //   専用のフォルダとファイルは、どちらの利用者からも読み書きできる権限で作ります。中身と鍵（$key）は今までと同じです。
+        $hit = self::expectedHistCacheGet($key);
+        if (is_array($hit) && array_key_exists('out', $hit) && is_array($hit['audit'] ?? null)) {
+            self::$expectedSavedHistoryAudit = $hit['audit'];
+            return $hit['out'];
+        }
+        $out = self::expectedHistoryBuild($targetDate);
+        if ($out !== null) {
+            self::expectedHistCachePut($key, ['out' => $out, 'audit' => self::$expectedSavedHistoryAudit]);
+        }
+        return $out;
+    }
+
+    /** @ANCHOR-20261130-EXPECTED-HISTORY-OWN-FILE  使い回しのファイルの置き場所 */
+    private static function expectedHistCacheDir(): string
+    {
+        return storage_path('app/baganriki/expected_history_cache');
+    }
+
+    /** @ANCHOR-20261130-EXPECTED-HISTORY-OWN-FILE  読めなければ null（呼び出し側がその場で作ります） */
+    private static function expectedHistCacheGet(string $key): ?array
+    {
+        try {
+            $path = self::expectedHistCacheDir() . '/' . sha1($key) . '.ser';
+            if (!is_file($path)) { return null; }
+            if (filemtime($path) < time() - 86400) { return null; }   // 1日より古いものは使わない（今までの保存期間と同じ）
+            $raw = @file_get_contents($path);
+            if (!is_string($raw) || $raw === '') { return null; }
+            // $v = @unserialize($raw, ['allowed_classes' => ['stdClass']]);   // 旧
+            $v = @unserialize($raw, ['allowed_classes' => ['stdClass', 'DateTimeImmutable', 'DateTimeZone']]);   // @ANCHOR-20261130-EXPECTED-POOL-MEMO  下ごしらえの結果には日付の値が入る
+            return (is_array($v) && ($v['key'] ?? null) === $key) ? ($v['data'] ?? null) : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /** @ANCHOR-20261130-EXPECTED-HISTORY-OWN-FILE  保存できなくても結果は同じ（次も作り直すだけ） */
+    private static function expectedHistCachePut(string $key, array $data): void
+    {
+        try {
+            $dir = self::expectedHistCacheDir();
+            if (!is_dir($dir)) { @mkdir($dir, 0777, true); @chmod($dir, 0777); }
+            $path = $dir . '/' . sha1($key) . '.ser';
+            $tmp  = $path . '.' . getmypid() . '.tmp';
+            if (@file_put_contents($tmp, serialize(['key' => $key, 'data' => $data])) === false) { @unlink($tmp); return; }
+            @chmod($tmp, 0666);
+            if (!@rename($tmp, $path)) { @unlink($tmp); return; }   // 書き終えてから置き換える（読み途中の別の凍結に半端な中身を見せない）
+            // 3日より古い使い回しファイルは片付ける（このフォルダの .ser と .tmp だけ。1日1つ増えるため）
+            foreach ((array) glob($dir . '/*.{ser,tmp}', GLOB_BRACE) as $f) {
+                if (is_string($f) && @filemtime($f) < time() - 3 * 86400) { @unlink($f); }
+            }
+        } catch (\Throwable $e) {
+            /* 保存できなくても結果は同じ */
+        }
+    }
+
+    // private static function expectedHistory(string $targetDate): ?array   // 旧（20261130 名前だけ変えて、下の expectedHistoryBuild にしました。中身は同じ）
+    private static function expectedHistoryBuild(string $targetDate): ?array
     {
         try {
             $from = (new \DateTimeImmutable($targetDate . ' 00:00:00', new \DateTimeZone('Asia/Tokyo')))->modify('-730 days')->format('Y-m-d');
@@ -6145,6 +6299,10 @@ class AiController extends Controller
     public static ?\Closure $expectedSavedClock = null;
     /** 直近の expectedHistory で、保存表の経路から使った数・外した理由ごとの数 */
     public static array $expectedSavedHistoryAudit = [];
+    /** @ANCHOR-20261130-EXPECTED-POOL-MEMO  直前に expectedHistory で使った鍵（過去レースの記録の版つき）。版を確かめられなかったときは null */
+    public static ?string $expectedHistoryKeyLast = null;
+    /** @ANCHOR-20261130-EXPECTED-PARTS-TIMING  直前の expectedAssemble の中の段階ごとの秒数（凍結のログと当日確認で、E3・E5 の段のどこが重いかを見るため。動きは変えません） */
+    public static array $expectedPartsLast = [];
 
     private static function expectedSavedLedgerFile(): string
     {
@@ -6507,6 +6665,8 @@ class AiController extends Controller
      */
     private static function expectedAssemble(array $a1, array $a2, array $ctx): array
     {
+        $pt = ['start' => microtime(true)];   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING
+        self::$expectedPartsLast = [];
         try {
             BaganrikiDerivedValue::$lastProblem = null;
             $base = $a1['input'];
@@ -6519,10 +6679,37 @@ class AiController extends Controller
             $base = self::expectedAddGapPairs($base);
             $base = self::expectedMarkAbilitySignals($base);
             $current = self::expectedCurrent($base, $ctx);
+            $pt['prep'] = microtime(true);   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING  差の組・能力の印・今のレース
+            self::$expectedHistoryKeyLast = null;   // @ANCHOR-20261130-EXPECTED-POOL-MEMO
             $history = self::expectedHistory(substr((string) $current['post_at'], 0, 10));
-            $att = BaganrikiExpectedBridge::attach($base, $current, $history);
+            $pt['history'] = microtime(true);   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING  過去レース（使い回し）
+            // $att = BaganrikiExpectedBridge::attach($base, $current, $history);   // 旧（20261130 まで）
+            // @ANCHOR-20261130-EXPECTED-POOL-MEMO  過去レースの下ごしらえを、その日のうちは使い回す（結果は変わらない。BaganrikiExpectedPacket の説明を参照）
+            $memoKey = self::$expectedHistoryKeyLast;
+            BaganrikiExpectedPacket::$historyMemo = null;
+            BaganrikiExpectedPacket::$historyMemoOut = null;
+            if ($memoKey !== null && $history !== null) {
+                BaganrikiExpectedPacket::$historyMemo = [
+                    'day'        => substr((string) $current['post_at'], 0, 10),
+                    'index'      => self::expectedHistCacheGet('memo-index:' . $memoKey),
+                    'load_group' => static fn(string $g): ?array => self::expectedHistCacheGet('memo-group:' . $memoKey . '|' . $g),
+                ];
+            }
+            try {
+                $att = BaganrikiExpectedBridge::attach($base, $current, $history);
+            } finally {
+                $memoOut = BaganrikiExpectedPacket::$historyMemoOut;
+                BaganrikiExpectedPacket::$historyMemo = null;
+                BaganrikiExpectedPacket::$historyMemoOut = null;
+            }
+            if ($memoKey !== null && is_array($memoOut ?? null)) {
+                if (is_array($memoOut['index'] ?? null)) { self::expectedHistCachePut('memo-index:' . $memoKey, $memoOut['index']); }
+                if (is_array($memoOut['group'] ?? null)) { self::expectedHistCachePut('memo-group:' . $memoKey . '|' . (string) $memoOut['group_key'], $memoOut['group']); }
+            }
+            $pt['attach'] = microtime(true);   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING  E3・E5 の計算と照合
             $common = $att['common'];
             $hash = BaganrikiPrompt::commonHash($common);
+            $pt['hash'] = microtime(true);   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING  共通hash
             if (!$hash['ok']) { throw new \InvalidArgumentException('COMMON_HASH'); }
             $users = [];
             foreach (['1st' => $a1, '2nd' => $a2] as $role => $a) {
@@ -6533,11 +6720,15 @@ class AiController extends Controller
                 if (!$enc['ok']) { throw new \InvalidArgumentException('ROLE_ENCODE'); }
                 $users[$role] = $enc['json'];
             }
+            $pt['encode'] = microtime(true);   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING  両roleの原文
             $proof = $att['audit']['expected_proof'];
             // 作った原文が、送信のときの照合（fromStored）を通ることを、凍結の前に確かめます
             foreach (['1st', '2nd'] as $role) {
                 BaganrikiFrozenInput::fromStored($hash['json'], $users[$role], $hash['hash'], $role, $proof);
             }
+            $pt['verify'] = microtime(true);   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING  送信のときの照合を先に通す
+            $prev = $pt['start'];
+            foreach ($pt as $k => $t) { if ($k === 'start') { continue; } self::$expectedPartsLast[$k] = round($t - $prev, 2); $prev = $t; }
             return ['ok' => true, 'common' => $common, 'json' => $hash['json'], 'hash' => $hash['hash'],
                     'user1' => $users['1st'], 'user2' => $users['2nd'], 'proof' => $proof, 'audit' => $att['audit'],
                     'code' => null, 'reason' => null];
@@ -6648,13 +6839,13 @@ class AiController extends Controller
     private static function expectedLiveState(int $snapshotId): array
     {
         if (self::$testExpectedNowUs !== null && app()->runningInConsole()) {
-            $snapT = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+            $snapT = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
             return ['race_id' => (string) ($snapT->race_id ?? ''), 'snapshot_hash' => (string) ($snapT->snapshot_hash ?? ''),
                     'live_close_at' => null, 'all_cancelled' => false, 'race_started' => false,
                     'now' => BaganrikiTime::toJst(self::$testExpectedNowUs)];
         }
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
-        $live = \DB::table('baganriki_live_states')->where('snapshot_id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
+        $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snapshotId)->first();
         $dl = ($snap === null) ? ['ok' => false] : BaganrikiWorker::deadlines($snap, $live, false, true);
         $close = BaganrikiWorker::dbUs($live->live_close ?? null);
         return [
@@ -6715,7 +6906,7 @@ class AiController extends Controller
     /** 訂正のための材料（初回の受領・許可した範囲・診断・その封印）を、保存した記録から作ります */
     private static function expectedRepair(int $snapshotId, string $role, object $snap, array $insp): array
     {
-        $row = \DB::table('baganriki_ai_attempts')->where('snapshot_id', $snapshotId)->where('role', $role)
+        $row = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $snapshotId)->where('role', $role)
                  ->where('attempt_no', BaganrikiWorker::FIRST)->first();
         if ($row === null) { throw new \InvalidArgumentException('FIRST_ATTEMPT_MISSING'); }
         $sent = json_decode((string) ($row->sent_request ?? ''), true);
@@ -6771,7 +6962,7 @@ class AiController extends Controller
     /**
      * @ANCHOR-20261110-PREDICTION-NOTPUBLISHED  予想を出せなかったレースを、原因と一緒に1回だけ記録します（よっしー11/10「予想を出せなかった件数と原因は記録」）
      *   公開の判定が「出せない」で確定したとき（NO_RESPONSE：両AIとも検証を通った候補が無い／PAST_PUBLISH_DEADLINE：公開期限を過ぎた）に、
-     *   baganriki_audit_events へ kind=PREDICTION_NOT_PUBLISHED を1件入れます（同じ凍結入力には1件だけ）。
+     *   t_horse_odds_finder_audit_events へ kind=PREDICTION_NOT_PUBLISHED を1件入れます（同じ凍結入力には1件だけ）。
      *   原因として、AIごとに「送信の状態・失敗の理由・検査の判定と理由・送り直しの有無」を残します。
      *   記録できなくても、公開の判定には影響させません。
      */
@@ -6788,13 +6979,13 @@ class AiController extends Controller
             //   EVALUATED_NO_ELIGIBLE     … 評価は検査を通ったが、候補になれる馬が1頭もいないまま公開した（候補0頭の公開）
             $zero = (($result['ok'] ?? false) === true && $code === 'PUBLISHED' && (array) ($result['candidates'] ?? []) === []);
             if (!$zero && !in_array($code, ['NO_RESPONSE', 'DEADLINE_PASSED', 'PAST_PUBLISH_DEADLINE'], true)) { return; }
-            if (!\Schema::hasTable('baganriki_audit_events')) { return; }
-            if (\DB::table('baganriki_audit_events')->where('snapshot_id', $snapshotId)->where('kind', 'PREDICTION_NOT_PUBLISHED')->exists()) { return; }
+            if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) { return; }
+            if (\DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $snapshotId)->where('kind', 'PREDICTION_NOT_PUBLISHED')->exists()) { return; }
             // 公開済みのレースを、公開期限のあとにもう一度判定したとき（DEADLINE_PASSED）は記録しません
-            if (!$zero && \DB::table('baganriki_publications')->where('snapshot_id', $snapshotId)->exists()) { return; }
+            if (!$zero && \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snapshotId)->exists()) { return; }
             $category = $zero ? 'EVALUATED_NO_ELIGIBLE' : 'AI_EVALUATION_UNCONFIRMED';
-            // $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first(['race_id', 'generation']);   // 旧
-            $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first(['race_id', 'generation', 'mode_status', 'allocation_mode']);
+            // $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first(['race_id', 'generation']);   // 旧
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first(['race_id', 'generation', 'mode_status', 'allocation_mode']);
             if ($snap === null) { return; }
             // @ANCHOR-20261115-PREDICTION-SELECTION-DISABLED  豊田さん11/15（B）：選出停止（selection_enabled=false）のレースは、
             //   プロンプトの決まり（UNRESOLVED/selection_enabled=false では全頭評価だけを返し、公開は停止する）どおり公開しません。
@@ -6803,11 +6994,11 @@ class AiController extends Controller
             if (!$zero && $snap->allocation_mode === null && (string) $snap->mode_status === 'UNRESOLVED') { $category = 'SELECTION_DISABLED'; }
             $roles = [];
             foreach (['1st', '2nd'] as $role) {
-                $a = \DB::table('baganriki_ai_attempts')->where('snapshot_id', $snapshotId)->where('role', $role)
+                $a = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $snapshotId)->where('role', $role)
                        ->where('attempt_no', 0)->first(['id', 'status', 'failure_reason', 'reserved_at', 'received_at']);
-                $v = $a ? \DB::table('baganriki_validation_results')->where('attempt_id', $a->id)->orderByDesc('id')->value('diagnostics') : null;
+                $v = $a ? \DB::table('t_horse_odds_finder_validation_results')->where('attempt_id', $a->id)->orderByDesc('id')->value('diagnostics') : null;
                 $vd = $v ? json_decode((string) $v, true) : null;
-                $u = \DB::table('baganriki_audit_events')->where('snapshot_id', $snapshotId)->where('kind', 'R122_USAGE')
+                $u = \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $snapshotId)->where('kind', 'R122_USAGE')
                        ->where('related_id', $role . '#0')->value('diagnostics');
                 $ud = $u ? json_decode((string) $u, true) : null;
                 $rs = is_array($ud['resent'] ?? null) ? $ud['resent'] : null;
@@ -6821,15 +7012,15 @@ class AiController extends Controller
                 ];
             }
             $now = BaganrikiWorker::nowUs();
-            // \DB::table('baganriki_audit_events')->insert([ ... ]);   // 旧（「無いことの確認」と「追加」が別々で、同時に2つの処理が来ると2件入り得た）
+            // \DB::table('t_horse_odds_finder_audit_events')->insert([ ... ]);   // 旧（「無いことの確認」と「追加」が別々で、同時に2つの処理が来ると2件入り得た）
             // @ANCHOR-20261110-PREDICTION-NOTPUBLISHED-LOCK  よっしー11/10夜2 ②：同じ凍結入力の行を FOR UPDATE でロックしたトランザクションの中で、
             //   「まだ記録が無いこと」の確認と追加を一体にします。同時に来た2つ目の処理は、1つ目の確定を待ってから確認し、追加しません。
             \DB::transaction(static function () use ($snapshotId, $snap, $category, $code, $result, $roles, $now, $zero) {
-                \DB::table('baganriki_snapshots')->where('id', $snapshotId)->lockForUpdate()->first(['id']);
-                if (\DB::table('baganriki_audit_events')->where('snapshot_id', $snapshotId)->where('kind', 'PREDICTION_NOT_PUBLISHED')->exists()) { return; }
-                if (!$zero && \DB::table('baganriki_publications')->where('snapshot_id', $snapshotId)->exists()) { return; }
+                \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->lockForUpdate()->first(['id']);
+                if (\DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $snapshotId)->where('kind', 'PREDICTION_NOT_PUBLISHED')->exists()) { return; }
+                if (!$zero && \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snapshotId)->exists()) { return; }
                 if (self::$testAfterNotPublishedCheck !== null) { (self::$testAfterNotPublishedCheck)($snapshotId); }   // 試験用の差し込み口（本番は null）
-                \DB::table('baganriki_audit_events')->insert([
+                \DB::table('t_horse_odds_finder_audit_events')->insert([
                     'race_id' => (string) $snap->race_id, 'snapshot_id' => $snapshotId, 'kind' => 'PREDICTION_NOT_PUBLISHED',
                     'happened_at' => BaganrikiWorker::toDb($now), 'old_revision' => null, 'new_revision' => null,
                     'diagnostics' => json_encode(['category' => $category, 'publish_code' => $code, 'publish_reason' => mb_substr((string) ($result['reason'] ?? ''), 0, 500),
@@ -6844,7 +7035,7 @@ class AiController extends Controller
 
     private function publishReadyOnce(int $snapshotId, array $opt): array
     {
-        $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         if ($snap === null) {
             return ['ok' => false, 'code' => 'NO_SNAPSHOT',
                     'reason' => '凍結入力がありません'];
@@ -6854,7 +7045,7 @@ class AiController extends Controller
             $opt['require_settled_expected'] = true;
             return $this->publishPrediction($snapshotId, $opt);
         }
-        $live = \DB::table('baganriki_live_states')
+        $live = \DB::table('t_horse_odds_finder_live_states')
                   ->where('snapshot_id', $snapshotId)->first();
         $dl   = BaganrikiWorker::deadlines($snap, $live);
         $now  = (int) ($opt['now_us'] ?? BaganrikiWorker::nowUs());
@@ -6868,13 +7059,13 @@ class AiController extends Controller
         $snapshotId = (int) $snap->id;
         $settled = 0; $waiting = [];
         foreach (['1st', '2nd'] as $role) {
-            $f = \DB::table('baganriki_ai_attempts')
+            $f = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('snapshot_id', $snapshotId)->where('role', $role)
                    ->where('attempt_no', BaganrikiWorker::FIRST)->first();
             if ($f === null) { $waiting[] = $role . '（枠なし）'; continue; }
             if (in_array((string) $f->status, BaganrikiWorker::TERMINAL, true)) {
                 // 訂正の枠が予約済みで未終端なら、まだ待ちます
-                $x = \DB::table('baganriki_ai_attempts')
+                $x = \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $snapshotId)->where('role', $role)
                        ->where('attempt_no', BaganrikiWorker::FIX)->first();
                 if ($x !== null
@@ -7108,7 +7299,7 @@ class AiController extends Controller
         $now = (int) ($opt['now_us'] ?? BaganrikiWorker::nowUs());
 
         // 期限内のものだけ。終わった開催を毎分なめないよう、当日前後に絞ります。
-        $snaps = \DB::table('baganriki_snapshots')
+        $snaps = \DB::table('t_horse_odds_finder_snapshots')
                    ->where('generation', 0)
                    ->whereNotNull('sales_close_at')
                    ->whereBetween('sales_close_at', [
@@ -7132,10 +7323,10 @@ class AiController extends Controller
                 //   送信中・予約中のAIが無いレースは、重い読み直しの前に飛ばします。まだ終わっていないレースは今までどおり回します。
                 $closeUs = BaganrikiWorker::dbUs($snap->sales_close_at ?? null);
                 if ($closeUs !== null && $now > $closeUs + 60 * 1000000
-                    && (\DB::table('baganriki_publications')->where('snapshot_id', $sid)->exists()
-                        || \DB::table('baganriki_audit_events')->where('snapshot_id', $sid)
+                    && (\DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $sid)->exists()
+                        || \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $sid)
                                ->where('kind', 'PREDICTION_NOT_PUBLISHED')->exists())
-                    && !\DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid)
+                    && !\DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)
                            ->whereNotIn('status', BaganrikiWorker::TERMINAL)->exists()) {
                     $out['rows'][] = (string) $snap->race_id . ':DONE_SKIPPED';
                     continue;
@@ -7145,7 +7336,7 @@ class AiController extends Controller
                     $st = self::syncLiveStartTime($sid, 'sweep');
                     if ($st['ran']) { $out['rows'][] = (string) $snap->race_id . ':START_TIME_' . (string) $st['code']; }
                 }
-                $live = \DB::table('baganriki_live_states')
+                $live = \DB::table('t_horse_odds_finder_live_states')
                           ->where('snapshot_id', $sid)->first();
                 $dl   = BaganrikiWorker::deadlines($snap, $live);
                 // ══════════════════════════════════════════════════════
@@ -7178,7 +7369,7 @@ class AiController extends Controller
                     // ══════════════════════════════════════════════════
                     // @ANCHOR-20261021-PREDICTION-SENDFIRST
                     // ══════════════════════════════════════════════════
-                    $any = \DB::table('baganriki_ai_attempts')
+                    $any = \DB::table('t_horse_odds_finder_ai_attempts')
                              ->where('snapshot_id', $sid)->where('role', $role)
                              ->where('attempt_no', BaganrikiWorker::FIRST)->first();
                     // @ANCHOR-20261023-NARU-RESUME  予約済み・未送信で止まった初回も、同じ口から送り直します
@@ -7203,7 +7394,7 @@ class AiController extends Controller
                         $out['first_codes'][] = $role . ':' . (string) $fs['code'];
                         continue;
                     }
-                    $f = \DB::table('baganriki_ai_attempts')
+                    $f = \DB::table('t_horse_odds_finder_ai_attempts')
                            ->where('snapshot_id', $sid)->where('role', $role)
                            ->where('attempt_no', BaganrikiWorker::FIRST)
                            ->where('status', BaganrikiWorker::RECEIVED)->first();
@@ -7304,7 +7495,7 @@ class AiController extends Controller
             }
             $out['ran'] = true;
 
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('race_id', $raceId)->where('generation', 0)->first();
 
             // ── 凍結がまだなら、凍結のJobだけ積みます ────────────────
@@ -7364,7 +7555,7 @@ class AiController extends Controller
                 'state_revision' => null, 'cancellations' => [],
                 'live_close_us' => null];
         try {
-            $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
             if ($snap === null) {
                 $out['code'] = 'NO_SNAPSHOT';
                 $out['reason'] = '凍結入力がありません';
@@ -7373,7 +7564,7 @@ class AiController extends Controller
             BaganrikiWorker::ensureLive($snapshotId, BaganrikiWorker::nowUs());
 
             $res = \DB::transaction(function () use ($snapshotId, $change, $snap) {
-                $live = \DB::table('baganriki_live_states')
+                $live = \DB::table('t_horse_odds_finder_live_states')
                           ->where('snapshot_id', $snapshotId)
                           ->lockForUpdate()->first();
                 if ($live === null) {
@@ -7478,7 +7669,7 @@ class AiController extends Controller
                     if (isset($changed['live_close'])) {
                         $upd['live_close'] = BaganrikiWorker::toDb($newClose);
                     }
-                    \DB::table('baganriki_live_states')
+                    \DB::table('t_horse_odds_finder_live_states')
                       ->where('snapshot_id', $snapshotId)
                       ->where('state_revision', (int) $live->state_revision)
                       ->update($upd);

@@ -14,6 +14,164 @@ use App\Services\LineService;
 class AdminController extends Controller
 {
 
+    // @ANCHOR-20261201-MEMBER-NUMBER  会員番号の発行・パスワードを戻す・発行した会員番号の一覧（豊田さん 12/1 決定）
+    //   よっしーさんがスマホの管理メニューから使う。ほかの管理用 API と違い、管理者の user_id とパスワードをサーバで確かめる
+    //   （ログインなしで誰でも会員番号を作れないようにするため）。
+
+    /**
+     * 管理者の user_id とパスワードを確かめる。正しければ null、違えばそのまま返す応答を返す。
+     */
+    private function memberAdminCheck(Request $request): ?\Illuminate\Http\JsonResponse
+    {
+        $adminUserId   = trim((string) $request->input('admin_user_id', ''));
+        $adminPassword = trim((string) $request->input('admin_password', ''));
+        if ($adminUserId === '' || $adminPassword === '') {
+            return response()->json(['success' => false, 'message' => 'admin_required'], 400);
+        }
+        $admin = DB::table('t_horse_odds_finder_login_users')
+            ->where('user_id', $adminUserId)
+            ->where('is_delete', 0)
+            ->where('is_admin', 1)
+            ->first();
+        if (!$admin || !Hash::check($adminPassword, $admin->password)) {
+            return response()->json(['success' => false, 'message' => 'admin_wrong_password'], 401);
+        }
+        return null;
+    }
+
+    /**
+     * 会員番号を発行する（メールアドレスを持たない人用）
+     *
+     * 8桁のランダムな数字（今ある user_id と重ならないもの）を作り、初期パスワード「0000」で登録する。
+     * メール確認は要らないので is_verified=1。発行の日時を initial_password_issued_at に入れる（7日で 0000 は使えなくなる）。
+     *
+     * @param  Request $request  admin_user_id, admin_password
+     * @return \Illuminate\Http\JsonResponse  { success, user_id, expires_at }
+     */
+    public function issueMemberNumber(Request $request)
+    {
+        if ($ng = $this->memberAdminCheck($request)) { return $ng; }
+
+        for ($try = 0; $try < 20; $try++) {
+            $memberNumber = (string) random_int(10000000, 99999999);
+            if (DB::table('t_horse_odds_finder_login_users')->where('user_id', $memberNumber)->exists()) {
+                continue;
+            }
+            $now = now();
+            DB::table('t_horse_odds_finder_login_users')->insert([
+                'user_id'                    => $memberNumber,
+                'email'                      => null,
+                'password'                   => Hash::make(AuthController::INITIAL_PASSWORD),
+                'is_delete'                  => 0,
+                'is_verified'                => 1,
+                'is_admin'                   => 0,
+                'verify_token'               => null,
+                'token_expires_at'           => null,
+                'initial_password_issued_at' => $now,
+            ]);
+            return response()->json([
+                'success'    => true,
+                'user_id'    => $memberNumber,
+                'expires_at' => $now->copy()->addDays(AuthController::INITIAL_PASSWORD_DAYS)->format('Y-m-d H:i'),
+            ]);
+        }
+        return response()->json(['success' => false, 'message' => 'issue_failed'], 500);
+    }
+
+    /**
+     * パスワードを「0000」に戻す（パスワードを忘れた人用）
+     *
+     * 管理者のパスワードは戻せない（管理者の乗っ取りを防ぐため）。戻した日時から、また7日使える。
+     *
+     * @param  Request $request  admin_user_id, admin_password, user_id
+     * @return \Illuminate\Http\JsonResponse  { success, user_id, expires_at }
+     */
+    public function resetMemberPassword(Request $request)
+    {
+        if ($ng = $this->memberAdminCheck($request)) { return $ng; }
+
+        $userId = trim((string) $request->input('user_id', ''));
+        $user = DB::table('t_horse_odds_finder_login_users')
+            ->where('user_id', $userId)
+            ->where('is_delete', 0)
+            ->first();
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'not_found'], 404);
+        }
+        if ((int) $user->is_admin === 1) {
+            return response()->json(['success' => false, 'message' => 'admin_cannot_reset'], 403);
+        }
+
+        $now = now();
+        DB::table('t_horse_odds_finder_login_users')
+            ->where('id', $user->id)
+            ->update([
+                'password'                    => Hash::make(AuthController::INITIAL_PASSWORD),
+                'initial_password_issued_at'  => $now,
+                'password_reset_requested_at' => null,   // @ANCHOR-20261201-PASSWORD-RESET  お願いは片付いた（赤い印を消す）
+            ]);
+        return response()->json([
+            'success'    => true,
+            'user_id'    => $user->user_id,
+            'expires_at' => $now->copy()->addDays(AuthController::INITIAL_PASSWORD_DAYS)->format('Y-m-d H:i'),
+        ]);
+    }
+
+    /**
+     * パスワードを戻してほしいというお願いの件数（管理者の画面の赤い印に使う）
+     * @ANCHOR-20261201-PASSWORD-RESET  件数だけを返す（どの会員かは返さない）ので、管理者の確かめはしない
+     *
+     * @return \Illuminate\Http\JsonResponse  { count }
+     */
+    public function getPasswordResetRequestCount()
+    {
+        $count = DB::table('t_horse_odds_finder_login_users')
+            ->where('is_delete', 0)
+            ->whereNotNull('password_reset_requested_at')
+            ->count();
+        return response()->json(['count' => $count]);
+    }
+
+    /**
+     * 発行した会員番号（メールアドレスの無い会員）の一覧
+     *
+     * status は initial（0000 のまま・期限内）／expired（0000 のまま・期限切れ）／changed（自分のパスワードに変更済み）。
+     *
+     * @param  Request $request  admin_user_id, admin_password
+     * @return \Illuminate\Http\JsonResponse  { success, data: [{user_id, issued_at, expires_at, status}] }
+     */
+    public function getMemberNumbers(Request $request)
+    {
+        if ($ng = $this->memberAdminCheck($request)) { return $ng; }
+
+        $rows = DB::table('t_horse_odds_finder_login_users')
+            ->where('is_delete', 0)
+            ->where(function ($q) { $q->whereNull('email')->orWhere('email', ''); })
+            // ->orderByDesc('id')
+            // ->get(['user_id', 'password', 'initial_password_issued_at']);   // 旧（20261201 午前）
+            // @ANCHOR-20261201-PASSWORD-RESET  「戻してほしい」のお願いがある会員を先に並べる
+            ->orderByRaw('password_reset_requested_at IS NULL')
+            ->orderByDesc('id')
+            ->get(['user_id', 'password', 'initial_password_issued_at', 'password_reset_requested_at']);
+
+        $data = [];
+        foreach ($rows as $r) {
+            $isInitial = Hash::check(AuthController::INITIAL_PASSWORD, (string) $r->password);
+            $issuedAt  = $r->initial_password_issued_at;
+            $data[] = [
+                'user_id'    => (string) $r->user_id,
+                'issued_at'  => $issuedAt ? \Carbon\Carbon::parse((string) $issuedAt)->format('Y-m-d H:i') : null,
+                'expires_at' => $issuedAt ? \Carbon\Carbon::parse((string) $issuedAt)->addDays(AuthController::INITIAL_PASSWORD_DAYS)->format('Y-m-d H:i') : null,
+                'status'     => !$isInitial ? 'changed' : (AuthController::initialPasswordExpired($r) ? 'expired' : 'initial'),
+                // @ANCHOR-20261201-PASSWORD-RESET  パスワードを戻してほしいというお願いの日時（無ければ null）
+                'reset_requested_at' => $r->password_reset_requested_at
+                    ? \Carbon\Carbon::parse((string) $r->password_reset_requested_at)->format('Y-m-d H:i') : null,
+            ];
+        }
+        return response()->json(['success' => true, 'data' => $data]);
+    }
+
+
 
     /**
      * ログインユーザー一覧を取得する（管理画面用）

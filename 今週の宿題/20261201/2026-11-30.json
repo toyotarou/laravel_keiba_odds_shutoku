@@ -1,0 +1,2788 @@
+{
+    "text_revision": "premium-e5-r5-prep-upper-20261126-rev4",
+    "definition_version": "upper-factors-def-20261126-01",
+    "target_date": "2026-11-30",
+    "built_at_jst": "2026-11-30 21:00:37",
+    "note": "比較用（本番に配信しない）。DBは読むだけ・AIへは送らない。",
+    "popularity_table_coverage": {
+        "from": "2026-06-07",
+        "to": "2026-11-29",
+        "races_used": 189,
+        "entries_used": 2619,
+        "entries_missing": 54,
+        "races_class_unknown": 302,
+        "races_lower_or_jump": 1233,
+        "note": "6分前単勝人気の記録は2026-06-06から。10年分ではない。最終人気では埋めていない。"
+    },
+    "races": [
+        {
+            "race_key": "2026-11-30-5-05-9-1",
+            "place": "東京",
+            "race": 1,
+            "race_name": "2歳未勝利牝［指定］",
+            "race_condition": "2歳未勝利牝［指定］",
+            "class": "LOWER",
+            "surface": "DIRT",
+            "dist": 1400,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-2",
+            "place": "東京",
+            "race": 2,
+            "race_name": "2歳未勝利（混合）［指定］",
+            "race_condition": "2歳未勝利（混合）［指定］",
+            "class": "LOWER",
+            "surface": "TURF",
+            "dist": 2000,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-3",
+            "place": "東京",
+            "race": 3,
+            "race_name": "2歳未勝利（混合）［指定］",
+            "race_condition": "2歳未勝利（混合）［指定］",
+            "class": "LOWER",
+            "surface": "DIRT",
+            "dist": 1600,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-4",
+            "place": "東京",
+            "race": 4,
+            "race_name": "障害3歳以上未勝利（混合）",
+            "race_condition": "障害3歳以上未勝利（混合）",
+            "class": "JUMP",
+            "surface": "DIRT",
+            "dist": 3000,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-5",
+            "place": "東京",
+            "race": 5,
+            "race_name": "メイクデビュー東京",
+            "race_condition": "2歳新馬（混合）［指定］",
+            "class": "LOWER",
+            "surface": "TURF",
+            "dist": 1800,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-6",
+            "place": "東京",
+            "race": 6,
+            "race_name": "メイクデビュー東京",
+            "race_condition": "2歳新馬[指定]",
+            "class": "LOWER",
+            "surface": "DIRT",
+            "dist": 1400,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-7",
+            "place": "東京",
+            "race": 7,
+            "race_name": "3歳以上1勝クラス[指定]",
+            "race_condition": "3歳以上1勝クラス[指定]",
+            "class": "LOWER",
+            "surface": "DIRT",
+            "dist": 1600,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-8",
+            "place": "東京",
+            "race": 8,
+            "race_name": "3歳以上1勝クラス（混合）［指定］",
+            "race_condition": "3歳以上1勝クラス（混合）［指定］",
+            "class": "LOWER",
+            "surface": "DIRT",
+            "dist": 1400,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-9",
+            "place": "東京",
+            "race": 9,
+            "race_name": "ベゴニア賞",
+            "race_condition": "2歳1勝クラス（混合）（特指）",
+            "class": "LOWER",
+            "surface": "TURF",
+            "dist": 1600,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-10",
+            "place": "東京",
+            "race": 10,
+            "race_name": "河口湖特別",
+            "race_condition": "3歳以上2勝クラス（混合）［指定］",
+            "class": "C2",
+            "surface": "DIRT",
+            "dist": 1600,
+            "applies": true,
+            "horses": [
+                {
+                    "horse_no": 1,
+                    "name": "ショウナンパトス",
+                    "win_rank_6": 7,
+                    "condition_return": {
+                        "past_runs_used": 4,
+                        "same_condition_runs": 1,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-02-15",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 6,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-06-27",
+                            "place": "福島",
+                            "surface": "DIRT",
+                            "dist": 1700,
+                            "finish": 1,
+                            "going": "稍重",
+                            "class": "LOWER",
+                            "race_name": "1勝クラス"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "7",
+                            "num": 31,
+                            "den": 188,
+                            "pct": 16.5
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|7",
+                            "applies_to": [
+                                1
+                            ],
+                            "num": 2,
+                            "den": 7,
+                            "pct": 28.6
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "ACCELERATING",
+                            "raw": {
+                                "12": "4.3",
+                                "9": "4.2",
+                                "6": "4.0"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "ACCELERATING",
+                            "raw": {
+                                "12": "6.5",
+                                "9": "6.3",
+                                "6": "6.1"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 2,
+                    "name": "サマーマッドネス",
+                    "win_rank_6": 1,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 4,
+                        "same_condition_top3": 2,
+                        "same_condition_top3_upper_class": 1,
+                        "same_condition_top3_lower_class": 1,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-11-01",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "良",
+                                "class": "C2",
+                                "race_name": "清里特別"
+                            },
+                            {
+                                "date": "2026-10-11",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-04-25",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 4,
+                                "going": "稍重",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-02-22",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 9,
+                                "going": "良",
+                                "class": "OP_L",
+                                "race_name": "ヒヤシンスS"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-11-01",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 2,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "清里特別"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "1",
+                            "num": 121,
+                            "den": 186,
+                            "pct": 65.1
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|1",
+                            "applies_to": [
+                                2
+                            ],
+                            "num": 5,
+                            "den": 7,
+                            "pct": 71.4
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "1.4",
+                                "9": "1.4",
+                                "6": "1.3"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "1.8",
+                                "9": "1.7",
+                                "6": "1.7"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 3,
+                    "name": "テイクオンミー",
+                    "win_rank_6": 6,
+                    "condition_return": {
+                        "past_runs_used": 7,
+                        "same_condition_runs": 3,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 1,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-11-15",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-05-23",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 6,
+                                "going": "重",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-04-25",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 5,
+                                "going": "稍重",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-11-15",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 1,
+                            "going": "良",
+                            "class": "LOWER",
+                            "race_name": "1勝クラス"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "6",
+                            "num": 43,
+                            "den": 188,
+                            "pct": 22.9
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|6",
+                            "applies_to": [
+                                3
+                            ],
+                            "num": 1,
+                            "den": 7,
+                            "pct": 14.3
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "3.6",
+                                "9": "3.7",
+                                "6": "3.9"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "5.3",
+                                "9": "5.6",
+                                "6": "6.0"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 4,
+                    "name": "フィーチャリング",
+                    "win_rank_6": 15,
+                    "condition_return": {
+                        "past_runs_used": 8,
+                        "same_condition_runs": 2,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-06-07",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 10,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "小金井特別"
+                            },
+                            {
+                                "date": "2026-05-17",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 6,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "青梅特別"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-17",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1400,
+                            "finish": 8,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "2勝クラス"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "15",
+                            "num": 2,
+                            "den": 93,
+                            "pct": 2.2
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|15",
+                            "applies_to": [
+                                4
+                            ],
+                            "num": 0,
+                            "den": 7,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "18.9",
+                                "9": "19.3",
+                                "6": "20.6"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "28.7",
+                                "9": "29.6",
+                                "6": "32.2"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 5,
+                    "name": "パイシャオピン",
+                    "win_rank_6": 3,
+                    "condition_return": {
+                        "past_runs_used": 7,
+                        "same_condition_runs": 4,
+                        "same_condition_top3": 2,
+                        "same_condition_top3_upper_class": 2,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-25",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "稍重",
+                                "class": "C2",
+                                "race_name": "三鷹特別"
+                            },
+                            {
+                                "date": "2026-10-04",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 3,
+                                "going": "良",
+                                "class": "C2",
+                                "race_name": "2勝クラス"
+                            },
+                            {
+                                "date": "2026-06-07",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 6,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "小金井特別"
+                            },
+                            {
+                                "date": "2026-05-23",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 4,
+                                "going": "稍重",
+                                "class": "C2",
+                                "race_name": "牝2勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-25",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 2,
+                            "going": "稍重",
+                            "class": "C2",
+                            "race_name": "三鷹特別"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "3",
+                            "num": 68,
+                            "den": 185,
+                            "pct": 36.8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|3",
+                            "applies_to": [
+                                5
+                            ],
+                            "num": 1,
+                            "den": 7,
+                            "pct": 14.3
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "1.7",
+                                "9": "1.7",
+                                "6": "1.7"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.4",
+                                "9": "2.4",
+                                "6": "2.4"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 6,
+                    "name": "セントラルヴァレー",
+                    "win_rank_6": 14,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 1,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-06-07",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 12,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "小金井特別"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-11-15",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1400,
+                            "finish": 4,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "2勝クラス"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "14",
+                            "num": 9,
+                            "den": 112,
+                            "pct": 8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|14",
+                            "applies_to": [
+                                6
+                            ],
+                            "num": 0,
+                            "den": 7,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "8.4",
+                                "9": "8.3",
+                                "6": "8.3"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "12.8",
+                                "9": "12.7",
+                                "6": "13.0"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 7,
+                    "name": "テイエムキハク",
+                    "win_rank_6": 4,
+                    "condition_return": {
+                        "past_runs_used": 3,
+                        "same_condition_runs": 2,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 1,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-05-09",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 8,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "青竜S"
+                            },
+                            {
+                                "date": "2025-10-13",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "プラタナス賞"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-05-09",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 8,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "青竜S"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "4",
+                            "num": 52,
+                            "den": 186,
+                            "pct": 28
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|4",
+                            "applies_to": [
+                                7
+                            ],
+                            "num": 2,
+                            "den": 7,
+                            "pct": 28.6
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.2",
+                                "9": "2.3",
+                                "6": "2.2"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "3.2",
+                                "9": "3.3",
+                                "6": "3.2"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 8,
+                    "name": "エルフェニックス",
+                    "win_rank_6": 9,
+                    "condition_return": {
+                        "past_runs_used": 5,
+                        "same_condition_runs": 0,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [],
+                        "previous_run": {
+                            "date": "2026-11-21",
+                            "place": "京都",
+                            "surface": "DIRT",
+                            "dist": 1400,
+                            "finish": 6,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "2勝クラス"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "9",
+                            "num": 26,
+                            "den": 184,
+                            "pct": 14.1
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|9",
+                            "applies_to": [
+                                8
+                            ],
+                            "num": 1,
+                            "den": 7,
+                            "pct": 14.3
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "6.2",
+                                "9": "6.4",
+                                "6": "6.7"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "9.3",
+                                "9": "9.8",
+                                "6": "10.3"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 9,
+                    "name": "ブルックリンダンス",
+                    "win_rank_6": 12,
+                    "condition_return": {
+                        "past_runs_used": 7,
+                        "same_condition_runs": 0,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [],
+                        "previous_run": {
+                            "date": "2026-08-22",
+                            "place": "中京",
+                            "surface": "DIRT",
+                            "dist": 1800,
+                            "finish": 14,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "大府特別"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "12",
+                            "num": 9,
+                            "den": 149,
+                            "pct": 6
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|12",
+                            "applies_to": [
+                                9
+                            ],
+                            "num": 0,
+                            "den": 7,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "DECELERATING",
+                            "raw": {
+                                "12": "8.2",
+                                "9": "7.8",
+                                "6": "7.7"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "12.4",
+                                "9": "11.9",
+                                "6": "12.0"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 10,
+                    "name": "ファンタイムギフト",
+                    "win_rank_6": 11,
+                    "condition_return": {
+                        "past_runs_used": 8,
+                        "same_condition_runs": 3,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 1,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-03",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-06-06",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 5,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-05-16",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 7,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-03",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 1,
+                            "going": "良",
+                            "class": "LOWER",
+                            "race_name": "1勝クラス"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "11",
+                            "num": 16,
+                            "den": 164,
+                            "pct": 9.8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|11",
+                            "applies_to": [
+                                10
+                            ],
+                            "num": 0,
+                            "den": 7,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "5.6",
+                                "9": "5.8",
+                                "6": "6.0"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "8.4",
+                                "9": "8.9",
+                                "6": "9.3"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 11,
+                    "name": "ニシノジェダイ",
+                    "win_rank_6": 13,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 0,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [],
+                        "previous_run": {
+                            "date": "2026-09-20",
+                            "place": "阪神",
+                            "surface": "DIRT",
+                            "dist": 1800,
+                            "finish": 8,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "鳥取特別"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "13",
+                            "num": 5,
+                            "den": 133,
+                            "pct": 3.8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|13",
+                            "applies_to": [
+                                11
+                            ],
+                            "num": 1,
+                            "den": 7,
+                            "pct": 14.3
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "6.6",
+                                "9": "6.8",
+                                "6": "7.3"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "10.0",
+                                "9": "10.4",
+                                "6": "11.4"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 12,
+                    "name": "ロケットパンチ",
+                    "win_rank_6": 8,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 2,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 1,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-04",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 7,
+                                "going": "良",
+                                "class": "C2",
+                                "race_name": "2勝クラス"
+                            },
+                            {
+                                "date": "2026-06-13",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "稍重",
+                                "class": "LOWER",
+                                "race_name": "未勝利"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-04",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 7,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "2勝クラス"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "8",
+                            "num": 25,
+                            "den": 188,
+                            "pct": 13.3
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|8",
+                            "applies_to": [
+                                12
+                            ],
+                            "num": 1,
+                            "den": 7,
+                            "pct": 14.3
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "6.4",
+                                "9": "6.4",
+                                "6": "6.6"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "9.6",
+                                "9": "9.8",
+                                "6": "10.3"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 13,
+                    "name": "ハッコウイチウ",
+                    "win_rank_6": 10,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 0,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [],
+                        "previous_run": {
+                            "date": "2026-11-21",
+                            "place": "京都",
+                            "surface": "DIRT",
+                            "dist": 1400,
+                            "finish": 13,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "2勝クラス"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "10",
+                            "num": 17,
+                            "den": 174,
+                            "pct": 9.8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|10",
+                            "applies_to": [
+                                13
+                            ],
+                            "num": 1,
+                            "den": 7,
+                            "pct": 14.3
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "5.9",
+                                "9": "5.8",
+                                "6": "6.0"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "8.8",
+                                "9": "8.9",
+                                "6": "9.3"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 14,
+                    "name": "ハクシンブライアン",
+                    "win_rank_6": 2,
+                    "condition_return": {
+                        "past_runs_used": 5,
+                        "same_condition_runs": 4,
+                        "same_condition_top3": 4,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 4,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-11-08",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-06-14",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 3,
+                                "going": "稍重",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-05-16",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 3,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-04-26",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 3,
+                                "going": "稍重",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-11-08",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 1,
+                            "going": "良",
+                            "class": "LOWER",
+                            "race_name": "1勝クラス"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "2",
+                            "num": 86,
+                            "den": 183,
+                            "pct": 47
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|2",
+                            "applies_to": [
+                                14
+                            ],
+                            "num": 3,
+                            "den": 7,
+                            "pct": 42.9
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "1.5",
+                                "9": "1.5",
+                                "6": "1.5"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.0",
+                                "9": "2.0",
+                                "6": "2.0"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 15,
+                    "name": "タケルハーロック",
+                    "win_rank_6": 5,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 0,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [],
+                        "previous_run": {
+                            "date": "2026-11-07",
+                            "place": "京都",
+                            "surface": "DIRT",
+                            "dist": 1400,
+                            "finish": 4,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "2勝クラス"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "5",
+                            "num": 50,
+                            "den": 185,
+                            "pct": 27
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C2|DIRT|15|5",
+                            "applies_to": [
+                                15
+                            ],
+                            "num": 3,
+                            "den": 7,
+                            "pct": 42.9
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.1",
+                                "9": "2.1",
+                                "6": "2.1"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "3.1",
+                                "9": "3.0",
+                                "6": "3.1"
+                            }
+                        }
+                    }
+                }
+            ],
+            "popularity_rank_source": "FROZEN_SNAPSHOT",
+            "field_size_at_freeze": 15
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-11",
+            "place": "東京",
+            "race": 11,
+            "race_name": "初冬ステークス",
+            "race_condition": "3歳以上3勝クラス（混合）［指定］",
+            "class": "C3",
+            "surface": "DIRT",
+            "dist": 1600,
+            "applies": true,
+            "horses": [
+                {
+                    "horse_no": 1,
+                    "name": "ヴァンドーム",
+                    "win_rank_6": 3,
+                    "condition_return": {
+                        "past_runs_used": 5,
+                        "same_condition_runs": 2,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 1,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-06-13",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 5,
+                                "going": "稍重",
+                                "class": null,
+                                "race_name": "夏至S"
+                            },
+                            {
+                                "date": "2026-05-31",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 3,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "薫風S"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-17",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 2100,
+                            "finish": 4,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "伊勢佐木S"
+                        },
+                        "status": "RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "3",
+                            "num": 68,
+                            "den": 185,
+                            "pct": 36.8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|3",
+                            "applies_to": [
+                                1
+                            ],
+                            "num": 4,
+                            "den": 6,
+                            "pct": 66.7
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.0",
+                                "9": "2.0",
+                                "6": "2.0"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.9",
+                                "9": "2.9",
+                                "6": "3.0"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 2,
+                    "name": "エブリーポッシブル",
+                    "win_rank_6": 8,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 1,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2025-11-29",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 4,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "カトレアS"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-09-19",
+                            "place": "阪神",
+                            "surface": "DIRT",
+                            "dist": 1400,
+                            "finish": 6,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "大阪スポ杯"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "8",
+                            "num": 25,
+                            "den": 188,
+                            "pct": 13.3
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|8",
+                            "applies_to": [
+                                2
+                            ],
+                            "num": 1,
+                            "den": 6,
+                            "pct": 16.7
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "6.4",
+                                "9": "6.4",
+                                "6": "5.3"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "9.7",
+                                "9": "9.9",
+                                "6": "8.1"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 3,
+                    "name": "オンザムービー",
+                    "win_rank_6": 1,
+                    "condition_return": {
+                        "past_runs_used": 7,
+                        "same_condition_runs": 1,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 1,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-04",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "赤富士S"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-04",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 2,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "赤富士S"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "1",
+                            "num": 121,
+                            "den": 186,
+                            "pct": 65.1
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|1",
+                            "applies_to": [
+                                3
+                            ],
+                            "num": 3,
+                            "den": 6,
+                            "pct": 50
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "1.3",
+                                "9": "1.3",
+                                "6": "1.3"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "1.6",
+                                "9": "1.6",
+                                "6": "1.6"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 4,
+                    "name": "ザーフィル",
+                    "win_rank_6": 2,
+                    "condition_return": {
+                        "past_runs_used": 5,
+                        "same_condition_runs": 4,
+                        "same_condition_top3": 4,
+                        "same_condition_top3_upper_class": 1,
+                        "same_condition_top3_lower_class": 3,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-04",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "C2",
+                                "race_name": "2勝クラス"
+                            },
+                            {
+                                "date": "2026-06-06",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-04-25",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "稍重",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-02-15",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-04",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 1,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "2勝クラス"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "2",
+                            "num": 86,
+                            "den": 183,
+                            "pct": 47
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|2",
+                            "applies_to": [
+                                4
+                            ],
+                            "num": 0,
+                            "den": 6,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "ACCELERATING",
+                            "raw": {
+                                "12": "1.8",
+                                "9": "1.7",
+                                "6": "1.6"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "ACCELERATING",
+                            "raw": {
+                                "12": "2.4",
+                                "9": "2.3",
+                                "6": "2.2"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 5,
+                    "name": "ジュワネング",
+                    "win_rank_6": 11,
+                    "condition_return": {
+                        "past_runs_used": 4,
+                        "same_condition_runs": 1,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 1,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-05-17",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "牝1勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-01",
+                            "place": "船橋",
+                            "surface": "DIRT",
+                            "dist": 1800,
+                            "finish": 7,
+                            "going": "稍重",
+                            "class": "JUMP",
+                            "race_name": "マリーンC"
+                        },
+                        "status": "RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "11",
+                            "num": 16,
+                            "den": 164,
+                            "pct": 9.8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|11",
+                            "applies_to": [
+                                5
+                            ],
+                            "num": 1,
+                            "den": 6,
+                            "pct": 16.7
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "7.5",
+                                "9": "7.6",
+                                "6": "8.0"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "11.5",
+                                "9": "11.8",
+                                "6": "12.5"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 6,
+                    "name": "シャパリュ",
+                    "win_rank_6": 16,
+                    "condition_return": {
+                        "past_runs_used": 5,
+                        "same_condition_runs": 1,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 1,
+                        "same_condition_detail": [
+                            {
+                                "date": "2025-11-15",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "三浦特別"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-11",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1400,
+                            "finish": 7,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "テレビ静岡賞"
+                        },
+                        "status": "RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "16",
+                            "num": 2,
+                            "den": 74,
+                            "pct": 2.7
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|16",
+                            "applies_to": [
+                                6
+                            ],
+                            "num": 0,
+                            "den": 6,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "22.6",
+                                "9": "22.5",
+                                "6": "23.6"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "34.5",
+                                "9": "34.8",
+                                "6": "36.8"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 7,
+                    "name": "ジェイエルマスター",
+                    "win_rank_6": 6,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 2,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 1,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-24",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "稍重",
+                                "class": null,
+                                "race_name": "日本農業新聞"
+                            },
+                            {
+                                "date": "2026-01-31",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 7,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "白嶺S"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-24",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 2,
+                            "going": "稍重",
+                            "class": null,
+                            "race_name": "日本農業新聞"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "6",
+                            "num": 43,
+                            "den": 188,
+                            "pct": 22.9
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|6",
+                            "applies_to": [
+                                7
+                            ],
+                            "num": 0,
+                            "den": 6,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.7",
+                                "9": "2.7",
+                                "6": "2.7"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "3.9",
+                                "9": "3.9",
+                                "6": "4.0"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 8,
+                    "name": "ヘリオトロープ",
+                    "win_rank_6": 4,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 5,
+                        "same_condition_top3": 4,
+                        "same_condition_top3_upper_class": 2,
+                        "same_condition_top3_lower_class": 1,
+                        "same_condition_top3_class_unknown": 1,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-18",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "西湖特別"
+                            },
+                            {
+                                "date": "2026-06-07",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 7,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "小金井特別"
+                            },
+                            {
+                                "date": "2026-05-02",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "稍重",
+                                "class": "C2",
+                                "race_name": "2勝クラス"
+                            },
+                            {
+                                "date": "2026-02-14",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 3,
+                                "going": "良",
+                                "class": "C2",
+                                "race_name": "2勝クラス"
+                            },
+                            {
+                                "date": "2025-10-18",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-18",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 1,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "西湖特別"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "4",
+                            "num": 52,
+                            "den": 186,
+                            "pct": 28
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|4",
+                            "applies_to": [
+                                8
+                            ],
+                            "num": 4,
+                            "den": 6,
+                            "pct": 66.7
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.5",
+                                "9": "2.5",
+                                "6": "2.5"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "3.6",
+                                "9": "3.6",
+                                "6": "3.7"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 9,
+                    "name": "コスモストーム",
+                    "win_rank_6": 9,
+                    "condition_return": {
+                        "past_runs_used": 8,
+                        "same_condition_runs": 3,
+                        "same_condition_top3": 2,
+                        "same_condition_top3_upper_class": 1,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 1,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-11-14",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "C2",
+                                "race_name": "三浦特別"
+                            },
+                            {
+                                "date": "2026-10-18",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 3,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "西湖特別"
+                            },
+                            {
+                                "date": "2026-02-14",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 8,
+                                "going": "良",
+                                "class": "C2",
+                                "race_name": "2勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-11-14",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 1,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "三浦特別"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "9",
+                            "num": 26,
+                            "den": 184,
+                            "pct": 14.1
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|9",
+                            "applies_to": [
+                                9
+                            ],
+                            "num": 0,
+                            "den": 6,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "5.1",
+                                "9": "5.0",
+                                "6": "5.1"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "7.6",
+                                "9": "7.6",
+                                "6": "7.9"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 10,
+                    "name": "オクトーバーナイン",
+                    "win_rank_6": 12,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 3,
+                        "same_condition_top3": 2,
+                        "same_condition_top3_upper_class": 1,
+                        "same_condition_top3_lower_class": 1,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-25",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "稍重",
+                                "class": "C2",
+                                "race_name": "三鷹特別"
+                            },
+                            {
+                                "date": "2026-06-20",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "不良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            },
+                            {
+                                "date": "2026-05-30",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 4,
+                                "going": "良",
+                                "class": "LOWER",
+                                "race_name": "1勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-25",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 1,
+                            "going": "稍重",
+                            "class": "C2",
+                            "race_name": "三鷹特別"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "12",
+                            "num": 9,
+                            "den": 149,
+                            "pct": 6
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|12",
+                            "applies_to": [
+                                10
+                            ],
+                            "num": 1,
+                            "den": 6,
+                            "pct": 16.7
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "ACCELERATING",
+                            "raw": {
+                                "12": "6.8",
+                                "9": "6.6",
+                                "6": "6.2"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "ACCELERATING",
+                            "raw": {
+                                "12": "10.4",
+                                "9": "10.2",
+                                "6": "9.6"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 11,
+                    "name": "ザックザク",
+                    "win_rank_6": 14,
+                    "condition_return": {
+                        "past_runs_used": 7,
+                        "same_condition_runs": 0,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [],
+                        "previous_run": {
+                            "date": "2026-10-04",
+                            "place": "京都",
+                            "surface": "DIRT",
+                            "dist": 1400,
+                            "finish": 1,
+                            "going": "稍重",
+                            "class": "C2",
+                            "race_name": "2勝クラス"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "14",
+                            "num": 9,
+                            "den": 112,
+                            "pct": 8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|14",
+                            "applies_to": [
+                                11
+                            ],
+                            "num": 1,
+                            "den": 6,
+                            "pct": 16.7
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "6.8",
+                                "9": "7.0",
+                                "6": "7.5"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "10.3",
+                                "9": "10.8",
+                                "6": "11.7"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 12,
+                    "name": "スマートスピア",
+                    "win_rank_6": 5,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 2,
+                        "same_condition_top3": 2,
+                        "same_condition_top3_upper_class": 2,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-11-01",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 1,
+                                "going": "良",
+                                "class": "C2",
+                                "race_name": "清里特別"
+                            },
+                            {
+                                "date": "2026-06-14",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 2,
+                                "going": "稍重",
+                                "class": "C2",
+                                "race_name": "2勝クラス"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-11-01",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 1,
+                            "going": "良",
+                            "class": "C2",
+                            "race_name": "清里特別"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "5",
+                            "num": 50,
+                            "den": 185,
+                            "pct": 27
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|5",
+                            "applies_to": [
+                                12
+                            ],
+                            "num": 2,
+                            "den": 6,
+                            "pct": 33.3
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "2.8",
+                                "9": "2.8",
+                                "6": "2.6"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "4.1",
+                                "9": "4.1",
+                                "6": "3.9"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 13,
+                    "name": "エイブラムス",
+                    "win_rank_6": 10,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 1,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-04",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 4,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "赤富士S"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-04",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 4,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "赤富士S"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "10",
+                            "num": 17,
+                            "den": 174,
+                            "pct": 9.8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|10",
+                            "applies_to": [
+                                13
+                            ],
+                            "num": 0,
+                            "den": 6,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "5.1",
+                                "9": "5.3",
+                                "6": "5.4"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "7.7",
+                                "9": "8.1",
+                                "6": "8.3"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 14,
+                    "name": "リバートゥルー",
+                    "win_rank_6": 13,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 2,
+                        "same_condition_top3": 1,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 1,
+                        "same_condition_detail": [
+                            {
+                                "date": "2026-10-24",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 3,
+                                "going": "稍重",
+                                "class": null,
+                                "race_name": "日本農業新聞"
+                            },
+                            {
+                                "date": "2026-05-10",
+                                "place": "東京",
+                                "surface": "DIRT",
+                                "dist": 1600,
+                                "finish": 4,
+                                "going": "良",
+                                "class": null,
+                                "race_name": "立夏S"
+                            }
+                        ],
+                        "previous_run": {
+                            "date": "2026-10-24",
+                            "place": "東京",
+                            "surface": "DIRT",
+                            "dist": 1600,
+                            "finish": 3,
+                            "going": "稍重",
+                            "class": null,
+                            "race_name": "日本農業新聞"
+                        },
+                        "status": "SAME_AS_PREVIOUS"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "13",
+                            "num": 5,
+                            "den": 133,
+                            "pct": 3.8
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|13",
+                            "applies_to": [
+                                14
+                            ],
+                            "num": 0,
+                            "den": 6,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "6.6",
+                                "9": "6.7",
+                                "6": "6.7"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "10.0",
+                                "9": "10.3",
+                                "6": "10.4"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 15,
+                    "name": "タイセイレスポンス",
+                    "win_rank_6": 15,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 0,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [],
+                        "previous_run": {
+                            "date": "2026-08-16",
+                            "place": "新潟",
+                            "surface": "TURF",
+                            "dist": 2850,
+                            "finish": 7,
+                            "going": "良",
+                            "class": "JUMP",
+                            "race_name": "障害未勝利"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "15",
+                            "num": 2,
+                            "den": 93,
+                            "pct": 2.2
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|15",
+                            "applies_to": [
+                                15
+                            ],
+                            "num": 0,
+                            "den": 6,
+                            "pct": 0
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "12.8",
+                                "9": "12.9",
+                                "6": "13.4"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "19.5",
+                                "9": "19.9",
+                                "6": "20.9"
+                            }
+                        }
+                    }
+                },
+                {
+                    "horse_no": 16,
+                    "name": "ジューンエオス",
+                    "win_rank_6": 7,
+                    "condition_return": {
+                        "past_runs_used": 6,
+                        "same_condition_runs": 0,
+                        "same_condition_top3": 0,
+                        "same_condition_top3_upper_class": 0,
+                        "same_condition_top3_lower_class": 0,
+                        "same_condition_top3_class_unknown": 0,
+                        "same_condition_detail": [],
+                        "previous_run": {
+                            "date": "2026-10-17",
+                            "place": "京都",
+                            "surface": "DIRT",
+                            "dist": 1800,
+                            "finish": 2,
+                            "going": "良",
+                            "class": null,
+                            "race_name": "トルマリンS"
+                        },
+                        "status": "NO_RETURN"
+                    },
+                    "runs_since_rest": {
+                        "status": "MISSING",
+                        "reason": "休養区切りの定義・版が未定（仕様3②：確かめられなければ欠測）"
+                    },
+                    "popularity_stats": {
+                        "context": {
+                            "role": "CONTEXT",
+                            "key": "7",
+                            "num": 31,
+                            "den": 188,
+                            "pct": 16.5
+                        },
+                        "cohort": {
+                            "role": "COHORT",
+                            "key": "C3|DIRT|16|7",
+                            "applies_to": [
+                                16
+                            ],
+                            "num": 1,
+                            "den": 6,
+                            "pct": 16.7
+                        }
+                    },
+                    "place_support": {
+                        "fuku_min": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "3.3",
+                                "9": "3.3",
+                                "6": "3.5"
+                            }
+                        },
+                        "fuku_max": {
+                            "state": "NOT_MONOTONE_SHORTENING",
+                            "raw": {
+                                "12": "4.9",
+                                "9": "5.0",
+                                "6": "5.3"
+                            }
+                        }
+                    }
+                }
+            ],
+            "popularity_rank_source": "FROZEN_SNAPSHOT",
+            "field_size_at_freeze": 16
+        },
+        {
+            "race_key": "2026-11-30-5-05-9-12",
+            "place": "東京",
+            "race": 12,
+            "race_name": "3歳以上1勝クラス（混合）［指定］",
+            "race_condition": "3歳以上1勝クラス（混合）［指定］",
+            "class": "LOWER",
+            "surface": "TURF",
+            "dist": 1400,
+            "applies": false,
+            "horses": [],
+            "reason": "対象外のクラスのため追加資料なし（従来どおり）"
+        }
+    ]
+}

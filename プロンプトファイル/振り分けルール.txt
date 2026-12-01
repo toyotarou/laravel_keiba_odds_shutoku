@@ -29,6 +29,14 @@
     sed -n '/^#### SCRIPT START/,/^#### SCRIPT END/p' 振り分けルール.txt | python3 -
   （「#### 」で始まる2行はPythonのコメントなのでそのまま実行できる）
 
+■ サーバーへの送り方（毎回これ。Macのターミナルに貼る）
+  ・.DS_Store を送らないため scp ではなく tar を使う。
+  ・送った直後に、サーバー側で許可を直す（これがないと links.html が403になる）。
+  ・「プロンプトファイル_YYYY-MM-DD」は、置いたフォルダの名前（日付フォルダを中に含むもの）。
+  ・コピーするとき、先頭に空白が入らないこと。
+    cd "/Users/toyodahideyuki/Desktop/HIDEYUKI/KEIBA/プロンプトファイル" && COPYFILE_DISABLE=1 tar --no-xattrs --exclude='.DS_Store' -cf - "プロンプトファイル_YYYY-MM-DD" links.html | ssh centos@49.212.166.123 "tar -xf - -C /var/www/horse_odds_finder/public/generated_prompt_list/ && cd /var/www/horse_odds_finder/public/generated_prompt_list && chmod 644 links.html && chmod -R a+rX プロンプトファイル_YYYY-MM-DD"
+  ・確認：https://baganriki.com/generated_prompt_list/links.html を強制再読み込みし、最新日付のリンクを1つ開く。
+
 ■ 完成形（例：プロンプトファイル_2026-09-27）
   プロンプトファイル_2026-09-27/
     2026-09-27/
@@ -162,6 +170,7 @@ for date in sorted(data, reverse=True):
 out.append('</body>\n</html>\n')
 with open(os.path.join(root, 'links.html'), 'w', encoding='utf-8') as fp:
     fp.write('\n'.join(out))
+os.chmod(os.path.join(root, 'links.html'), 0o644)  # サーバーで403にならないよう、誰でも読める許可にする
 print('links.html: リンク', total, '件')
 for date in sorted(data, reverse=True):
     for k in sorted(data[date]):

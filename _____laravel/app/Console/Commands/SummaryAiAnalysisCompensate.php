@@ -178,6 +178,8 @@ class SummaryAiAnalysisCompensate extends Command
                            . ' {--prediction-expected-check : 保存済みのレース（11/8の東京6R・京都8R・福島11R）で、E3・E5を付けた凍結と、両AIへ送る原文の準備を試す（AIへは送らない・費用0円・最後に必ずDBを元に戻す）}'
                            // @ANCHOR-20261110-PREDICTION-EXPECTED-PRIVATE  よっしー⑤の非公開2レース（実際にAIへ送る。お客様の画面には出ない世代900で保存）
                            . ' {--prediction-expected-measure : 非公開試験の世代900（11/8 東京6R）の1st原文を、締切を気にせずClaudeへ1回だけ送り、返事にかかる時間と長さを測る（料金は数円。予想の保存はしない）}'
+                           // @ANCHOR-20261130-PREFACE-RETRY-CHECK  1st が評価を断ったレースの保存済み入力を、今の本文（先頭に説明を足した版）で 1st へ1回だけ送り直して確かめる
+                           . ' {--prediction-preface-check= : 【課金あり・数円】保存済みレースの世代0の1st入力を、今の本文で Claude へ1回だけ送り、評価が返るか（断らないか）を見る。race_id をカンマ区切りで指定。DBには書かない}'
                            // @ANCHOR-20261110-PREDICTION-EXPECTED-CHECKDAY  よっしー11/10「現在の稼働版とR15.24の差分」：その日の全レースで、凍結と両AIへ送る原文の準備が通るかを確かめる
                            . ' {--prediction-expected-jump-compare= : 指定した日の全レースで、障害レースの扱いを直す前と後の E3・E5 の材料を比べる（AIへは送らない・0円・レースごとにDBを元に戻す）}'
                            . ' {--prediction-expected-pool-strict-test= : 当日確認（--prediction-expected-check-day）が監査記録の pool_ids の欠落・型不正を不合格にし、正しい空配列は M=0 として通すかを、指定した日の最初の1レースで確かめる（AIへは送らない・0円・DBは元に戻す）}'
@@ -278,6 +280,11 @@ class SummaryAiAnalysisCompensate extends Command
         }
         if ((bool) $this->option('prediction-expected-measure')) {
             $this->runPredictionExpectedMeasure();
+            return;
+        }
+        // @ANCHOR-20261130-PREFACE-RETRY-CHECK
+        if ((string) ($this->option('prediction-preface-check') ?? '') !== '') {
+            $this->runPredictionPrefaceCheck((string) $this->option('prediction-preface-check'));
             return;
         }
         if ((bool) $this->option('prediction-expected-private')) {
@@ -1082,13 +1089,13 @@ class SummaryAiAnalysisCompensate extends Command
             $this->line(sprintf('  %-34s %s', $name, $existed ? '既にありました' : '作りました'));
         }
         // @ANCHOR-20261110-PREDICTION-EXPECTED-COLUMNS  予想の版（E3・E5を使う版）で使う列を足します（あれば何もしません）
-        //   baganriki_ai_attempts.send_proof   … 予約した枠と、実際に送る原文を結び付けた印
-        //   baganriki_ai_attempts.sent_request … 実際に送った system・user・形式・ハッシュ（訂正のときに初回と照合する）
-        //   baganriki_snapshots.expected_proof … 凍結のときに計算した E3・E5 の計算原文と SHA-256
+        //   t_horse_odds_finder_ai_attempts.send_proof   … 予約した枠と、実際に送る原文を結び付けた印
+        //   t_horse_odds_finder_ai_attempts.sent_request … 実際に送った system・user・形式・ハッシュ（訂正のときに初回と照合する）
+        //   t_horse_odds_finder_snapshots.expected_proof … 凍結のときに計算した E3・E5 の計算原文と SHA-256
         //   どれも NULL を許すので、今の10/20版の行には影響しません。
-        foreach ([['baganriki_ai_attempts', 'send_proof', 'CHAR(65) NULL'],
-                  ['baganriki_ai_attempts', 'sent_request', 'LONGTEXT NULL'],
-                  ['baganriki_snapshots', 'expected_proof', 'LONGTEXT NULL']] as [$tb, $col, $type]) {
+        foreach ([['t_horse_odds_finder_ai_attempts', 'send_proof', 'CHAR(65) NULL'],
+                  ['t_horse_odds_finder_ai_attempts', 'sent_request', 'LONGTEXT NULL'],
+                  ['t_horse_odds_finder_snapshots', 'expected_proof', 'LONGTEXT NULL']] as [$tb, $col, $type]) {
             if (!\Schema::hasTable($tb)) { continue; }
             if (\Schema::hasColumn($tb, $col)) {
                 $this->line(sprintf('  %-34s %s', $tb . '.' . $col, '既にありました'));
@@ -1168,8 +1175,8 @@ class SummaryAiAnalysisCompensate extends Command
         $opt = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
         $rid = "VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL";
         return [
-            'baganriki_race_runs' => "
-CREATE TABLE IF NOT EXISTS baganriki_race_runs (
+            't_horse_odds_finder_race_runs' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_race_runs (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   run_id VARCHAR(64) NOT NULL COMMENT '処理の一意ID',
   race_id {$rid},
@@ -1184,8 +1191,8 @@ CREATE TABLE IF NOT EXISTS baganriki_race_runs (
   PRIMARY KEY (id), UNIQUE KEY uq_run (run_id), KEY ix_race (race_id, run_kind)
 ) {$opt} COMMENT='r12.2 レース単位の処理記録。snapshotを作れない入力不正でも残す'",
 
-            'baganriki_acquisition_batches' => "
-CREATE TABLE IF NOT EXISTS baganriki_acquisition_batches (
+            't_horse_odds_finder_acquisition_batches' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_acquisition_batches (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   race_id {$rid},
   slot INT NOT NULL COMMENT '21/18/15/12/9/6。3と0は取消監視のみ',
@@ -1205,8 +1212,8 @@ CREATE TABLE IF NOT EXISTS baganriki_acquisition_batches (
   KEY ix_race_slot (race_id, slot, available_at)
 ) {$opt} COMMENT='r12.2 取得監査。実時刻はここへ'",
 
-            'baganriki_snapshots' => "
-CREATE TABLE IF NOT EXISTS baganriki_snapshots (
+            't_horse_odds_finder_snapshots' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_snapshots (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   race_id {$rid},
   generation INT NOT NULL DEFAULT 0,
@@ -1233,8 +1240,8 @@ CREATE TABLE IF NOT EXISTS baganriki_snapshots (
   PRIMARY KEY (id), UNIQUE KEY uq_snap (race_id, generation)
 ) {$opt} COMMENT='r12.2 凍結入力。固定後は変えない'",
 
-            'baganriki_live_states' => "
-CREATE TABLE IF NOT EXISTS baganriki_live_states (
+            't_horse_odds_finder_live_states' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_live_states (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   snapshot_id BIGINT UNSIGNED NOT NULL,
   cancellations TEXT NULL COMMENT '累積の取消馬番。追加のみ',
@@ -1249,8 +1256,8 @@ CREATE TABLE IF NOT EXISTS baganriki_live_states (
   PRIMARY KEY (id), UNIQUE KEY uq_live (snapshot_id)
 ) {$opt} COMMENT='r12.2 ライブ状態。競合の共通ロック行'",
 
-            'baganriki_ai_attempts' => "
-CREATE TABLE IF NOT EXISTS baganriki_ai_attempts (
+            't_horse_odds_finder_ai_attempts' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_ai_attempts (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   snapshot_id BIGINT UNSIGNED NOT NULL,
   role VARCHAR(8) NOT NULL COMMENT '1st / 2nd',
@@ -1265,8 +1272,8 @@ CREATE TABLE IF NOT EXISTS baganriki_ai_attempts (
   UNIQUE KEY uq_token (token)
 ) {$opt} COMMENT='r12.2 AI呼出枠。予約してから1回だけ送る'",
 
-            'baganriki_validation_results' => "
-CREATE TABLE IF NOT EXISTS baganriki_validation_results (
+            't_horse_odds_finder_validation_results' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_validation_results (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   attempt_id BIGINT UNSIGNED NOT NULL,
   validator_version VARCHAR(32) NOT NULL,
@@ -1276,8 +1283,8 @@ CREATE TABLE IF NOT EXISTS baganriki_validation_results (
   PRIMARY KEY (id), UNIQUE KEY uq_val (attempt_id, validator_version)
 ) {$opt} COMMENT='r12.2 応答の検証結果と局所回復'",
 
-            'baganriki_publication_intents' => "
-CREATE TABLE IF NOT EXISTS baganriki_publication_intents (
+            't_horse_odds_finder_publication_intents' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_publication_intents (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   snapshot_id BIGINT UNSIGNED NOT NULL,
   job_id VARCHAR(64) NOT NULL,
@@ -1291,8 +1298,8 @@ CREATE TABLE IF NOT EXISTS baganriki_publication_intents (
   UNIQUE KEY uq_intent (snapshot_id, intent_hash)
 ) {$opt} COMMENT='r12.2 公開intent。同じintentの再実行は同じ公開ID'",
 
-            'baganriki_publications' => "
-CREATE TABLE IF NOT EXISTS baganriki_publications (
+            't_horse_odds_finder_publications' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_publications (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   publication_id VARCHAR(64) NOT NULL,
   snapshot_id BIGINT UNSIGNED NOT NULL,
@@ -1308,8 +1315,8 @@ CREATE TABLE IF NOT EXISTS baganriki_publications (
   KEY ix_pub (publication_id), KEY ix_snap (snapshot_id, published_at)
 ) {$opt} COMMENT='r12.2 公開履歴。追記型'",
 
-            'baganriki_audit_events' => "
-CREATE TABLE IF NOT EXISTS baganriki_audit_events (
+            't_horse_odds_finder_audit_events' => "
+CREATE TABLE IF NOT EXISTS t_horse_odds_finder_audit_events (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   race_id {$rid},
   snapshot_id BIGINT UNSIGNED NULL,

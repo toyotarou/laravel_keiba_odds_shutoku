@@ -22,7 +22,7 @@ trait PredictionAcceptanceTests
      * 根拠：server_contract_r12.2.txt 2章・5章／詳細設計書 4.4・7.2
      *
      *   一度固定した snapshot は上書きしません。
-     *   入力を作れないレースは snapshot を作らず、baganriki_race_runs へ
+     *   入力を作れないレースは snapshot を作らず、t_horse_odds_finder_race_runs へ
      *   理由コードつきで残します（「何も起きなかった」と区別するため）。
      *   --prediction-freeze-dry なら1行も書きません。
      */
@@ -187,7 +187,7 @@ trait PredictionAcceptanceTests
         $ok = true;
         \DB::beginTransaction();
         try {
-            \DB::table('baganriki_acquisition_batches')->insert($rows);
+            \DB::table('t_horse_odds_finder_acquisition_batches')->insert($rows);
             $this->info('── ① 監査行を入れた（' . count($rows) . ' 件・ロールバックします）──');
 
             $ctrl = app(\App\Http\Controllers\Api\AiController::class);
@@ -269,7 +269,7 @@ trait PredictionAcceptanceTests
                     $gen = (int) ($fz['generation'] ?? 0);
                     $this->line('  ○ 保存先の世代 generation=' . $gen
                               . '（REPLAY は本番の0と分けています）');
-                    $snap = \DB::table('baganriki_snapshots')->where('race_id', $raceId)
+                    $snap = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)
                                ->where('generation', $gen)->first();
                     if ($snap === null) {
                         $ok = false; $this->error('  × 読み戻せません');
@@ -296,7 +296,7 @@ trait PredictionAcceptanceTests
                         } else {
                             $this->line('  ○ 保存した INPUT_JSON を読み直せて、hash も一致');
                         }
-                        $run = \DB::table('baganriki_race_runs')->where('race_id', $raceId)->first();
+                        $run = \DB::table('t_horse_odds_finder_race_runs')->where('race_id', $raceId)->first();
                         if ($run !== null) {
                             $this->line('  ○ race_runs status=' . $run->status
                                       . ' run_kind=' . $run->run_kind
@@ -315,7 +315,7 @@ trait PredictionAcceptanceTests
                             $ok = false;
                             $this->error('  × 仮置きの入力が PRODUCTION として保存できてしまいます');
                         }
-                        $p0 = \DB::table('baganriki_snapshots')->where('race_id', $raceId)
+                        $p0 = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)
                                  ->where('generation', 0)->count();
                         if ($p0 === 0) {
                             $this->line('  ○ 本番の世代（generation=0）には1件も入っていません');
@@ -334,9 +334,9 @@ trait PredictionAcceptanceTests
         }
 
         $this->line('');
-        $n1 = \DB::table('baganriki_acquisition_batches')->count();
-        $n2 = \DB::table('baganriki_snapshots')->count();
-        $n3 = \DB::table('baganriki_race_runs')->count();
+        $n1 = \DB::table('t_horse_odds_finder_acquisition_batches')->count();
+        $n2 = \DB::table('t_horse_odds_finder_snapshots')->count();
+        $n3 = \DB::table('t_horse_odds_finder_race_runs')->count();
         $this->line(sprintf('  ロールバック後の件数  監査 %d 件／snapshot %d 件／race_runs %d 件',
             $n1, $n2, $n3));
         if ($n1 !== 0 || $n2 !== 0 || $n3 !== 0) {
@@ -384,7 +384,7 @@ trait PredictionAcceptanceTests
 
         if (!\App\Http\Controllers\Api\BaganrikiWorker::ready()) {
             $this->error('  × 必要な表がありません'
-                . '（baganriki_snapshots / _ai_attempts / _live_states / _audit_events）');
+                . '（t_horse_odds_finder_snapshots / _ai_attempts / _live_states / _audit_events）');
             return;
         }
 
@@ -402,7 +402,7 @@ trait PredictionAcceptanceTests
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $mkSnap = function (string $raceId, int $salesUs, int $active, int $gen = 900)
                   use ($j): int {
-            $id = \DB::table('baganriki_snapshots')->insertGetId([
+            $id = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 'race_id' => $raceId, 'generation' => $gen, 'run_id' => 'QT-' . $raceId,
                 'release_version' => \App\Http\Controllers\Api\BaganrikiPrompt::PROMPT_VERSION,
                 'snapshot_hash'  => hash('sha256', $raceId),
@@ -412,7 +412,7 @@ trait PredictionAcceptanceTests
                 'sales_close_at' => \App\Http\Controllers\Api\BaganrikiWorker::toDb($salesUs),
                 'created_at'     => \App\Http\Controllers\Api\BaganrikiWorker::toDb(\App\Http\Controllers\Api\BaganrikiWorker::nowUs()),
             ]);
-            \DB::table('baganriki_live_states')->insert([
+            \DB::table('t_horse_odds_finder_live_states')->insert([
                 'snapshot_id' => $id, 'cancellations' => $j([]),
                 'active_count' => $active, 'live_target_count' => 5,
                 'live_quota' => $j([3, 2, 0]), 'live_close' => null,
@@ -422,7 +422,7 @@ trait PredictionAcceptanceTests
             ]);
             return (int) $id;
         };
-        $rev = static fn(int $sid) => (int) \DB::table('baganriki_live_states')
+        $rev = static fn(int $sid) => (int) \DB::table('t_horse_odds_finder_live_states')
                  ->where('snapshot_id', $sid)->value('response_revision');
 
         $ok = true;
@@ -546,12 +546,12 @@ trait PredictionAcceptanceTests
             $check('Q-41', 'slots は2枠を返す', count($sl), 2);
 
             $this->info('── ⑧ 監査が残っているか ──');
-            $ev = \DB::table('baganriki_audit_events')
+            $ev = \DB::table('t_horse_odds_finder_audit_events')
                     ->where('race_id', 'QT-20261020-A')->pluck('kind')->all();
             $check('Q-42', 'Aレースの監査は 予約・送信・受領 で6件', count($ev), 6);
             $check('Q-43', '予約の監査が2件', count(array_filter($ev,
                    static fn($k) => $k === 'QUEUE_RESERVED')), 2);
-            $evF = \DB::table('baganriki_audit_events')
+            $evF = \DB::table('t_horse_odds_finder_audit_events')
                      ->where('race_id', 'QT-20261020-F')
                      ->where('kind', 'QUEUE_UNKNOWN_RESULT')->count();
             $check('Q-44', '結果不明の監査が2件', $evF, 2);
@@ -593,14 +593,14 @@ trait PredictionAcceptanceTests
                     putenv('BAGANRIKI_PREDICTION_TARGETS=' . $rid);
                     $_ENV['BAGANRIKI_PREDICTION_TARGETS'] = $rid;
                     $_SERVER['BAGANRIKI_PREDICTION_TARGETS'] = $rid;
-                    $sidW = \DB::table('baganriki_snapshots')->insertGetId([
+                    $sidW = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                         'race_id' => $rid, 'generation' => 0, 'run_id' => 'QT-W',
                         'snapshot_hash' => $hash, 'frozen_nums' => $j(range(1, 12)),
                         'target_count' => 5, 'quota_1st' => $j([3, 2, 0]),
                         'sales_close_at' => \App\Http\Controllers\Api\BaganrikiWorker::toDb($sales),
                         'created_at' => \App\Http\Controllers\Api\BaganrikiWorker::toDb($now),
                     ]);
-                    \DB::table('baganriki_live_states')->insert([
+                    \DB::table('t_horse_odds_finder_live_states')->insert([
                         'snapshot_id' => $sidW, 'cancellations' => $j([]),
                         'active_count' => 12, 'live_target_count' => 5,
                         'live_quota' => $j([3, 2, 0]), 'live_close' => null,
@@ -618,7 +618,7 @@ trait PredictionAcceptanceTests
                     $wOk = $ctrl->reserveAiSlot('2026-10-18', '4', '99', '2', 1,
                                '1st', ['snapshot_hash' => $hash]);
                     $check('W-03', 'hashが合えば枠を取って送信許可まで進む', $wOk['ok'], true);
-                    $check('W-04', '予約した枠は初回（0）', (int) \DB::table('baganriki_ai_attempts')
+                    $check('W-04', '予約した枠は初回（0）', (int) \DB::table('t_horse_odds_finder_ai_attempts')
                         ->where('snapshot_id', $sidW)->value('attempt_no'), 0);
 
                     // 2回目は送りません（重複送信の防止）
@@ -818,7 +818,7 @@ trait PredictionAcceptanceTests
                                  ['horse_no' => 2, 'band' => 'B'],
                                  ['horse_no' => 3, 'band' => 'D'],
                              ]];
-                    $sidX = \DB::table('baganriki_snapshots')->insertGetId([
+                    $sidX = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                         'race_id' => $ridX, 'generation' => 0, 'run_id' => 'QT-X',
                         'snapshot_hash' => $hashX, 'frozen_nums' => $j([1, 2, 3]),
                         'input_json_1st' => $j($srcX), 'input_json_2nd' => $j($srcX),
@@ -826,7 +826,7 @@ trait PredictionAcceptanceTests
                         'sales_close_at' => $W::toDb($sales),
                         'created_at' => $W::toDb($now),
                     ]);
-                    \DB::table('baganriki_live_states')->insert([
+                    \DB::table('t_horse_odds_finder_live_states')->insert([
                         'snapshot_id' => $sidX, 'cancellations' => $j([]),
                         'active_count' => 3, 'live_target_count' => 3,
                         'live_quota' => $j([2, 1, 0]), 'live_close' => null,
@@ -851,7 +851,7 @@ trait PredictionAcceptanceTests
 
                     // 初回の枠を「受領済み・complete=false」で置きます
                     $rawX = '{"race_id":"' . $ridX . '","ai_role":"1st"}';
-                    \DB::table('baganriki_ai_attempts')->insert([
+                    \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                         'snapshot_id' => $sidX, 'role' => '1st', 'attempt_no' => 0,
                         'token' => 'QT-X-1st-0', 'status' => $W::RECEIVED,
                         'reserved_at' => $W::toDb($now), 'received_at' => $W::toDb($now),
@@ -890,7 +890,7 @@ trait PredictionAcceptanceTests
                     $check('X-17', '初回がcomplete=falseなら訂正を予約しない',
                         [$sf1['sent'], $sf1['code']], [false, 'FIRST_NOT_COMPLETE']);
 
-                    \DB::table('baganriki_ai_attempts')
+                    \DB::table('t_horse_odds_finder_ai_attempts')
                       ->where('snapshot_id', $sidX)->where('role', '1st')
                       ->where('attempt_no', 0)->update(['complete' => 1]);
 
@@ -911,16 +911,16 @@ trait PredictionAcceptanceTests
                     $setX('BAGANRIKI_PREDICTION_TARGETS', $ridX);
 
                     // 締切を目前にすると、時間が無いので送りません
-                    \DB::table('baganriki_snapshots')->where('id', $sidX)
+                    \DB::table('t_horse_odds_finder_snapshots')->where('id', $sidX)
                       ->update(['sales_close_at' => $W::toDb($now + 10 * 1000000)]);
                     $sf2 = $ctrlX->sendCorrectionRequest($sidX, '1st', $inspX);
                     $check('X-18', '応答期限まで時間が無ければ訂正を送らない',
                         [$sf2['sent'], $sf2['code']], [false, 'NO_TIME_FOR_FIX']);
 
                     // 時間を戻し、訂正の枠が先にあれば送りません（最大1回）
-                    \DB::table('baganriki_snapshots')->where('id', $sidX)
+                    \DB::table('t_horse_odds_finder_snapshots')->where('id', $sidX)
                       ->update(['sales_close_at' => $W::toDb($sales)]);
-                    \DB::table('baganriki_ai_attempts')->insert([
+                    \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                         'snapshot_id' => $sidX, 'role' => '1st', 'attempt_no' => 1,
                         'token' => 'QT-X-1st-1', 'status' => $W::RECEIVED,
                         'reserved_at' => $W::toDb($now), 'received_at' => $W::toDb($now),
@@ -946,7 +946,7 @@ trait PredictionAcceptanceTests
                         (array) ($pw1['waiting'] ?? []),
                         ['1st（採否未確定）', '2nd（枠なし）']);
 
-                    \DB::table('baganriki_ai_attempts')->insert([
+                    \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                         'snapshot_id' => $sidX, 'role' => '2nd', 'attempt_no' => 0,
                         'token' => 'QT-X-2nd-0', 'status' => $W::RESERVED,
                         'reserved_at' => $W::toDb($now), 'complete' => 0,
@@ -976,7 +976,7 @@ trait PredictionAcceptanceTests
                         ['WAITING', ['2nd（RESERVED）']]);
 
                     // 印を付けたあとに訂正の中身が変われば、版が変わります
-                    \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sidX)
+                    \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sidX)
                       ->where('role', '1st')->where('attempt_no', 1)
                       ->update(['response_hash' => hash('sha256', $rawX . '-another')]);
                     $check('X-22g', '応答の版が変われば印は効かない',
@@ -987,7 +987,7 @@ trait PredictionAcceptanceTests
                         ['1st（採否未確定）', '2nd（RESERVED）']);
 
                     // もとの版へ戻し、2nd も終端＋確定にして公開まで通します
-                    \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sidX)
+                    \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sidX)
                       ->where('role', '1st')->where('attempt_no', 1)
                       ->update(['response_hash' => hash('sha256', $rawX)]);
                     $check('X-22i', '版を戻せば印は効く',
@@ -1003,9 +1003,9 @@ trait PredictionAcceptanceTests
                     // @ANCHOR-20261021-PREDICTION-ATDEADLINE  期限ぴったりの1回
                     // ══════════════════════════════════════════════════
                     //   `>=` にしたので、期限と同じ時刻でも待ちません。
-                    $snapD = \DB::table('baganriki_snapshots')
+                    $snapD = \DB::table('t_horse_odds_finder_snapshots')
                                ->where('id', $sidX)->first();
-                    $liveD = \DB::table('baganriki_live_states')
+                    $liveD = \DB::table('t_horse_odds_finder_live_states')
                                ->where('snapshot_id', $sidX)->first();
                     $dlD   = $W::deadlines($snapD, $liveD);
                     $pwD   = $ctrlX->publishWhenReady(
@@ -1068,10 +1068,10 @@ trait PredictionAcceptanceTests
             \DB::rollBack();
         }
 
-        $n1 = \DB::table('baganriki_snapshots')->count();
-        $n2 = \DB::table('baganriki_ai_attempts')->count();
-        $n3 = \DB::table('baganriki_live_states')->count();
-        $n4 = \DB::table('baganriki_audit_events')->count();
+        $n1 = \DB::table('t_horse_odds_finder_snapshots')->count();
+        $n2 = \DB::table('t_horse_odds_finder_ai_attempts')->count();
+        $n3 = \DB::table('t_horse_odds_finder_live_states')->count();
+        $n4 = \DB::table('t_horse_odds_finder_audit_events')->count();
         $this->line('');
         $this->line(sprintf('  ロールバック後  snapshot %d／attempts %d／live %d／audit %d',
             $n1, $n2, $n3, $n4));
@@ -1099,7 +1099,7 @@ trait PredictionAcceptanceTests
      *   3. 公開リストとフラグの不一致だけでは、評価行を訂正対象に広げないこと
      *   4. 訂正は最大1回。初回の正常部分は、訂正が採用できなくても残ること
      *   5. 対象外を変える訂正・初回の根拠を全部失う訂正を採用しないこと
-     *   6. 検証の結果が baganriki_validation_results に残ること
+     *   6. 検証の結果が t_horse_odds_finder_validation_results に残ること
      *
      * ■ 書き込みについて
      *   全部ひとつのトランザクションで行い、最後に必ずロールバックします。
@@ -1142,7 +1142,7 @@ trait PredictionAcceptanceTests
             $now = \App\Http\Controllers\Api\BaganrikiWorker::nowUs();
             $nums = [];
             foreach ((array) $in['runners'] as $r) { $nums[] = (int) $r['horse_no']; }
-            $sid = \DB::table('baganriki_snapshots')->insertGetId([
+            $sid = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 'race_id' => 'RT-' . $seq, 'generation' => 900, 'run_id' => 'RT',
                 'snapshot_hash' => (string) ($in['snapshot_hash'] ?? ''),
                 'input_json_1st' => $j($in), 'input_json_2nd' => $j($in),
@@ -1154,7 +1154,7 @@ trait PredictionAcceptanceTests
             ]);
             $mkA = function (int $no, array $doc, int $at)
                    use ($sid, $j, $BEGIN, $END, &$seq, $role) {
-                \DB::table('baganriki_ai_attempts')->insert([
+                \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                     'snapshot_id' => $sid, 'role' => $role, 'attempt_no' => $no,
                     'token' => hash('sha256', 'RT' . $sid . '-' . $no . '-' . $seq),
                     'status' => \App\Http\Controllers\Api\BaganrikiWorker::RECEIVED,
@@ -1615,8 +1615,8 @@ trait PredictionAcceptanceTests
 
             // ── ⑤ 検証の結果が残る ────────────────────────────────
             $this->info('── ⑤ 検証の結果が残る ──');
-            $vr = \DB::table('baganriki_validation_results')
-                    ->where('attempt_id', \DB::table('baganriki_ai_attempts')
+            $vr = \DB::table('t_horse_odds_finder_validation_results')
+                    ->where('attempt_id', \DB::table('t_horse_odds_finder_ai_attempts')
                         ->where('snapshot_id', $m['sid'])->where('attempt_no', 0)
                         ->value('id'))->first();
             $check('R-22', '検証の結果が1行残る', ($vr !== null), true);
@@ -1641,9 +1641,9 @@ trait PredictionAcceptanceTests
 
         $this->line('');
         $this->line(sprintf('  ロールバック後  snapshot %d／attempts %d／検証 %d',
-            \DB::table('baganriki_snapshots')->count(),
-            \DB::table('baganriki_ai_attempts')->count(),
-            \DB::table('baganriki_validation_results')->count()));
+            \DB::table('t_horse_odds_finder_snapshots')->count(),
+            \DB::table('t_horse_odds_finder_ai_attempts')->count(),
+            \DB::table('t_horse_odds_finder_validation_results')->count()));
         $this->line('');
         $this->line('  判定件数 : ' . ($pass + $fail) . ' 件');
         $this->line('  合格     : ' . $pass . ' 件');
@@ -1700,20 +1700,20 @@ trait PredictionAcceptanceTests
         $W = \App\Http\Controllers\Api\BaganrikiWorker::class;
         $db = $A::budgetDb();
         if ($cleanup) {
-            $n = $db->table('baganriki_audit_events')->where('race_id', 'BUDGET-PROBE')->delete();
+            $n = $db->table('t_horse_odds_finder_audit_events')->where('race_id', 'BUDGET-PROBE')->delete();
             $this->line('  後片付け : この試験の予約を ' . $n . ' 行消しました');
             // Job試験（B-01〜B-13）の行が途中の例外で残った場合も、ここで消します（race_id が BT- で始まる行と、その予約番号の精算）
-            $holds = $db->table('baganriki_audit_events')->where('race_id', 'like', 'BT-%')
+            $holds = $db->table('t_horse_odds_finder_audit_events')->where('race_id', 'like', 'BT-%')
                         ->where('kind', 'R122_BUDGET_HOLD')->pluck('related_id')->all();
-            $ids = $db->table('baganriki_audit_events')->where('race_id', 'like', 'BT-%')->pluck('id')->all();
+            $ids = $db->table('t_horse_odds_finder_audit_events')->where('race_id', 'like', 'BT-%')->pluck('id')->all();
             if ($holds !== []) {
-                $ids = array_merge($ids, $db->table('baganriki_audit_events')
+                $ids = array_merge($ids, $db->table('t_horse_odds_finder_audit_events')
                     ->whereIn('kind', ['R122_BUDGET_SETTLE', 'R122_BUDGET_RELEASE'])
                     ->whereIn('related_id', $holds)->pluck('id')->all());
             }
             $m = 0;
             foreach (array_values(array_unique(array_map('intval', $ids))) as $idB) {
-                $m += $db->table('baganriki_audit_events')->where('id', $idB)->delete();
+                $m += $db->table('t_horse_odds_finder_audit_events')->where('id', $idB)->delete();
             }
             $this->line('  後片付け : Job試験の予算の行を ' . $m . ' 行消しました');
             // @ANCHOR-20261023-NARU-BUDGET3  予約の無い精算（旧版が試験の中から書いてしまった行。related_id が「role#番号」）を消します。
@@ -1721,12 +1721,12 @@ trait PredictionAcceptanceTests
             // ── 20261025：一度きりの旧データ清掃は済んだので、この分岐はコメントにしました（なる 10/25 確認結果 3章）──
             //   選ぶ条件（kind=SETTLE かつ related_id に # を含む）が試験の行に限られていなかったためです。
             //   10/25 に清掃は終わっており、BUDGET3 以降は予約の無い精算そのものを書きません。
-            // $ids2 = $db->table('baganriki_audit_events')->where('kind', 'R122_BUDGET_SETTLE')
+            // $ids2 = $db->table('t_horse_odds_finder_audit_events')->where('kind', 'R122_BUDGET_SETTLE')
             //            ->where('related_id', 'like', '%#%')->pluck('id')->all();
             // $k = 0;
-            // foreach (array_map('intval', $ids2) as $idB) { $k += $db->table('baganriki_audit_events')->where('id', $idB)->delete(); }
+            // foreach (array_map('intval', $ids2) as $idB) { $k += $db->table('t_horse_odds_finder_audit_events')->where('id', $idB)->delete(); }
             // $this->line('  後片付け : 予約の無い精算の行を ' . $k . ' 行消しました（その日の額 ' . sprintf('%.6f', \App\Http\Controllers\Api\AiController::spentTodayUsd(\App\Http\Controllers\Api\BaganrikiWorker::nowUs())) . ' ドル）');
-            $this->line('  いまの予算の行 : ' . json_encode($db->table('baganriki_audit_events')
+            $this->line('  いまの予算の行 : ' . json_encode($db->table('t_horse_odds_finder_audit_events')
                 ->whereIn('kind', ['R122_BUDGET_HOLD', 'R122_BUDGET_SETTLE', 'R122_BUDGET_RELEASE'])
                 ->selectRaw('kind, count(*) c')->groupBy('kind')->get(), JSON_UNESCAPED_UNICODE)
                 . '／その日の額 ' . sprintf('%.6f', $A::spentTodayUsd($W::nowUs())) . ' ドル');
@@ -1734,7 +1734,7 @@ trait PredictionAcceptanceTests
         }
         $now = $W::nowUs();
         $probe = 0.0;
-        foreach ($db->table('baganriki_audit_events')->where('race_id', 'BUDGET-PROBE')
+        foreach ($db->table('t_horse_odds_finder_audit_events')->where('race_id', 'BUDGET-PROBE')
                     ->where('kind', 'R122_BUDGET_HOLD')->get(['diagnostics']) as $r) {
             $d = json_decode((string) $r->diagnostics, true);
             $probe += (float) ($d['amount_usd'] ?? 0);
@@ -1802,7 +1802,7 @@ trait PredictionAcceptanceTests
             \DB::table('t_horse_odds_finder_races')->insert(array_merge($row, $key, ['start_time' => date('H:i:s', $farS)]));
             $nums = [];
             foreach ((array) $in1['runners'] as $r) { $nums[] = (int) $r['horse_no']; }
-            $sid = (int) \DB::table('baganriki_snapshots')->insertGetId([
+            $sid = (int) \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 'race_id' => $rid, 'generation' => 900, 'run_id' => 'PCOMMIT',
                 'snapshot_hash' => (string) $in1['snapshot_hash'],
                 'input_json_1st' => $j($in1), 'input_json_2nd' => $j($in2), 'frozen_nums' => $j($nums),
@@ -1810,14 +1810,14 @@ trait PredictionAcceptanceTests
                 'mode_status' => (string) $in1['mode_status'], 'target_count' => (int) $in1['target_count'],
                 'quota_1st' => $j($in1['quota']), 'sales_close_at' => $W::toDb($sales), 'created_at' => $W::toDb($now),
             ]);
-            \DB::table('baganriki_live_states')->insert([
+            \DB::table('t_horse_odds_finder_live_states')->insert([
                 'snapshot_id' => $sid, 'cancellations' => '[]', 'active_count' => count($nums),
                 'live_target_count' => (int) $in1['target_count'], 'live_quota' => $j($in1['quota']), 'live_close' => null,
                 'state_revision' => 0, 'response_revision' => 0, 'publication_revision' => 0,
                 'latest_publication_id' => null, 'updated_at' => $W::toDb($now),
             ]);
             foreach ([['1st', $out1], ['2nd', $out2]] as [$role, $doc]) {
-                \DB::table('baganriki_ai_attempts')->insert([
+                \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                     'snapshot_id' => $sid, 'role' => $role, 'attempt_no' => 0,
                     'token' => hash('sha256', 'PCOMMIT' . $sid . $role), 'status' => $W::RECEIVED,
                     'reserved_at' => $W::toDb($now), 'received_at' => $W::toDb($now), 'complete' => 1,
@@ -1884,8 +1884,8 @@ trait PredictionAcceptanceTests
             $check('K-05', 'B の UPDATE は A の判定より後に始まり、B の待ちを確認した時刻より後に完了した',
                    is_array($b) ? [($b['start'] >= $tJudge), ($b['end'] >= $tWait)] : null, [true, true]);
             $check('K-06', '別の接続 C から：publication 1件・intent 1件が見える（確定している）',
-                   [(int) $C->table('baganriki_publications')->where('snapshot_id', $sid)->count(),
-                    (int) $C->table('baganriki_publication_intents')->where('snapshot_id', $sid)->count()], [1, 1]);
+                   [(int) $C->table('t_horse_odds_finder_publications')->where('snapshot_id', $sid)->count(),
+                    (int) $C->table('t_horse_odds_finder_publication_intents')->where('snapshot_id', $sid)->count()], [1, 1]);
             $check('K-07', '別の接続 C から：正本の発走時刻は B が書いた値になっている',
                    (string) $C->table('t_horse_odds_finder_races')->where($key)->value('start_time'), date('H:i:s', $newS));
             $check('K-08', '別の接続 C から：B の接続の LOCK WAIT は残っていない',
@@ -1900,13 +1900,15 @@ trait PredictionAcceptanceTests
             if (isset($cidFile)) { @unlink($cidFile); }
             if ($sid !== null) {
                 // snapshot_id を持つ baganriki_ 表から、この試験の行だけを消します
-                $tbls = \DB::select("SELECT table_name t FROM information_schema.columns WHERE table_schema = DATABASE() AND column_name = 'snapshot_id' AND table_name LIKE 'baganriki\\_%'");
+                // $tbls = \DB::select("SELECT table_name t FROM information_schema.columns WHERE table_schema = DATABASE() AND column_name = 'snapshot_id' AND table_name LIKE 'baganriki\\_%'");   // 旧（20261201 まで）
+                // @ANCHOR-20261201-TABLE-RENAME  表の名前を baganriki_ から t_horse_odds_finder_ に変えたので、前方一致をやめて名前を並べる
+                $tbls = \DB::select("SELECT table_name t FROM information_schema.columns WHERE table_schema = DATABASE() AND column_name = 'snapshot_id' AND table_name IN ('t_horse_odds_finder_ai_attempts','t_horse_odds_finder_audit_events','t_horse_odds_finder_live_states','t_horse_odds_finder_publication_intents','t_horse_odds_finder_publications')");
                 foreach ($tbls as $t) {
                     $tn = (string) ($t->t ?? $t->TABLE_NAME ?? '');
-                    if ($tn === '' || $tn === 'baganriki_snapshots') { continue; }
+                    if ($tn === '' || $tn === 't_horse_odds_finder_snapshots') { continue; }
                     \DB::table($tn)->where('snapshot_id', $sid)->delete();
                 }
-                \DB::table('baganriki_snapshots')->where('id', $sid)->delete();
+                \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid)->delete();
             }
             \DB::table('t_horse_odds_finder_races')->where($key)->delete();
         }
@@ -1947,7 +1949,7 @@ trait PredictionAcceptanceTests
             $B->table('t_horse_odds_finder_races')->where($key)->delete();
             $B->table('t_horse_odds_finder_races')->insert($row);
             $sales = ($postS - 60) * 1000000;
-            $sid = (int) $B->table('baganriki_snapshots')->insertGetId([
+            $sid = (int) $B->table('t_horse_odds_finder_snapshots')->insertGetId([
                 'race_id' => $rid, 'generation' => 0, 'run_id' => 'RLOCK', 'release_version' => 'r12.2',
                 'common_json' => '{}', 'input_json_1st' => '{}', 'input_json_2nd' => '{}',
                 'snapshot_hash' => hash('sha256', 'rlock' . $postS), 'frozen_nums' => '[1,2]', 'frozen_rank' => '[1,2]',
@@ -1958,7 +1960,7 @@ trait PredictionAcceptanceTests
                 'frozen_at' => $W::toDb($W::nowUs()),
                 'created_at' => $W::toDb($W::nowUs()),
             ]);
-            $B->table('baganriki_live_states')->insert([
+            $B->table('t_horse_odds_finder_live_states')->insert([
                 'snapshot_id' => $sid, 'cancellations' => '[]', 'active_count' => 2, 'live_target_count' => 2,
                 'live_quota' => '[1,1,0]', 'live_close' => null, 'state_revision' => 0, 'response_revision' => 0,
                 'publication_revision' => 0, 'latest_publication_id' => null, 'updated_at' => $W::toDb($W::nowUs()),
@@ -1967,8 +1969,8 @@ trait PredictionAcceptanceTests
 
             // ── ① A が先に読む → B の UPDATE は A の確定まで待たされる ──
             \DB::beginTransaction();
-            $snapA = \DB::table('baganriki_snapshots')->where('id', $sid)->first();
-            $liveA = \DB::table('baganriki_live_states')->where('snapshot_id', $sid)->lockForUpdate()->first();
+            $snapA = \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid)->first();
+            $liveA = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)->lockForUpdate()->first();
             $d1 = $W::deadlines($snapA, $liveA, true);
             $check('R-01', 'A：凍結時の締切で期限を出す（まだ前倒しされていない）', [(bool) $d1['ok'], (bool) $d1['start_time_used']], [true, false]);
             $early = intdiv($W::nowUs(), 1000000) + 90;   // 公開期限はもう過ぎる時刻
@@ -1985,8 +1987,8 @@ trait PredictionAcceptanceTests
 
             // ── ② B が先に書き換えて確定 → A の最終確認は新しい時刻で判定する ──
             \DB::beginTransaction();
-            $snapA = \DB::table('baganriki_snapshots')->where('id', $sid)->first();
-            $liveA = \DB::table('baganriki_live_states')->where('snapshot_id', $sid)->lockForUpdate()->first();
+            $snapA = \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid)->first();
+            $liveA = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)->lockForUpdate()->first();
             $d2 = $W::deadlines($snapA, $liveA, true);
             \DB::commit();
             $check('R-04', 'A：B の書き換えのあとは、新しい発走時刻で期限を出す（実状態はまだ書かれていない）',
@@ -1996,16 +1998,16 @@ trait PredictionAcceptanceTests
 
             // ── ③ 正本を読めない（時刻の形が壊れている）→ 期限を出さない ──
             $B->table('t_horse_odds_finder_races')->where($key)->update(['start_time' => '??:??']);
-            $snapA = \DB::table('baganriki_snapshots')->where('id', $sid)->first();
-            $d3 = $W::deadlines($snapA, \DB::table('baganriki_live_states')->where('snapshot_id', $sid)->first());
+            $snapA = \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid)->first();
+            $d3 = $W::deadlines($snapA, \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)->first());
             $check('R-06', '正本の発走時刻が読めないときは「変更なし」にせず、期限を出さない', [(bool) $d3['ok'], (string) $d3['code']], [false, 'START_TIME_UNREADABLE']);
             $B->table('t_horse_odds_finder_races')->where($key)->update(['start_time' => 'XXX']);
-            $d4 = $W::deadlines($snapA, \DB::table('baganriki_live_states')->where('snapshot_id', $sid)->first());
+            $d4 = $W::deadlines($snapA, \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)->first());
             // ── @ANCHOR-20261025-NARU-STARTED  XXX は「発走済み」。古い締切が未来に残っていても止める ──
             //   正本を「いまから10分後」に戻してから XXX にします（前倒しの記録が実状態にも無い＝古い締切だけが未来に残る場面）。
             $B->table('t_horse_odds_finder_races')->where($key)->update(['start_time' => date('H:i:s', $postS)]);
             $B->table('t_horse_odds_finder_races')->where($key)->update(['start_time' => 'XXX']);
-            $d4 = $W::deadlines($snapA, \DB::table('baganriki_live_states')->where('snapshot_id', $sid)->first());
+            $d4 = $W::deadlines($snapA, \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)->first());
             $check('R-07', '発走済みの印（XXX）なら、古い締切（10分後）が未来でも期限を出さない（DB障害とは別の code）',
                    [(bool) $d4['ok'], (string) $d4['code'], $sales > $W::nowUs()], [false, 'RACE_STARTED', true]);
             $rv7 = $W::reserve($sid, '1st', $W::FIRST, $W::nowUs(), []);
@@ -2040,7 +2042,7 @@ trait PredictionAcceptanceTests
                 $setEnv('BAGANRIKI_PREDICTION_BUDGET_USD_DAY', (string) round($A::spentTodayUsd($W::nowUs()) + 5, 6));
                 $userN = (string) json_encode(['race_id' => $rid]);
                 $setSales = function () use ($B, $sid, $W) {
-                    $B->table('baganriki_snapshots')->where('id', $sid)
+                    $B->table('t_horse_odds_finder_snapshots')->where('id', $sid)
                       ->update(['sales_close_at' => $W::toDb($W::nowUs() + 98 * 1000000)]);   // 応答期限＝締切−90秒＝8秒後
                 };
                 $setSales();
@@ -2051,25 +2053,25 @@ trait PredictionAcceptanceTests
                 $c2 = app($A)->callPredictionAi('2nd', 'sys', $userN, 60, $sid);
                 $A::$testAfterDeadlineRead = null;
                 $check('R-14', '期限を読んだあとに4秒遅れたら送らない（偽の送信口は増えない）', [(string) $c2['code'], $httpCalls], ['DEADLINE_AFTER_WAIT', 1]);
-                $rel = (int) $A::budgetDb()->table('baganriki_audit_events')->where('kind', 'R122_BUDGET_RELEASE')
+                $rel = (int) $A::budgetDb()->table('t_horse_odds_finder_audit_events')->where('kind', 'R122_BUDGET_RELEASE')
                          ->where('related_id', (string) ($c2['budget_hold'] ?? '-'))->count();
                 $check('R-15', '送らなかった予約は0ドルで精算されている', [is_string($c2['budget_hold'] ?? null), $rel], [true, 1]);
             } finally {
                 $A::$testAfterDeadlineRead = null;
                 foreach ($envKeep as $k => $v) { $setEnv($k, $v); }
                 $bdb = $A::budgetDb();
-                foreach ($bdb->table('baganriki_audit_events')->where('race_id', $rid)->pluck('id')->all() as $idB) {
-                    $bdb->table('baganriki_audit_events')->where('id', (int) $idB)->delete();
+                foreach ($bdb->table('t_horse_odds_finder_audit_events')->where('race_id', $rid)->pluck('id')->all() as $idB) {
+                    $bdb->table('t_horse_odds_finder_audit_events')->where('id', (int) $idB)->delete();
                 }
             }
-            $check('R-08', 'ここまでAIへの送信は0回', (int) \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid)->count(), 0);
+            $check('R-08', 'ここまでAIへの送信は0回', (int) \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)->count(), 0);
         } finally {
             if (\DB::transactionLevel() > 0) { \DB::rollBack(); }
             if ($sid !== null) {
-                $B->table('baganriki_ai_attempts')->where('snapshot_id', $sid)->delete();
-                $B->table('baganriki_live_states')->where('snapshot_id', $sid)->delete();
-                $B->table('baganriki_audit_events')->where('snapshot_id', $sid)->delete();
-                $B->table('baganriki_snapshots')->where('id', $sid)->delete();
+                $B->table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)->delete();
+                $B->table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)->delete();
+                $B->table('t_horse_odds_finder_audit_events')->where('snapshot_id', $sid)->delete();
+                $B->table('t_horse_odds_finder_snapshots')->where('id', $sid)->delete();
             }
             $B->table('t_horse_odds_finder_races')->where($key)->delete();
         }
@@ -2135,7 +2137,7 @@ trait PredictionAcceptanceTests
                     $seq++;
                     $now = $W::nowUs();
                     $nums = array_map(static fn($r) => (int) $r['horse_no'], (array) $in1['runners']);
-                    $sid = (int) \DB::table('baganriki_snapshots')->insertGetId([
+                    $sid = (int) \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                         'race_id' => (string) $in1['race_id'], 'generation' => 800 + $seq, 'run_id' => 'FIXCMP',
                         'snapshot_hash' => (string) $in1['snapshot_hash'],
                         'input_json_1st' => $j($in1), 'input_json_2nd' => '{}',
@@ -2146,7 +2148,7 @@ trait PredictionAcceptanceTests
                     ]);
                     $W::ensureLive($sid, $now);
                     $raw = $BEGIN . $j($doc) . $END;
-                    \DB::table('baganriki_ai_attempts')->insert([
+                    \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                         'snapshot_id' => $sid, 'role' => '1st', 'attempt_no' => 0,
                         'token' => hash('sha256', 'FC' . $sid), 'status' => $W::RECEIVED,
                         'reserved_at' => $W::toDb($now), 'received_at' => $W::toDb($now),
@@ -2248,7 +2250,7 @@ trait PredictionAcceptanceTests
             $now = $W::nowUs();
             $col = ($role === '2nd') ? 'input_json_2nd' : 'input_json_1st';
             $other = ($role === '2nd') ? 'input_json_1st' : 'input_json_2nd';
-            $sid = (int) \DB::table('baganriki_snapshots')->insertGetId([
+            $sid = (int) \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 // 応答の race_id・snapshot_hash と照合されるので、入力と同じ race_id を使います。
                 // 世代は 900（本番の 0 と重ならない番号）。ロールバックするので残りません。
                 'race_id' => (string) ($in['race_id'] ?? ''),
@@ -2266,7 +2268,7 @@ trait PredictionAcceptanceTests
             ]);
             $W::ensureLive($sid, $now);
             $ins = function (int $no, string $raw) use ($sid, $role, $now, $W) {
-                \DB::table('baganriki_ai_attempts')->insert([
+                \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                     'snapshot_id' => $sid, 'role' => $role, 'attempt_no' => $no,
                     'token' => hash('sha256', 'RP' . $sid . $role . $no), 'status' => $W::RECEIVED,
                     'reserved_at' => $W::toDb($now + $no), 'received_at' => $W::toDb($now + $no),
@@ -2600,8 +2602,8 @@ trait PredictionAcceptanceTests
                         'rejection_reason' => null, 'committed' => 1, 'created_at' => $toDb($at + 2000000)];
             };
             $gather = function (array $batches) use ($A, $raceId, $date, $kaisuu, $basho, $day, $rno): array {
-                \DB::table('baganriki_acquisition_batches')->where('race_id', $raceId)->delete();
-                if ($batches !== []) { \DB::table('baganriki_acquisition_batches')->insert($batches); }
+                \DB::table('t_horse_odds_finder_acquisition_batches')->where('race_id', $raceId)->delete();
+                if ($batches !== []) { \DB::table('t_horse_odds_finder_acquisition_batches')->insert($batches); }
                 return $A::gatherPredictionContext($date, $kaisuu, $basho, $day, $rno);
             };
             $bid = static fn(array $out, int $slot) => (string) ($out['ctx']['audit'][(string) $slot]['batch_id']
@@ -2828,7 +2830,7 @@ trait PredictionAcceptanceTests
                     $stored = true;
                     try {
                         \DB::transaction(function () use ($batch, $raw) {
-                            \DB::table('baganriki_acquisition_batches')->insert($batch($raw));
+                            \DB::table('t_horse_odds_finder_acquisition_batches')->insert($batch($raw));
                         });
                     } catch (\Throwable $e) { $stored = false; }
                     $must(!$stored, '不正なUTF-8の原文が保存できてしまった');
@@ -2908,7 +2910,7 @@ trait PredictionAcceptanceTests
             $nums = [];
             foreach ((array) $in1['runners'] as $r) { $nums[] = (int) $r['horse_no']; }
             $cancel = array_map('intval', (array) ($opt['cancelled'] ?? []));
-            $sid = \DB::table('baganriki_snapshots')->insertGetId([
+            $sid = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 // 20261025：レース正本と競合させる試験（④-3）のために race_id を渡せるようにしました
                 'race_id' => (string) ($opt['race_id'] ?? ('PT-' . $seq)), 'generation' => 900, 'run_id' => 'PT',
                 'snapshot_hash'   => (string) $in1['snapshot_hash'],
@@ -2922,7 +2924,7 @@ trait PredictionAcceptanceTests
                 'sales_close_at'  => \App\Http\Controllers\Api\BaganrikiWorker::toDb($sales),
                 'created_at'      => \App\Http\Controllers\Api\BaganrikiWorker::toDb($now),
             ]);
-            \DB::table('baganriki_live_states')->insert([
+            \DB::table('t_horse_odds_finder_live_states')->insert([
                 'snapshot_id' => $sid, 'cancellations' => $j($cancel),
                 'active_count' => count($nums) - count($cancel),
                 'live_target_count' => (int) $in1['target_count'],
@@ -2935,7 +2937,7 @@ trait PredictionAcceptanceTests
                 [$role, $doc] = $pair;
                 if ($doc === []) { continue; }
                 $raw = $BEGIN . $j($doc) . $END;
-                \DB::table('baganriki_ai_attempts')->insert([
+                \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                     'snapshot_id' => $sid, 'role' => $role, 'attempt_no' => 0,
                     'token' => hash('sha256', 'PT' . $sid . $role),
                     'status' => \App\Http\Controllers\Api\BaganrikiWorker::RECEIVED,
@@ -2949,7 +2951,7 @@ trait PredictionAcceptanceTests
                 $fx = $opt['fix_' . $role] ?? null;
                 if (is_array($fx) && $fx !== []) {
                     $rawF = $BEGIN . $j($fx) . $END;
-                    \DB::table('baganriki_ai_attempts')->insert([
+                    \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                         'snapshot_id' => $sid, 'role' => $role, 'attempt_no' => 1,
                         'token' => hash('sha256', 'PTF' . $sid . $role),
                         'status' => \App\Http\Controllers\Api\BaganrikiWorker::RECEIVED,
@@ -2982,10 +2984,10 @@ trait PredictionAcceptanceTests
             $check('P-03', '馬番が重複しない', count(array_unique($nos)), count($nos));
             $this->line('      枠 ' . $j($q) . '  候補 ' . implode('-', $nos));
             $check('P-04', 'publication_revision が1増える',
-                   (int) \DB::table('baganriki_live_states')->where('snapshot_id', $sid)
+                   (int) \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)
                        ->value('publication_revision'), 1);
             $check('P-05', 'latest_publication_id が入る',
-                   (string) \DB::table('baganriki_live_states')->where('snapshot_id', $sid)
+                   (string) \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)
                        ->value('latest_publication_id'), (string) $p['publication_id']);
 
             // ── ② 加点（両AIの原公開一致を証明できたときだけ）──────────
@@ -3001,7 +3003,7 @@ trait PredictionAcceptanceTests
             $check('P-06', '両AIの原公開一致した馬に +5',
                    $bonused, array_values(array_intersect($both, $nos)));
             $check('P-07', '証明がそろっている', $p['proof'], ['1st', '2nd']);
-            $pub = \DB::table('baganriki_publications')
+            $pub = \DB::table('t_horse_odds_finder_publications')
                      ->where('publication_id', $p['publication_id'])->first();
             $pf = json_decode((string) ($pub->public_proof_hash ?? '[]'), true);
             $check('P-08', '加点を証明する応答hashを別に残す',
@@ -3014,14 +3016,14 @@ trait PredictionAcceptanceTests
             $check('P-10', '同じ publication_id', (string) $p2['publication_id'],
                    (string) $p['publication_id']);
             $check('P-11', '公開は1件のまま',
-                   (int) \DB::table('baganriki_publications')
+                   (int) \DB::table('t_horse_odds_finder_publications')
                        ->where('snapshot_id', $sid)->count(), 1);
 
             // ── ④ 読取のあとに版が変わったら保存しない ─────────────────
             $this->info('── ④ 版が変わったら保存しない（STALE）──');
             $sid3 = $mk($out1, $out2);
             // ほかの処理がライブ状態を進めた場面を作ります
-            \DB::table('baganriki_live_states')->where('snapshot_id', $sid3)
+            \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid3)
               ->update(['state_revision' => 1]);
             // 進む前に読んだ版のまま保存を試みます
             $stale = $ctrl->publishPrediction($sid3,
@@ -3029,7 +3031,7 @@ trait PredictionAcceptanceTests
                                       'publication' => 0]]);
             $check('P-12', '古い版の計算は保存しない', $stale['code'], 'STALE');
             $check('P-13', '公開は作られない',
-                   (int) \DB::table('baganriki_publications')
+                   (int) \DB::table('t_horse_odds_finder_publications')
                        ->where('snapshot_id', $sid3)->count(), 0);
             // 版を合わせれば保存できます
             $fresh = $ctrl->publishPrediction($sid3,
@@ -3054,16 +3056,16 @@ trait PredictionAcceptanceTests
             $c1 = $ctrl->publishPrediction($sidC, ['test_before_commit' => $cutX]);
             $check('C-01', 'commit 直前に取消が入ったら、古い計算は保存しない', $c1['code'], 'STALE');
             $check('C-02', '公開は作られない',
-                   (int) \DB::table('baganriki_publications')->where('snapshot_id', $sidC)->count(), 0);
+                   (int) \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $sidC)->count(), 0);
             $c2 = $ctrl->publishPrediction($sidC);
             $nosC2 = array_map('intval', array_column((array) $c2['candidates'], 'horse_no'));
             $check('C-03', '新しい版で計算し直すと公開でき、取消の馬は候補に入らない',
                    [$c2['code'], in_array($xNo, $nosC2, true)], ['PUBLISHED', false]);
-            $pubC2 = \DB::table('baganriki_publications')->where('snapshot_id', $sidC)->first();
+            $pubC2 = \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $sidC)->first();
 
             // 公開の後に取消が入った場合：出した公開は書き換えず、期限内なら新しい公開を足します
             $ctrl->applyLiveChange($sidC, ['cancellations' => [$yNo]]);
-            $pubC2b = \DB::table('baganriki_publications')
+            $pubC2b = \DB::table('t_horse_odds_finder_publications')
                         ->where('publication_id', (string) $c2['publication_id'])->first();
             $check('C-04', '公開の後の取消で、出した公開は書き換えない',
                    $j((array) $pubC2b), $j((array) $pubC2));
@@ -3074,7 +3076,7 @@ trait PredictionAcceptanceTests
                     (string) $c3['publication_id'] !== (string) $c2['publication_id']],
                    ['PUBLISHED', false, true]);
             $check('C-06', '最新の公開IDが新しいものへ進む',
-                   (string) \DB::table('baganriki_live_states')->where('snapshot_id', $sidC)
+                   (string) \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sidC)
                        ->value('latest_publication_id'), (string) $c3['publication_id']);
 
             // commit 直前に締切が前倒しされ、公開期限を過ぎた場合
@@ -3089,11 +3091,11 @@ trait PredictionAcceptanceTests
             $check('C-08', '計算し直しても、前倒し後の公開期限を過ぎていれば公開しない',
                    $d2['code'], 'DEADLINE_PASSED');
             $check('C-09', '公開は作られない',
-                   (int) \DB::table('baganriki_publications')->where('snapshot_id', $sidD)->count(), 0);
+                   (int) \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $sidD)->count(), 0);
 
             // 同じ取消をもう一度入れても版は進まないので、計算は捨てない
             $sidE = $mk($out1, $out2, ['cancelled' => [$xNo]]);
-            \DB::table('baganriki_live_states')->where('snapshot_id', $sidE)
+            \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sidE)
               ->update(['cancellations' => $j([$xNo])]);
             $e1 = $ctrl->publishPrediction($sidE, ['test_before_commit' => $cutX]);
             $check('C-10', '変わりのない取消の再入力では版が進まず、そのまま公開できる',
@@ -3102,13 +3104,13 @@ trait PredictionAcceptanceTests
             // commit 直前に応答の版が進んだ場合（訂正の受領・採否の確定が割り込んだ場面）
             $sidF = $mk($out1, $out2);
             $bumpResp = function (int $s) {
-                \DB::table('baganriki_live_states')->where('snapshot_id', $s)
+                \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $s)
                   ->increment('response_revision');
             };
             $f1 = $ctrl->publishPrediction($sidF, ['test_before_commit' => $bumpResp]);
             $check('C-11', 'commit 直前に応答の版が進んだら保存しない', $f1['code'], 'STALE');
             $check('C-12', '監査に取消・締切の変更が残る（C系で変わった回数ぶん）',
-                   (int) \DB::table('baganriki_audit_events')
+                   (int) \DB::table('t_horse_odds_finder_audit_events')
                        ->whereIn('snapshot_id', [$sidC, $sidD])
                        ->where('kind', 'R122_LIVE_APPLIED')->count(), 3);
 
@@ -3161,8 +3163,8 @@ trait PredictionAcceptanceTests
                 $check('G-01', '更新が先：保存の直前に確定した新しい発走時刻で、最終確認が拒否する',
                        (string) $g1['code'], 'DEADLINE_PASSED');
                 $check('G-02', '公開も intent も保存されない',
-                       [(int) \DB::table('baganriki_publications')->where('snapshot_id', $sidG)->count(),
-                        (int) \DB::table('baganriki_publication_intents')->where('snapshot_id', $sidG)->count()], [0, 0]);
+                       [(int) \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $sidG)->count(),
+                        (int) \DB::table('t_horse_odds_finder_publication_intents')->where('snapshot_id', $sidG)->count()], [0, 0]);
                 $this->line('      G の時刻順 : B 更新の確定 ' . ($gUpdAt ?? '—') . ' → A 公開の返却 ' . \App\Http\Controllers\Api\BaganrikiTime::toJst($Wk::nowUs())
                             . '（code=' . (string) $g1['code'] . '）');
 
@@ -3189,8 +3191,8 @@ trait PredictionAcceptanceTests
                 $h1 = $ctrl->publishPrediction($sidH, ['test_after_race_lock' => $tryH]);
                 $check('G-03', '公開判定が先：判定のあとの書き換えは、A の確定まで待たされる（ロック待ちで止まる）', $hBlocked, true);
                 $check('G-04', 'A は判定どおり公開する（公開と intent が1件ずつ保存される）',
-                       [(string) $h1['code'], (int) \DB::table('baganriki_publications')->where('snapshot_id', $sidH)->count(),
-                        (int) \DB::table('baganriki_publication_intents')->where('snapshot_id', $sidH)->count()], ['PUBLISHED', 1, 1]);
+                       [(string) $h1['code'], (int) \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $sidH)->count(),
+                        (int) \DB::table('t_horse_odds_finder_publication_intents')->where('snapshot_id', $sidH)->count()], ['PUBLISHED', 1, 1]);
                 $this->line('      H の時刻順 : A が正本をロックして判定 → B 更新の開始 ' . ($hTryAt ?? '—') . ' → B ロック待ち切れ ' . ($hEndAt ?? '—')
                             . ' → A 公開の返却 ' . \App\Http\Controllers\Api\BaganrikiTime::toJst($Wk::nowUs()) . '（code=' . (string) $h1['code'] . '）');
                 $check('G-05', '待たされた書き換えは確定していない（正本は元の発走時刻のまま）',
@@ -3237,7 +3239,7 @@ trait PredictionAcceptanceTests
             $check('P-28', '使った応答は1stだけ', $pB['proof'], ['1st']);
             $sidC = $mk($out1, $out2, ['incomplete' => 'both']);
             // どちらも未完了にします（mk は role 名一致で見るので2回に分けます）
-            \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sidC)
+            \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sidC)
                ->update(['complete' => 0]);
             $pC = $ctrl->publishPrediction($sidC);
             $check('P-29', '両方とも未完了なら候補を作らない',
@@ -3473,7 +3475,7 @@ trait PredictionAcceptanceTests
 
             // ── ⑦ 監査に3つの時刻が残る ────────────────────────────
             $this->info('── ⑦ 公開の監査 ──');
-            $ev = \DB::table('baganriki_audit_events')
+            $ev = \DB::table('t_horse_odds_finder_audit_events')
                     ->where('snapshot_id', $sid)->where('kind', 'PUBLISHED')->first();
             $check('P-21', '公開の監査が残る', ($ev !== null), true);
             if ($ev !== null) {
@@ -3507,9 +3509,9 @@ trait PredictionAcceptanceTests
 
         $this->line('');
         $this->line(sprintf('  ロールバック後  snapshot %d／公開 %d／intent %d',
-            \DB::table('baganriki_snapshots')->count(),
-            \DB::table('baganriki_publications')->count(),
-            \DB::table('baganriki_publication_intents')->count()));
+            \DB::table('t_horse_odds_finder_snapshots')->count(),
+            \DB::table('t_horse_odds_finder_publications')->count(),
+            \DB::table('t_horse_odds_finder_publication_intents')->count()));
         $this->line('');
         $this->line('  判定件数 : ' . ($pass + $fail) . ' 件');
         $this->line('  合格     : ' . $pass . ' 件');
@@ -3608,7 +3610,7 @@ trait PredictionAcceptanceTests
 
             $mkSnap = function (int $gen) use ($raceId, $in1, $in2, $nums, $sales,
                                                $now, $j, $WK): int {
-                return (int) \DB::table('baganriki_snapshots')->insertGetId([
+                return (int) \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                     'race_id' => $raceId, 'generation' => $gen,
                     'run_id' => 'AT-' . $gen,
                     'snapshot_hash'   => (string) $in1['snapshot_hash'],
@@ -3631,7 +3633,7 @@ trait PredictionAcceptanceTests
             // REPLAY を先に入れて、公開APIが拾わないことを見ます
             $sid900 = $mkSnap(900);
             $sid0   = $mkSnap(0);
-            \DB::table('baganriki_live_states')->insert([
+            \DB::table('t_horse_odds_finder_live_states')->insert([
                 'snapshot_id' => $sid0, 'cancellations' => $j([]),
                 'active_count' => count($nums),
                 'live_target_count' => (int) $in1['target_count'],
@@ -3642,7 +3644,7 @@ trait PredictionAcceptanceTests
             ]);
             foreach ([['1st', $out1], ['2nd', $out2]] as $pair) {
                 [$role, $doc] = $pair;
-                \DB::table('baganriki_ai_attempts')->insert([
+                \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                     'snapshot_id' => $sid0, 'role' => $role, 'attempt_no' => 0,
                     'token' => hash('sha256', 'AT' . $sid0 . $role),
                     'status' => $WK::RECEIVED,
@@ -3696,7 +3698,7 @@ trait PredictionAcceptanceTests
             $this->info('── ③ 取消を入れる ──');
             $gone = (int) $p['candidates'][0]['horse_no'];
             $goneBand = (string) $p['candidates'][0]['band'];
-            \DB::table('baganriki_live_states')->where('snapshot_id', $sid0)->update([
+            \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid0)->update([
                 'cancellations' => $j([$gone]),
                 'active_count'  => count($nums) - 1,
                 'state_revision' => 1,
@@ -3716,7 +3718,7 @@ trait PredictionAcceptanceTests
 
             // ── ④ 全頭取消 ────────────────────────────────────────
             $this->info('── ④ 全頭取消 ──');
-            \DB::table('baganriki_live_states')->where('snapshot_id', $sid0)->update([
+            \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid0)->update([
                 'cancellations' => $j($nums), 'active_count' => 0,
             ]);
             $d = $ctrl->getBaganrikiPublishedPrediction($raceId)->getData(true);
@@ -3724,11 +3726,11 @@ trait PredictionAcceptanceTests
 
             // ── ⑤ 未公開で期限超過 ────────────────────────────────
             $this->info('── ⑤ 未公開で期限超過 ──');
-            \DB::table('baganriki_publications')->where('snapshot_id', $sid0)->delete();
-            \DB::table('baganriki_live_states')->where('snapshot_id', $sid0)->update([
+            \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $sid0)->delete();
+            \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid0)->update([
                 'cancellations' => $j([]), 'active_count' => count($nums),
             ]);
-            \DB::table('baganriki_snapshots')->where('id', $sid0)->update([
+            \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid0)->update([
                 'sales_close_at' => $WK::toDb($now - 7200 * 1000000),
             ]);
             $d = $ctrl->getBaganrikiPublishedPrediction($raceId)->getData(true);
@@ -3738,7 +3740,7 @@ trait PredictionAcceptanceTests
 
             // ── ⑥ 暫定のときの表示 ────────────────────────────────
             $this->info('── ⑥ 暫定のときの表示 ──');
-            \DB::table('baganriki_snapshots')->where('id', $sid0)->update([
+            \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid0)->update([
                 'mode_status' => 'PROVISIONAL', 'mode' => 'UNKNOWN',
                 'sales_close_at' => $WK::toDb($sales),
             ]);
@@ -3832,9 +3834,9 @@ trait PredictionAcceptanceTests
 
         $this->line('');
         $this->line(sprintf('  ロールバック後  snapshot %d／公開 %d／attempts %d',
-            \DB::table('baganriki_snapshots')->count(),
-            \DB::table('baganriki_publications')->count(),
-            \DB::table('baganriki_ai_attempts')->count()));
+            \DB::table('t_horse_odds_finder_snapshots')->count(),
+            \DB::table('t_horse_odds_finder_publications')->count(),
+            \DB::table('t_horse_odds_finder_ai_attempts')->count()));
         $this->line('');
         $this->line('  判定件数 : ' . ($pass + $fail) . ' 件');
         $this->line('  合格     : ' . $pass . ' 件');
@@ -4840,7 +4842,7 @@ trait PredictionAcceptanceTests
         try {
             $setEnv('BAGANRIKI_PREDICTION_PROMPT', '1');
             $setEnv('BAGANRIKI_PREDICTION_QUEUE', '1');
-            \DB::table('baganriki_acquisition_batches')->insert($rows);
+            \DB::table('t_horse_odds_finder_acquisition_batches')->insert($rows);
             $this->info('── ① 監査行を入れました（' . count($rows) . ' 件）──');
 
             $ctrl = app($A);
@@ -4865,10 +4867,10 @@ trait PredictionAcceptanceTests
             $check('Y-01', '1回目で固定入力ができる', $a1['ok'] ?? false, true);
             $check('Y-02', '保存物から読んだ印が立つ', $a1['from_saved'] ?? null, true);
 
-            $snapRow = \DB::table('baganriki_snapshots')
+            $snapRow = \DB::table('t_horse_odds_finder_snapshots')
                          ->where('race_id', $raceId)->where('generation', 0)->first();
             $check('Y-03', '固定入力が1件だけできている',
-                (int) \DB::table('baganriki_snapshots')->where('race_id', $raceId)
+                (int) \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)
                          ->where('generation', 0)->count(), 1);
             $check('Y-04', '保存された本文と送信本文のバイト列が同じ',
                 (string) ($snapRow->input_json_1st ?? ''), (string) ($a1['user'] ?? ''));
@@ -4890,7 +4892,7 @@ trait PredictionAcceptanceTests
                 (string) ($a1b['snapshot_hash'] ?? 'x'),
                 (string) ($a1['snapshot_hash'] ?? 'y'));
             $check('Y-09', '2回目は固定入力を作り直していない',
-                (int) \DB::table('baganriki_snapshots')->where('race_id', $raceId)
+                (int) \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)
                          ->where('generation', 0)->count(), 1);
 
             // ══════════════════════════════════════════════════════════
@@ -4951,7 +4953,7 @@ trait PredictionAcceptanceTests
                 (string) ($a1c['snapshot_hash'] ?? 'x'),
                 (string) ($a1['snapshot_hash'] ?? 'y'));
             $check('Y-20', '固定入力はいまも1件のまま',
-                (int) \DB::table('baganriki_snapshots')->where('race_id', $raceId)
+                (int) \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)
                          ->where('generation', 0)->count(), 1);
 
         } catch (\Throwable $e) {
@@ -4969,9 +4971,9 @@ trait PredictionAcceptanceTests
 
         $this->line('');
         $this->line(sprintf('  ロールバック後  監査 %d 件／snapshot %d 件／attempts %d 件',
-            (int) \DB::table('baganriki_acquisition_batches')->count(),
-            (int) \DB::table('baganriki_snapshots')->count(),
-            (int) \DB::table('baganriki_ai_attempts')->count()));
+            (int) \DB::table('t_horse_odds_finder_acquisition_batches')->count(),
+            (int) \DB::table('t_horse_odds_finder_snapshots')->count(),
+            (int) \DB::table('t_horse_odds_finder_ai_attempts')->count()));
         $this->line('');
         $this->line('  判定件数 : ' . ($pass + $fail) . ' 件');
         $this->line('  合格     : ' . $pass . ' 件');
@@ -5127,7 +5129,7 @@ trait PredictionAcceptanceTests
             $sales = $now + ((int) ($opt['sales_in_sec'] ?? 3600)) * 1000000;
             $nums  = [];
             foreach ((array) $in1['runners'] as $r) { $nums[] = (int) $r['horse_no']; }
-            $sid = \DB::table('baganriki_snapshots')->insertGetId([
+            $sid = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 // @ANCHOR-20261021-PREDICTION-SENDFIRST  race_id は本番と同じ形にします
                 //   sendInitialAiRequest は受領のあと、race_id を5つに分けて
                 //   afterAiResponseReceived（検証→訂正→解決→公開）を呼びます。
@@ -5149,7 +5151,7 @@ trait PredictionAcceptanceTests
                 'sales_close_at'  => $W::toDb($sales),
                 'created_at'      => $W::toDb($now),
             ]);
-            \DB::table('baganriki_live_states')->insert([
+            \DB::table('t_horse_odds_finder_live_states')->insert([
                 'snapshot_id' => $sid, 'cancellations' => $j([]),
                 'active_count' => count($nums),
                 'live_target_count' => (int) $in1['target_count'],
@@ -5205,7 +5207,7 @@ trait PredictionAcceptanceTests
             $this->line('      送信先 : ' . $sentTo());
             $check('E-07', '1st の送信先は Anthropic', $sentTo(), 'Anthropic');
             $check('E-08', '訂正の枠が RECEIVED になった',
-                   (string) \DB::table('baganriki_ai_attempts')
+                   (string) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $m['sid'])->where('role', '1st')
                        ->where('attempt_no', 1)->value('status'), $W::RECEIVED);
             $acc = $ctrl->acceptedHorsesOf($m['sid'], '1st');
@@ -5293,7 +5295,7 @@ trait PredictionAcceptanceTests
             $check('E-16', '明確な失敗として扱う',
                    (string) ($r2['fix']['code'] ?? ''), 'API_ERROR');
             $check('E-17', '枠は FAILED（結果不明にしない）',
-                   (string) \DB::table('baganriki_ai_attempts')
+                   (string) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $m2['sid'])->where('role', '1st')
                        ->where('attempt_no', 1)->value('status'), $W::FAILED);
             $acc2 = $ctrl->acceptedHorsesOf($m2['sid'], '1st');
@@ -5321,7 +5323,7 @@ trait PredictionAcceptanceTests
             $check('E-21', '通信できないので CONNECTION',
                    (string) $fx3['code'], 'CONNECTION');
             $check('E-22', '枠は結果不明（UNKNOWN）',
-                   (string) \DB::table('baganriki_ai_attempts')
+                   (string) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $m3['sid'])->where('role', '1st')
                        ->where('attempt_no', 1)->value('status'), $W::UNKNOWN);
             $check('E-23', '自動で再送していない', count($calls), 1);
@@ -5334,7 +5336,7 @@ trait PredictionAcceptanceTests
             $fx4   = $ctrl->sendCorrectionRequest($m4['sid'], '1st', $insp4);
             $check('E-24', '切れていても原応答は保存する', (bool) $fx4['ok'], true);
             $check('E-25', 'complete=false で保存している',
-                   (int) \DB::table('baganriki_ai_attempts')
+                   (int) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $m4['sid'])->where('role', '1st')
                        ->where('attempt_no', 1)->value('complete'), 0);
             $u4 = $W::usable($m4['sid'], '1st');
@@ -5345,14 +5347,14 @@ trait PredictionAcceptanceTests
             $this->info('── ⑥ 応答期限到達 ──');
             $port('ok', $out1);
             $m5 = $mk($broken, $out2, ['sales_in_sec' => 100]);  // 応答期限まで約10秒
-            $n5 = (int) \DB::table('baganriki_ai_attempts')
+            $n5 = (int) \DB::table('t_horse_odds_finder_ai_attempts')
                       ->where('snapshot_id', $m5['sid'])->count();
             $insp5 = $ctrl->inspectAiResponse($m5['sid'], '1st', 0);
             $fx5   = $ctrl->sendCorrectionRequest($m5['sid'], '1st', $insp5);
             $check('E-27', '残り時間が無いので送らない', (bool) $fx5['sent'], false);
             $check('E-28', 'その理由が読める', (string) $fx5['code'], 'NO_TIME_FOR_FIX');
             $check('E-29', '空振りの枠を作らない',
-                   (int) \DB::table('baganriki_ai_attempts')
+                   (int) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $m5['sid'])->count(), $n5);
             $check('E-30', '送信口は呼ばれない', count($calls), 0);
 
@@ -5370,7 +5372,7 @@ trait PredictionAcceptanceTests
             $port('ok', $out1);
             $m7 = $mk($broken, $out2, ['leave_sent' => '1st']);  // 1stは送信済みのまま
             $check('E-33', '落ちる前は送信済み（SENT）',
-                   (string) \DB::table('baganriki_ai_attempts')
+                   (string) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $m7['sid'])->where('role', '1st')
                        ->where('attempt_no', 0)->value('status'), $W::SENT);
             $rs = $W::resume($m7['sid'], $W::nowUs());
@@ -5441,18 +5443,18 @@ trait PredictionAcceptanceTests
             $port('ok', $broken, $out1s);
             $mf = $mk([], [], ['no_attempt' => true, 'gen0' => true]);  // 枠は作りません
             $check('E-53', '初回の枠が1つも無い状態から始める',
-                   (int) \DB::table('baganriki_ai_attempts')
+                   (int) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $mf['sid'])->count(), 0);
             $f1 = $ctrl->sendInitialAiRequest($mf['sid'], '1st', ['test_ignore_flags' => true]);
             $check('E-54', '1st の初回を実際に送った', (bool) $f1['sent'], true);
             $check('E-55', '1st の初回を受け取れた', (bool) $f1['ok'], true);
             $check('E-56', '1st の送信先は Anthropic', $sentTo(), 'Anthropic');
             $check('E-57', '1st の初回の枠が RECEIVED になった',
-                   (string) \DB::table('baganriki_ai_attempts')
+                   (string) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $mf['sid'])->where('role', '1st')
                        ->where('attempt_no', 0)->value('status'), $W::RECEIVED);
             $check('E-58', '検証→訂正まで進んだ（訂正の枠ができている）',
-                   (int) \DB::table('baganriki_ai_attempts')
+                   (int) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $mf['sid'])->where('role', '1st')
                        ->where('attempt_no', 1)->count(), 1);
             $port('ok', $out2);
@@ -5460,7 +5462,7 @@ trait PredictionAcceptanceTests
             $check('E-59', '2nd の初回も送った', (bool) $f2['sent'], true);
             $check('E-60', '2nd の送信先は DeepSeek', $sentTo(), 'DeepSeek');
             $check('E-61', '2nd の初回の枠も RECEIVED',
-                   (string) \DB::table('baganriki_ai_attempts')
+                   (string) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $mf['sid'])->where('role', '2nd')
                        ->where('attempt_no', 0)->value('status'), $W::RECEIVED);
             //   初回を受け取った時点で afterAiResponseReceived が中で公開まで
@@ -5522,11 +5524,11 @@ trait PredictionAcceptanceTests
                    in_array((string) ($pf['code'] ?? ''),
                             ['PUBLISHED', 'ALREADY'], true), true);
             $check('E-62b', '公開が1件できている',
-                   ((string) \DB::table('baganriki_live_states')
+                   ((string) \DB::table('t_horse_odds_finder_live_states')
                        ->where('snapshot_id', $mf['sid'])
                        ->value('latest_publication_id')) !== '', true);
             $check('E-62c', '公開の版が1になっている',
-                   (int) \DB::table('baganriki_live_states')
+                   (int) \DB::table('t_horse_odds_finder_live_states')
                        ->where('snapshot_id', $mf['sid'])
                        ->value('publication_revision'), 1);
             $f3 = $ctrl->sendInitialAiRequest($mf['sid'], '1st', ['test_ignore_flags' => true]);
@@ -5605,7 +5607,7 @@ trait PredictionAcceptanceTests
             $futureId = \App\Http\Controllers\Api\AiController::buildPredictionRaceId(
                 $future, '9', '99', '9', 9);
             $check('E-45', 'そのとき凍結入力を作らない',
-                   (int) \DB::table('baganriki_snapshots')
+                   (int) \DB::table('t_horse_odds_finder_snapshots')
                        ->where('race_id', $futureId)->count(), 0);
             \DB::table('t_horse_odds_finder_races')
               ->where('date', $future)->where('basho', '99')
@@ -5629,11 +5631,11 @@ trait PredictionAcceptanceTests
 
         $this->line('');
         $this->line('  ロールバック後  snapshot '
-            . (int) \DB::table('baganriki_snapshots')->where('run_id', 'WT')->count()
+            . (int) \DB::table('t_horse_odds_finder_snapshots')->where('run_id', 'WT')->count()
             . '／attempts '
-            . (int) \DB::table('baganriki_ai_attempts')
+            . (int) \DB::table('t_horse_odds_finder_ai_attempts')
                     ->whereIn('snapshot_id', function ($q) {
-                        $q->select('id')->from('baganriki_snapshots')
+                        $q->select('id')->from('t_horse_odds_finder_snapshots')
                           ->where('run_id', 'WT');
                     })->count()
             . '／仮レース '
@@ -6158,7 +6160,7 @@ trait PredictionAcceptanceTests
                     'committed' => 1, 'created_at' => $toDb($sch + 2500000),
                 ];
             }
-            if ($rowsA !== []) { \DB::table('baganriki_acquisition_batches')->insert($rowsA); }
+            if ($rowsA !== []) { \DB::table('t_horse_odds_finder_acquisition_batches')->insert($rowsA); }
             $this->line(sprintf('  %-4s %-26s %s', $key, $rid, $how));
         }
         $this->line('  発走     : ' . $newStart . '（情報上限 T−330・応答期限 T−150・公開期限 T−120）');
@@ -6195,7 +6197,7 @@ trait PredictionAcceptanceTests
                 $i1 = $in1m; $i1['race_id'] = $rid;
                 $i2 = $in2m; $i2['race_id'] = $rid;
                 $nums = array_map(static fn($r) => (int) $r['horse_no'], (array) $i1['runners']);
-                $sidM = \DB::table('baganriki_snapshots')->insertGetId([
+                $sidM = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                     'race_id' => $rid, 'generation' => 0, 'run_id' => 'WT-MAT-' . $key,
                     'snapshot_hash' => (string) $i1['snapshot_hash'],
                     'input_json_1st' => $jj($i1), 'input_json_2nd' => $jj($i2),
@@ -6208,7 +6210,7 @@ trait PredictionAcceptanceTests
                     'sales_close_at' => $toDb($scUs),
                     'created_at' => $toDb($W::nowUs()),
                 ]);
-                \DB::table('baganriki_live_states')->insert([
+                \DB::table('t_horse_odds_finder_live_states')->insert([
                     'snapshot_id' => $sidM, 'cancellations' => '[]',
                     'active_count' => count($nums), 'live_target_count' => (int) ($i1['target_count'] ?? 0),
                     'live_quota' => $jj($i1['quota'] ?? []), 'live_close' => null,
@@ -6249,7 +6251,7 @@ trait PredictionAcceptanceTests
                 $this->line('  ' . $key . ' 先に凍結 : ' . (string) ($rf['code'] ?? ''));
             }
             if ($how === 'received') {
-                $sn = \DB::table('baganriki_snapshots')->where('race_id', $ids[$key])
+                $sn = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $ids[$key])
                         ->where('generation', 0)->first();
                 if ($sn !== null) {
                     $A::fixProcessingPath((int) $sn->id, 'JOB');
@@ -6257,7 +6259,7 @@ trait PredictionAcceptanceTests
                         $col = ($rl === '2nd') ? 'input_json_2nd' : 'input_json_1st';
                         $fk = $A::fakeAiResponse($rl, (string) $sn->{$col}, 30);
                         $raw = (string) ($fk['raw'] ?? '{}');
-                        \DB::table('baganriki_ai_attempts')->insert([
+                        \DB::table('t_horse_odds_finder_ai_attempts')->insert([
                             'snapshot_id' => (int) $sn->id, 'role' => $rl, 'attempt_no' => 0,
                             'token' => 'WT-' . (int) $sn->id . '-' . $rl,
                             'status' => $W::RECEIVED,
@@ -6294,9 +6296,9 @@ trait PredictionAcceptanceTests
             if ($round % 6 === 0) {
                 $pubN = 0;
                 foreach ($ids as $rid) {
-                    $sn = \DB::table('baganriki_snapshots')->where('race_id', $rid)
+                    $sn = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $rid)
                             ->where('generation', 0)->first(['id']);
-                    if ($sn !== null && \DB::table('baganriki_publications')
+                    if ($sn !== null && \DB::table('t_horse_odds_finder_publications')
                             ->where('snapshot_id', (int) $sn->id)->exists()) { $pubN++; }
                 }
                 $this->line(sprintf('    %s  公開済み %d／%d', date('H:i:s'), $pubN, count($ids) - 1));
@@ -6311,16 +6313,16 @@ trait PredictionAcceptanceTests
             $this->line(sprintf('  %s %-6s %-50s %s', $ok ? '○' : '×', $id, $what,
                 $ok ? '' : ('得=' . var_export($got, true) . ' 期待=' . var_export($want, true))));
         };
-        $snapOf = static fn(string $rid) => \DB::table('baganriki_snapshots')
+        $snapOf = static fn(string $rid) => \DB::table('t_horse_odds_finder_snapshots')
                     ->where('race_id', $rid)->where('generation', 0)->first();
-        $usage = static fn(int $sid, ?int $no = null) => \DB::table('baganriki_audit_events')
+        $usage = static fn(int $sid, ?int $no = null) => \DB::table('t_horse_odds_finder_audit_events')
                     ->where('snapshot_id', $sid)->where('kind', 'R122_USAGE')->get()
                     ->filter(static function ($e) use ($no) {
                         if ($no === null) { return true; }
                         $d = json_decode((string) $e->diagnostics, true);
                         return (int) ($d['attempt_no'] ?? -1) === $no;
                     })->count();
-        $pubOf = static fn(int $sid) => \DB::table('baganriki_publications')
+        $pubOf = static fn(int $sid) => \DB::table('t_horse_odds_finder_publications')
                     ->where('snapshot_id', $sid)->orderBy('id')->first();
         $this->line('');
         $this->info('── 判定 ──');
@@ -6328,7 +6330,7 @@ trait PredictionAcceptanceTests
         $s1 = $snapOf($ids['S1']);
         $check('W-S1a', '対象外のレースは凍結もしない', $s1 === null, true);
         $check('W-S1b', '対象外のレースへの送信は0回',
-               \DB::table('baganriki_audit_events')->where('race_id', $ids['S1'])
+               \DB::table('t_horse_odds_finder_audit_events')->where('race_id', $ids['S1'])
                  ->where('kind', 'R122_USAGE')->count(), 0);
         foreach (['S2', 'S3', 'S6', 'S7a', 'S7b', 'S4', 'S5', 'S8a', 'S8b'] as $key) {
             if (!isset($ids[$key])) { continue; }
@@ -6344,9 +6346,9 @@ trait PredictionAcceptanceTests
                 $check('W-' . $key . 'b', '公開期限までに公開された',
                        $pubUs !== null && $pubUs <= $pubDlUs, true);
             }
-            $st1 = (string) \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid)
+            $st1 = (string) \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)
                      ->where('role', '1st')->where('attempt_no', 0)->value('status');
-            $st2 = (string) \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid)
+            $st2 = (string) \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)
                      ->where('role', '2nd')->where('attempt_no', 0)->value('status');
             $set1 = $A::roleSettled($sid, '1st')['settled'];
             $set2 = $A::roleSettled($sid, '2nd')['settled'];
@@ -6369,7 +6371,7 @@ trait PredictionAcceptanceTests
                        [$st2, $set2], [$W::RECEIVED, true]);
                 if ($key === 'S8b') {
                     $check('W-S8be', '使えない 2nd の応答なので公開しない', $pb === null, true);
-                    $ev = \DB::table('baganriki_audit_events')->where('snapshot_id', $sid)
+                    $ev = \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $sid)
                             ->where('kind', 'R122_ROLE_SETTLED')->where('related_id', '2nd')
                             ->orderBy('id')->first();
                     $dg = $ev !== null ? (array) json_decode((string) $ev->diagnostics, true) : [];
@@ -6385,13 +6387,13 @@ trait PredictionAcceptanceTests
                 $check('W-S5d', '初回はAIへ送り直していない（使用量の記録0）', $usage($sid, 0), 0);
             }
             if ($key === 'S6') {
-                $a1 = \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid)
+                $a1 = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)
                         ->where('role', '1st')->where('attempt_no', 0)->first();
                 $r0 = ($a1 !== null) ? $W::dbUs($a1->reserved_at ?? null) : null;
                 $r1 = ($a1 !== null) ? $W::dbUs($a1->received_at ?? null) : null;
                 $sec = ($r0 !== null && $r1 !== null) ? ($r1 - $r0) / 1000000 : null;
                 $this->line('       S6 の 1st 初回にかかった秒数 : ' . ($sec === null ? '—' : round($sec, 1)));
-                $fx = \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid)
+                $fx = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)
                         ->where('role', '1st')->where('attempt_no', 1)->first();
                 $this->line('       S6 の 1st 訂正 : ' . ($fx === null ? '送っていない（時間が足りない判断）'
                           : (string) $fx->status));
@@ -6411,14 +6413,14 @@ trait PredictionAcceptanceTests
             $n = 0;
             foreach ($ids as $rid) {
                 if (!$A::isTestRaceId($rid) && explode('-', $rid)[2] !== '89') { continue; }
-                $sids = \DB::table('baganriki_snapshots')->where('race_id', $rid)->pluck('id')->all();
+                $sids = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $rid)->pluck('id')->all();
                 if ($sids !== []) {
-                    $aids = \DB::table('baganriki_ai_attempts')->whereIn('snapshot_id', $sids)->pluck('id')->all();
+                    $aids = \DB::table('t_horse_odds_finder_ai_attempts')->whereIn('snapshot_id', $sids)->pluck('id')->all();
                     if ($aids !== []) {
-                        $n += \DB::table('baganriki_validation_results')->whereIn('attempt_id', $aids)->delete();
+                        $n += \DB::table('t_horse_odds_finder_validation_results')->whereIn('attempt_id', $aids)->delete();
                     }
-                    foreach (['baganriki_publications', 'baganriki_publication_intents',
-                              'baganriki_ai_attempts', 'baganriki_live_states'] as $tb) {
+                    foreach (['t_horse_odds_finder_publications', 't_horse_odds_finder_publication_intents',
+                              't_horse_odds_finder_ai_attempts', 't_horse_odds_finder_live_states'] as $tb) {
                         $n += \DB::table($tb)->whereIn('snapshot_id', $sids)->delete();
                     }
                     foreach ($sids as $sid) {
@@ -6426,8 +6428,8 @@ trait PredictionAcceptanceTests
                                 '%"snapshotId";i:' . (int) $sid . ';%')->delete();
                     }
                 }
-                foreach (['baganriki_audit_events', 'baganriki_race_runs',
-                          'baganriki_snapshots', 'baganriki_acquisition_batches'] as $tb) {
+                foreach (['t_horse_odds_finder_audit_events', 't_horse_odds_finder_race_runs',
+                          't_horse_odds_finder_snapshots', 't_horse_odds_finder_acquisition_batches'] as $tb) {
                     $n += \DB::table($tb)->where('race_id', $rid)->delete();
                 }
             }
@@ -6590,7 +6592,7 @@ trait PredictionAcceptanceTests
             // 仮の凍結入力（generation=0）を作ります
             $post  = $now + 600 * 1000000;            // 発走は10分後
             $sales = $post - 60 * 1000000;            // 投票締切は発走の60秒前
-            $sid = (int) \DB::table('baganriki_snapshots')->insertGetId([
+            $sid = (int) \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 'race_id' => $raceId, 'generation' => 0,
                 'run_id' => 'JT-' . $now, 'release_version' => 'r12.2',
                 'common_json' => '{}', 'input_json_1st' => '{}',
@@ -6656,7 +6658,7 @@ trait PredictionAcceptanceTests
             $check('J-28', '積んだ引数に role が入っている',
                    strpos($cmd, '1st') !== false, true);
             $check('J-29', '積んだだけでは1本も実行されていない',
-                   (int) \DB::table('baganriki_ai_attempts')
+                   (int) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $sid)->count(), 0);
 
             \App\Jobs\PredictionAggregateRaceJob::dispatch($sid, 'DEADLINE')
@@ -6690,7 +6692,7 @@ trait PredictionAcceptanceTests
             }
 
             // ── 旧経路のレースには積まない ──────────────────────────
-            $sid2 = (int) \DB::table('baganriki_snapshots')->insertGetId([
+            $sid2 = (int) \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 'race_id' => '20261024-9-99-9-8', 'generation' => 0,
                 'run_id' => 'JT2-' . $now, 'release_version' => 'r12.2',
                 'common_json' => '{}', 'input_json_1st' => '{}',
@@ -6719,7 +6721,7 @@ trait PredictionAcceptanceTests
 
             // ── ⑧ 実状態の変更（010の2-2 UpdateRaceLiveJob）──────────
             $this->info('── ⑧ 実状態の変更（取消は足すだけ・締切は前倒しだけ）──');
-            $before = \DB::table('baganriki_live_states')
+            $before = \DB::table('t_horse_odds_finder_live_states')
                         ->where('snapshot_id', $sid)->first();
             $rev0 = (int) $before->state_revision;
 
@@ -6755,18 +6757,18 @@ trait PredictionAcceptanceTests
                    (string) $a6['code'], 'NO_CHANGE');
 
             // 凍結済み本文を触っていないこと
-            $snapNow = \DB::table('baganriki_snapshots')->where('id', $sid)->first();
+            $snapNow = \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid)->first();
             $check('J-42', '凍結済み本文は1バイトも変わっていない',
                    [(string) $snapNow->input_json_1st,
                     (string) $snapNow->input_json_2nd,
                     (string) $snapNow->sales_close_at],
                    ['{}', '{}', (string) $W::toDb($sales)]);
             $check('J-43', '実状態の変更でAIへは1回も送っていない',
-                   (int) \DB::table('baganriki_ai_attempts')
+                   (int) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $sid)->count(), 0);
 
             // 前倒しで期限が動いたこと
-            $liveNow = \DB::table('baganriki_live_states')
+            $liveNow = \DB::table('t_horse_odds_finder_live_states')
                          ->where('snapshot_id', $sid)->first();
             $dlNow = $W::deadlines($snapNow, $liveNow);
             $dlOrig = $W::deadlines($snapNow, $before);
@@ -6780,11 +6782,11 @@ trait PredictionAcceptanceTests
             // ── ⑨ 監査に残っていること ─────────────────────────────
             $this->info('── ⑨ 監査に残っていること ──');
             $check('J-45', '経路の固定が監査に残る',
-                   (int) \DB::table('baganriki_audit_events')
+                   (int) \DB::table('t_horse_odds_finder_audit_events')
                        ->where('snapshot_id', $sid)
                        ->where('kind', $A::PATH_FIXED_AUDIT_KIND)->count(), 1);
             $check('J-46', '実状態の変更が監査に残る（変わった回数ぶん）',
-                   (int) \DB::table('baganriki_audit_events')
+                   (int) \DB::table('t_horse_odds_finder_audit_events')
                        ->where('snapshot_id', $sid)
                        ->where('kind', 'R122_LIVE_APPLIED')->count(), 3);
 
@@ -6793,13 +6795,13 @@ trait PredictionAcceptanceTests
             // ══════════════════════════════════════════════════════════
             $this->info('── ⑨-2 取得から実状態へ（取消・発走時刻の前倒し）──');
             $check('J-46b', '取消を入れると、いまの頭数も数え直す（4頭−取消2頭）',
-                   (int) \DB::table('baganriki_live_states')
+                   (int) \DB::table('t_horse_odds_finder_live_states')
                        ->where('snapshot_id', $sid)->value('active_count'), 2);
 
             //   発走日の仮レース（場コード99・10R、凍結 [1,2]）を作り、旧経路（SYNC）に固定して試します。
             //   旧経路のレースは Job を積まず、その場で入れます。
             $postSec = intdiv($post, 1000000);
-            $sid3 = (int) \DB::table('baganriki_snapshots')->insertGetId([
+            $sid3 = (int) \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                 'race_id' => $A::buildPredictionRaceId(date('Y-m-d', $postSec), '9', '99', '9', 10),
                 'generation' => 0,
                 'run_id' => 'JT3-' . $now, 'release_version' => 'r12.2',
@@ -6831,7 +6833,7 @@ trait PredictionAcceptanceTests
             $check('L-01', '原ペイロードの「取消」を実状態へ足す',
                    [(bool) $L1['ran'], (string) $L1['code'], (array) $L1['cancellations']],
                    [true, 'APPLIED', [2]]);
-            $lv3 = \DB::table('baganriki_live_states')->where('snapshot_id', $sid3)->first();
+            $lv3 = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid3)->first();
             $check('L-02', '実状態の取消といまの頭数',
                    [json_decode((string) $lv3->cancellations, true), (int) $lv3->active_count],
                    [[2], 1]);
@@ -6861,9 +6863,9 @@ trait PredictionAcceptanceTests
             $check('L-09', '凍結していないレースでは何もしない',
                    (string) $A::syncLiveFromAcquisition($noSnap, $payCancel)['code'], 'NO_SNAPSHOT');
             $check('L-10', '取得から実状態へ入れてもAIへは1回も送っていない',
-                   (int) \DB::table('baganriki_ai_attempts')
+                   (int) \DB::table('t_horse_odds_finder_ai_attempts')
                        ->where('snapshot_id', $sid3)->count(), 0);
-            $snap3 = \DB::table('baganriki_snapshots')->where('id', $sid3)->first();
+            $snap3 = \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid3)->first();
             $check('L-11', '凍結済み本文と正本の締切は変わっていない',
                    [(string) $snap3->input_json_1st, (string) $snap3->sales_close_at],
                    ['{}', (string) $W::toDb($sales)]);
@@ -6895,7 +6897,7 @@ trait PredictionAcceptanceTests
                 \DB::table('t_horse_odds_finder_races')->insert($raRow);
                 $rid5 = $A::buildPredictionRaceId($sDate, $raRow['kaisuu'], '95', $raRow['day'], 12);
                 $sales5 = ($pS - 60) * 1000000;
-                $sid5 = (int) \DB::table('baganriki_snapshots')->insertGetId([
+                $sid5 = (int) \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                     'race_id' => $rid5, 'generation' => 0,
                     'run_id' => 'JT5-' . $now, 'release_version' => 'r12.2',
                     'common_json' => '{}', 'input_json_1st' => '{}', 'input_json_2nd' => '{}',
@@ -6910,8 +6912,8 @@ trait PredictionAcceptanceTests
                 ]);
                 $W::ensureLive($sid5, $now);
                 $A::fixProcessingPath($sid5, 'JOB');
-                $snap5 = fn() => \DB::table('baganriki_snapshots')->where('id', $sid5)->first();
-                $live5 = fn() => \DB::table('baganriki_live_states')->where('snapshot_id', $sid5)->first();
+                $snap5 = fn() => \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid5)->first();
+                $live5 = fn() => \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid5)->first();
 
                 $d0 = $W::deadlines($snap5(), $live5());
                 $check('S-01', '発走時刻が凍結時のままなら、凍結時の締切で期限を出す',
@@ -6964,7 +6966,7 @@ trait PredictionAcceptanceTests
                        [$W::closeFromRaceStartTime($snap5()), (bool) $d9['ok'], (string) $d9['code']],
                        [null, false, 'RACE_STARTED']);
                 $check('S-10', 'ここまでAIへは1回も送っていない',
-                       (int) \DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid5)->count(), 0);
+                       (int) \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid5)->count(), 0);
             }
 
             // ── 旧 B-01〜B-08（なる 10/23 4通目のご指摘で下の版に置き換え。消さずに残します）──
@@ -7055,7 +7057,7 @@ trait PredictionAcceptanceTests
                 $check('B-07', '最悪額（約0.73ドル）が残り（0.5ドル）を超えるなら送らない', (string) $b1['code'], 'BUDGET_EXCEEDED');
                 $b2 = $A::budgetReserve('1st', 'claude-haiku-5-5', $btRid, 186000, 65536);
                 $check('B-08', '収まるなら最悪額（約0.28ドル）を予約する', [(string) $b2['code'], is_string($b2['hold'])], ['RESERVED', true]);
-                $seen = (int) $A::budgetDb()->table('baganriki_audit_events')->where('kind', 'R122_BUDGET_HOLD')
+                $seen = (int) $A::budgetDb()->table('t_horse_odds_finder_audit_events')->where('kind', 'R122_BUDGET_HOLD')
                           ->where('related_id', (string) $b2['hold'])->count();
                 $check('B-09', '予約は呼び出し側のトランザクション（この試験は中にいる）と別に確定している（別接続から見える）', $seen, 1);
                 // 空の usage が届いた（費用不明）→ 予約額のまま
@@ -7098,7 +7100,7 @@ trait PredictionAcceptanceTests
                     $A::recordAiUsage($sidB, '1st', 10 + $ix, ['code' => 'OK', 'model' => 'claude-haiku-5-5', 'requested_model' => 'claude-haiku-5-5',
                                                                 'usage' => $uIn + [$nk => null], 'budget_hold' => $bN['hold'], 'budget_worst_usd' => $bN['worst'],
                                                                 'sent_at_us' => $W::nowUs()]);
-                    $evN = json_decode((string) \DB::table('baganriki_audit_events')->where('snapshot_id', $sidB)->where('kind', 'R122_USAGE')
+                    $evN = json_decode((string) \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $sidB)->where('kind', 'R122_USAGE')
                               ->where('related_id', '1st#' . (10 + $ix))->orderByDesc('id')->value('diagnostics'), true);
                     $check('B-16' . ($ix === 0 ? 'a' : 'b'), $nk . '=null：記録は費用不明・usage_valid=false、集計は予約額（約0.28ドル）のまま',
                            [array_key_exists('cost_usd_conservative', (array) $evN) ? $evN['cost_usd_conservative'] : 'x',
@@ -7115,7 +7117,7 @@ trait PredictionAcceptanceTests
                 $est = function (array $extra, int $no) use ($A, $sidB, $u2) {
                     $A::recordAiUsage($sidB, '2nd', $no, ['code' => 'OK', 'model' => 'deepseek-flash', 'requested_model' => 'deepseek-flash',
                                                           'usage' => $u2, 'budget_hold' => null] + $extra);
-                    $d = json_decode((string) \DB::table('baganriki_audit_events')->where('snapshot_id', $sidB)->where('kind', 'R122_USAGE')
+                    $d = json_decode((string) \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $sidB)->where('kind', 'R122_USAGE')
                            ->where('related_id', '2nd#' . $no)->orderByDesc('id')->value('diagnostics'), true);
                     $d = (array) $d;   // null を「無い」と取り違えないよう array_key_exists で読みます
                     return [array_key_exists('cost_usd_estimate', $d) ? $d['cost_usd_estimate'] : 'x',
@@ -7129,22 +7131,22 @@ trait PredictionAcceptanceTests
             } finally {
                 $setB($origB);
                 $bdb = $A::budgetDb();
-                $ids = $bdb->table('baganriki_audit_events')->where('race_id', $btRid)->pluck('id')->all();
+                $ids = $bdb->table('t_horse_odds_finder_audit_events')->where('race_id', $btRid)->pluck('id')->all();
                 // B-10 の精算は凍結入力の race_id で書かれるので、予約番号でも探します
                 if (isset($b2['hold']) && is_string($b2['hold'])) {
-                    $ids = array_merge($ids, $bdb->table('baganriki_audit_events')
+                    $ids = array_merge($ids, $bdb->table('t_horse_odds_finder_audit_events')
                         ->whereIn('kind', ['R122_BUDGET_SETTLE', 'R122_BUDGET_HOLD', 'R122_BUDGET_RELEASE'])
                         ->where('related_id', $b2['hold'])->pluck('id')->all());
                 }
                 // 20261025：B-16 の予約番号の精算も消します
                 foreach ($btHolds as $hB) {
                     if (!is_string($hB)) { continue; }
-                    $ids = array_merge($ids, $bdb->table('baganriki_audit_events')
+                    $ids = array_merge($ids, $bdb->table('t_horse_odds_finder_audit_events')
                         ->whereIn('kind', ['R122_BUDGET_SETTLE', 'R122_BUDGET_HOLD', 'R122_BUDGET_RELEASE'])
                         ->where('related_id', $hB)->pluck('id')->all());
                 }
                 foreach (array_values(array_unique(array_map('intval', $ids))) as $idB) {
-                    $bdb->table('baganriki_audit_events')->where('id', $idB)->delete();
+                    $bdb->table('t_horse_odds_finder_audit_events')->where('id', $idB)->delete();
                 }
             }
 
@@ -7222,7 +7224,7 @@ trait PredictionAcceptanceTests
             \DB::rollBack();
         }
 
-        $n1 = (int) \DB::table('baganriki_snapshots')
+        $n1 = (int) \DB::table('t_horse_odds_finder_snapshots')
                 ->where('race_id', 'like', '20261024-9-99-9-%')->count();
         $n2 = (int) \DB::table('jobs')->count();
         $this->line('');
@@ -7486,7 +7488,7 @@ trait PredictionAcceptanceTests
                 $sales = $now + 3600 * 1000000;
                 $nums  = [];
                 foreach ((array) $in1['runners'] as $rr) { $nums[] = (int) $rr['horse_no']; }
-                $sid = \DB::table('baganriki_snapshots')->insertGetId([
+                $sid = \DB::table('t_horse_odds_finder_snapshots')->insertGetId([
                     'race_id' => '20261018-9-98-9-' . $seqT,   // 場98は実在しません
                     'generation' => 900,
                     'run_id' => 'TT',
@@ -7501,7 +7503,7 @@ trait PredictionAcceptanceTests
                     'sales_close_at'  => $W::toDb($sales),
                     'created_at'      => $W::toDb($now),
                 ]);
-                \DB::table('baganriki_live_states')->insert([
+                \DB::table('t_horse_odds_finder_live_states')->insert([
                     'snapshot_id' => $sid, 'cancellations' => $jj([]),
                     'active_count' => count($nums),
                     'live_target_count' => (int) $in1['target_count'],
@@ -7615,7 +7617,7 @@ trait PredictionAcceptanceTests
 
             // ── ④ 保存 → 読戻し ─────────────────────────────────────
             $this->info('   ── 保存 → 読戻し（専用シリアライザと専用パーサ）──');
-            $aid = (int) \DB::table('baganriki_ai_attempts')
+            $aid = (int) \DB::table('t_horse_odds_finder_ai_attempts')
                      ->where('snapshot_id', $m3['sid'])->where('role', '1st')
                      ->where('attempt_no', $W::FIRST)->value('id');
             $rdN = $ctrl->normalizedPartOf($aid);
@@ -7638,7 +7640,7 @@ trait PredictionAcceptanceTests
             $m4 = $mk((string) $bigTxt);
             $i4R = $ctrl->inspectAiResponse($m4['sid'], '1st', $W::FIRST);
             $check('P-26', '40桁の数値でも診断できた', (bool) $i4R['ok'], true);
-            $aid4 = (int) \DB::table('baganriki_ai_attempts')
+            $aid4 = (int) \DB::table('t_horse_odds_finder_ai_attempts')
                       ->where('snapshot_id', $m4['sid'])->where('role', '1st')
                       ->where('attempt_no', $W::FIRST)->value('id');
             $rd4 = $ctrl->normalizedPartOf($aid4);
@@ -7663,7 +7665,7 @@ trait PredictionAcceptanceTests
             \DB::rollBack();
         }
 
-        $left = (int) \DB::table('baganriki_snapshots')
+        $left = (int) \DB::table('t_horse_odds_finder_snapshots')
                   ->where('race_id', 'like', '20261018-9-98-9-%')->count();
         $this->line('');
         $this->line('  ロールバック後  仮snapshot ' . $left . ' 件');
@@ -7846,12 +7848,12 @@ trait PredictionAcceptanceTests
                     'created_at'           => $toDb($sch + 2500000),
                 ];
             }
-            \DB::table('baganriki_acquisition_batches')->insert($rowsA);
+            \DB::table('t_horse_odds_finder_acquisition_batches')->insert($rowsA);
             $rf = $ctrl->resumePredictionFreeze($newDate, $race->kaisuu, $newBasho,
                                           $race->day, (int) $race->race);
             $this->line('  凍結     : ' . (string) ($rf['code'] ?? '') . '／'
                       . mb_strimwidth((string) ($rf['reason'] ?? ''), 0, 80, '…'));
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('race_id', $raceId)->where('generation', 0)->first();
             if ($snap === null) { throw new \RuntimeException('凍結できませんでした'); }
             $sid = (int) $snap->id;
@@ -7862,7 +7864,7 @@ trait PredictionAcceptanceTests
                       . '／配分 ' . (string) ($in['allocation_mode'] ?? 'null'));
             $this->line('  role_quota : ' . json_encode($in['role_quota'] ?? null)
                       . '／本文 ' . number_format(strlen((string) $snap->{$col})) . ' バイト');
-            $live = \DB::table('baganriki_live_states')->where('snapshot_id', $sid)->first();
+            $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $sid)->first();
             $dl = $W::deadlines($snap, $live);
             $this->line('  応答期限 : ' . $T::toJst((int) $dl['reply'])
                       . '（残り ' . round(((int) $dl['reply'] - $W::nowUs()) / 1000000) . ' 秒）');
@@ -7876,7 +7878,7 @@ trait PredictionAcceptanceTests
             $this->line('  送信     : ' . ($fs['sent'] ? 'した' : 'していない')
                       . '／' . (string) $fs['code'] . '／' . (string) $fs['reason']);
             $this->line('  かかった時間（初回＋検証＋必要なら訂正）: ' . $sec . ' 秒');
-            foreach (\DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid)
+            foreach (\DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)
                         ->where('role', $role)->orderBy('attempt_no')->get() as $at) {
                 $rcv = $W::dbUs($at->received_at ?? null);
                 $res = $W::dbUs($at->reserved_at ?? null);
@@ -7908,7 +7910,7 @@ trait PredictionAcceptanceTests
             if ($canDump) {
                 @file_put_contents($dumpDir . '/' . $stamp . '_input.json', (string) $snap->{$col});
             }
-            foreach (\DB::table('baganriki_ai_attempts')->where('snapshot_id', $sid)
+            foreach (\DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $sid)
                         ->where('role', $role)->orderBy('attempt_no')->get() as $at) {
                 $no = (int) $at->attempt_no;
                 if ($canDump && (string) ($at->raw_response ?? '') !== '') {
@@ -8196,12 +8198,12 @@ trait PredictionAcceptanceTests
                 ];
             }
             $check('G-01', '監査行を6時点ぶん作れた', count($rowsA), 6);
-            \DB::table('baganriki_acquisition_batches')->insert($rowsA);
+            \DB::table('t_horse_odds_finder_acquisition_batches')->insert($rowsA);
 
             // ── ④ キャッシュ後の入口が呼ぶ関数で、実凍結します ──────────
             //   <b>締切は渡しません。</b>発走時刻から導出させます。
             $check('G-02', '凍結の前は snapshot が無い',
-                (int) \DB::table('baganriki_snapshots')
+                (int) \DB::table('t_horse_odds_finder_snapshots')
                     ->where('race_id', $raceId)->where('generation', 0)->count(), 0);
             $rf = $ctrl->resumePredictionFreeze($newDate, $race->kaisuu, $newBasho,
                                           $race->day, (int) $race->race);
@@ -8209,7 +8211,7 @@ trait PredictionAcceptanceTests
                       . '／' . mb_strimwidth((string) ($rf['reason'] ?? ''), 0, 70, '…'));
             $check('G-03', '出馬表と監査行から実際に凍結できた',
                 (string) ($rf['code'] ?? ''), 'OK');
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('race_id', $raceId)->where('generation', 0)->first();
             $check('G-04', '本番の世代（0）に1件できた', $snap !== null, true);
             if ($snap === null) { throw new \RuntimeException('凍結できていません'); }
@@ -8229,7 +8231,7 @@ trait PredictionAcceptanceTests
                 (int) ($aU - $cU) / 1000000, 360);
             $check('G-08', '入力凍結は発走の330秒前',
                 (int) ($aU - $fU) / 1000000, (-\App\Http\Controllers\Api\BaganrikiTime::INPUT_FREEZE_OFFSET_SEC));
-            $live = \DB::table('baganriki_live_states')
+            $live = \DB::table('t_horse_odds_finder_live_states')
                       ->where('snapshot_id', $sid)->first();
             $dl = $W::deadlines($snap, $live);
             $check('G-09', '応答期限は発走の150秒前',
@@ -8319,7 +8321,7 @@ trait PredictionAcceptanceTests
             // ── ⑦ 初回→検証→訂正→採否→公開まで、本番の関数で通します ───
             $this->info('── 初回送信から公開まで（本番の関数）──');
             $check('G-12', '送信の前は枠が1つも無い',
-                (int) \DB::table('baganriki_ai_attempts')
+                (int) \DB::table('t_horse_odds_finder_ai_attempts')
                     ->where('snapshot_id', $sid)->count(), 0);
             $f1 = $ctrl->sendInitialAiRequest($sid, '1st', ['test_ignore_flags' => true]);
             $this->line('      1st : sent=' . var_export($f1['sent'], true)
@@ -8329,7 +8331,7 @@ trait PredictionAcceptanceTests
             $check('G-13', '1st の初回を実際に送った', (bool) $f1['sent'], true);
             $check('G-14', '1st の初回を受け取れた', (bool) $f1['ok'], true);
             $check('G-15', '1st の枠が RECEIVED になった',
-                (string) \DB::table('baganriki_ai_attempts')
+                (string) \DB::table('t_horse_odds_finder_ai_attempts')
                     ->where('snapshot_id', $sid)->where('role', '1st')
                     ->where('attempt_no', $W::FIRST)->value('status'), $W::RECEIVED);
             $f2 = $ctrl->sendInitialAiRequest($sid, '2nd', ['test_ignore_flags' => true]);
@@ -8338,7 +8340,7 @@ trait PredictionAcceptanceTests
                       . ' code=' . (string) $f2['code']);
             $check('G-16', '2nd の初回も送った', (bool) $f2['sent'], true);
             $check('G-17', '2nd の枠も RECEIVED',
-                (string) \DB::table('baganriki_ai_attempts')
+                (string) \DB::table('t_horse_odds_finder_ai_attempts')
                     ->where('snapshot_id', $sid)->where('role', '2nd')
                     ->where('attempt_no', $W::FIRST)->value('status'), $W::RECEIVED);
 
@@ -8407,7 +8409,7 @@ trait PredictionAcceptanceTests
             if ((string) ($pb['code'] ?? '') === 'PUBLISHED'
                 || (string) ($pb['code'] ?? '') === 'ALREADY') {
                 $check('G-23b', '公開が1件できている',
-                    ((string) \DB::table('baganriki_live_states')
+                    ((string) \DB::table('t_horse_odds_finder_live_states')
                         ->where('snapshot_id', $sid)
                         ->value('latest_publication_id')) !== '', true);
             }
@@ -8463,9 +8465,9 @@ trait PredictionAcceptanceTests
         }
 
         // ロールバックできていることの確認
-        $left1 = (int) \DB::table('baganriki_snapshots')
+        $left1 = (int) \DB::table('t_horse_odds_finder_snapshots')
                    ->where('race_id', $raceId)->where('generation', 0)->count();
-        $left2 = (int) \DB::table('baganriki_acquisition_batches')
+        $left2 = (int) \DB::table('t_horse_odds_finder_acquisition_batches')
                    ->where('batch_id', 'like', 'E2E-%')->count();
         $st = (string) \DB::table('t_horse_odds_finder_races')
                 ->where('date', $race->date)->where('kaisuu', $race->kaisuu)

@@ -45,7 +45,7 @@ final class BaganrikiPublishedRead
     {
         $sales = self::frozenSales($snap,$frozen);
         $stateRev = BaganrikiAttemptWindow::revision($live->state_revision ?? null);
-        $events = \DB::table('baganriki_audit_events')->where('snapshot_id',$snap->id)
+        $events = \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id',$snap->id)
             ->where('kind','R122_LIVE_APPLIED')->orderBy('new_revision')
             ->get(['race_id','old_revision','new_revision','diagnostics']);
         $revision = '0'; $withdrawn = []; $close = null;
@@ -284,7 +284,7 @@ final class BaganrikiPublishedRead
     public static function checkPrevious(object $snap, object $live): void
     {
         if (($live->latest_publication_id ?? null) === null && BaganrikiAttemptWindow::revision($live->publication_revision ?? null) === '0') {
-            foreach (['baganriki_publications','baganriki_publication_intents'] as $table) {
+            foreach (['t_horse_odds_finder_publications','t_horse_odds_finder_publication_intents'] as $table) {
                 self::need(!\DB::table($table)->where('snapshot_id',$snap->id)->exists(), 'PUBLICATION_REFERENCE_MISMATCH');
             }
             return;
@@ -303,7 +303,7 @@ final class BaganrikiPublishedRead
         if ((string)$intent->publication_id !== (string)($live->latest_publication_id ?? '')) {
             $head = $live->latest_publication_id ?? null;
             self::need($head !== null, 'PUBLICATION_REFERENCE_MISMATCH');
-            $latestIntent = \DB::table('baganriki_publication_intents')->where('snapshot_id',$snap->id)
+            $latestIntent = \DB::table('t_horse_odds_finder_publication_intents')->where('snapshot_id',$snap->id)
                 ->where('publication_id',$head)->where('state','COMMITTED')->first();
             self::need($latestIntent !== null, 'PUBLICATION_REFERENCE_MISMATCH');
             self::load($snap,$live,$latestIntent);
@@ -336,7 +336,7 @@ final class BaganrikiPublishedRead
 
     public static function load(object $snap, ?object $live, ?object $completed = null): array
     {
-        self::need($live !== null && \Schema::hasTable('baganriki_audit_events'), 'LIVE_STATE_UNAVAILABLE');
+        self::need($live !== null && \Schema::hasTable('t_horse_odds_finder_audit_events'), 'LIVE_STATE_UNAVAILABLE');
         if ($completed === null) {
             $roster = BaganrikiWorker::verifiedLiveRoster($snap,$live,false);
             self::need($roster !== null, 'LIVE_STATE_UNAVAILABLE');
@@ -367,8 +367,8 @@ final class BaganrikiPublishedRead
         $liveAllocation = self::allocation($frozen,$roster['roster'],$roster['withdrawn']);
         $out = ['allocation'=>$liveAllocation,'pub'=>null, 'candidates'=>null, 'available'=>null, 'quota'=>null,
                 'roster'=>$roster, 'clock'=>$clock, 'race_metrics'=>null];
-        self::need(\Schema::hasTable('baganriki_publications'), 'PUBLICATION_REFERENCE_MISMATCH');
-        $pubs = \DB::table('baganriki_publications')->where('snapshot_id', $snap->id);
+        self::need(\Schema::hasTable('t_horse_odds_finder_publications'), 'PUBLICATION_REFERENCE_MISMATCH');
+        $pubs = \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snap->id);
         $head = $live->latest_publication_id ?? null;
         $id = $completed === null ? $head : ($completed->publication_id ?? null);
         if ($completed !== null) {
@@ -383,8 +383,8 @@ final class BaganrikiPublishedRead
         self::need((is_int($id) && $id > 0) || (is_string($id) && $id !== '' && trim($id) === $id), 'PUBLICATION_REFERENCE_MISMATCH');
         $pub = $pubs->where('publication_id', $id)->first();
         self::need($pub !== null && (string) $pub->publication_id === (string) $id
-            && \Schema::hasTable('baganriki_publication_intents'), 'PUBLICATION_REFERENCE_MISMATCH');
-        $intent = \DB::table('baganriki_publication_intents')->where('snapshot_id', $snap->id)
+            && \Schema::hasTable('t_horse_odds_finder_publication_intents'), 'PUBLICATION_REFERENCE_MISMATCH');
+        $intent = \DB::table('t_horse_odds_finder_publication_intents')->where('snapshot_id', $snap->id)
             ->where('id', $pub->intent_id)->where('publication_id', $id)->where('state', 'COMMITTED')->first();
         self::need($intent !== null && (string) $intent->publication_id === (string) $id && $intent->state === 'COMMITTED',
             'PUBLICATION_REFERENCE_MISMATCH');

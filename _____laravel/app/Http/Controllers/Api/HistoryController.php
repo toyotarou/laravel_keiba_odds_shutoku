@@ -545,7 +545,171 @@ return response()->json(['data' => $result]);
             }
         }
 
+        // @ANCHOR-20261128-PAST-WEEK-PREDICTION  先週以前の日付は、公開した予想の記録から直接読みます
+        //   上の新しい予想の読み方は t_horse_odds_finder_races を通ります。この表は土曜の deleteKeibaTableRecords で
+        //   空になるため、先週以前のレースは予想が1つも返らず、画面が振り返りの文章で「X頭中Y頭が合致」を出していました
+        //   （11/23 東京が全レース3頭合致になった件。よっしー 11/28 指摘）。
+        //   t_horse_odds_finder_races にその日のレースが無いときだけ動きます（今日・今週のレースは今までどおり）。
+        //   重い組み立て（predictionPublishedAnswer）は呼ばず、公開した候補の馬番・馬名・人気だけを軽く読みます。
+        //   補充（参考）の馬はここでは出しません（12/1の週の宿題）。
+        if (AiController::predictionPublicEnabled()
+            && !DB::table('t_horse_odds_finder_races')->where('date', $date)->exists()) {
+            // $this->_addPastWeekPublishedPredictions($date, $items);   // 旧（11/28〜12/1：公開した候補の馬番・馬名・人気だけ。補充・理由は空）
+            // @ANCHOR-20261201-PAST-WEEK-PREDICTION-FULL  当日お客様が見たのと同じ組み立て（補充（参考）・選出理由・3指標を含む）で返す
+            //   宿題6章「お客様が見た形と合わせる」。上の今週のレースと同じ入れ方にする。
+            @set_time_limit(300);
+            $snapIds = DB::table('t_horse_odds_finder_snapshots')
+                ->where('race_id', 'like', str_replace('-', '', $date) . '-%')
+                ->where('generation', 0)
+                ->pluck('race_id');
+            foreach ($snapIds as $raceId) {
+                $parts = explode('-', (string) $raceId);
+                if (count($parts) !== 5) { continue; }
+                [$p0, $kaisuu, $basho, $day, $race] = $parts;
+                $pa = $ai->predictionAnswerForPastRace($date, $kaisuu, $basho, $day, (int) $race);
+                if ($pa === null) { continue; }
+                $k = ((int) $kaisuu) . '_' . ((string) $basho) . '_' . ((int) $day) . '_' . ((int) $race);
+                if (!isset($items[$k])) {
+                    $items[$k] = [
+                        'date' => $date, 'kaisuu' => (int) $kaisuu, 'basho_code' => (string) $basho,
+                        'day' => (int) $day, 'race' => (int) $race,
+                        'first_analysis_text' => null, 'second' => null,
+                    ];
+                }
+                if (($pa['first'] ?? null) !== null) {
+                    $items[$k]['first_analysis_text'] = !empty($pa['first']['not_ready'])
+                        ? null : (string) ($pa['first']['analysis_text'] ?? '');
+                }
+                if (($pa['second'] ?? null) !== null) {
+                    $items[$k]['second'] = !empty($pa['second']['not_ready']) ? null : $pa['second'];
+                }
+            }
+        }
+
         return response()->json(['data' => array_values($items)]);
+    }
+
+    /**
+     * 20261128: 先週以前の日付の予想を、公開した記録（t_horse_odds_finder_publications）から読み、$items の second に入れる
+     *
+     *   ・旧方式の保存済み（second が入っている）レースは触りません。
+     *   ・読めないときは何も入れずに戻ります（画面は「先週以前の予想は表示できません」のまま。500 にはしない）。
+     *
+     * @param string $date   日付（YYYY-MM-DD）
+     * @param array  $items  getHorseOddsFinderAiAnalysisByDate の返却用の配列（キーは kaisuu_場コード_day_race）
+     */
+    private function _addPastWeekPublishedPredictions(string $date, array &$items): void
+    {
+        try {
+            $snaps = DB::table('t_horse_odds_finder_snapshots')
+                ->where('race_id', 'like', str_replace('-', '', $date) . '-%')
+                ->where('generation', 0)
+                ->get(['id', 'race_id', 'input_invalid_code']);
+            if ($snaps->isEmpty()) {
+                return;
+            }
+
+            // 馬名と6分前の単勝オッズ（t_horse_odds_finder_summary は毎週消さない）
+            $runnersByRace = [];
+            foreach (DB::table('t_horse_odds_finder_summary')->where('date', $date)
+                        ->get(['kaisuu', 'basho', 'day', 'race', 'num', 'horse_name', 'odds_tan_before_6']) as $s) {
+                $rk = ((int) $s->kaisuu) . '_' . ((string) $s->basho) . '_' . ((int) $s->day) . '_' . ((int) $s->race);
+                $runnersByRace[$rk][(int) $s->num] = $s;
+            }
+
+            foreach ($snaps as $snap) {
+                $parts = explode('-', (string) $snap->race_id);
+                if (count($parts) !== 5) {
+                    continue;
+                }
+                $kaisuu = (int) $parts[1];
+                $basho  = (string) $parts[2];
+                $day    = (int) $parts[3];
+                $race   = (int) $parts[4];
+                $k = $kaisuu . '_' . $basho . '_' . $day . '_' . $race;
+
+                // 旧方式の保存済みがあるレースは、そのまま
+                if (isset($items[$k]) && $items[$k]['second'] !== null) {
+                    continue;
+                }
+
+                // 画面に出していたのと同じ選び方（AiController::predictionAnswerForRace と同じ並び順で最新の公開）
+                $pub = ($snap->input_invalid_code === null)
+                    ? DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snap->id)
+                        ->orderByDesc('published_at')->orderByDesc('id')->first(['candidates'])
+                    : null;
+                $live = DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snap->id)->first(['cancellations']);
+                $cancelled = array_map('intval', (array) json_decode((string) ($live->cancellations ?? '[]'), true));
+
+                // 人気＝6分前の単勝オッズの低い順
+                $runners = $runnersByRace[$k] ?? [];
+                $odds = [];
+                foreach ($runners as $no => $s) {
+                    if (is_numeric($s->odds_tan_before_6)) {
+                        $odds[$no] = (float) $s->odds_tan_before_6;
+                    }
+                }
+                asort($odds);
+                $popularity = [];
+                $rank = 0;
+                foreach (array_keys($odds) as $no) {
+                    $popularity[$no] = ++$rank;
+                }
+
+                $horses = [];
+                foreach ((array) json_decode((string) ($pub->candidates ?? '[]'), true) as $c) {
+                    $no = (int) ($c['horse_no'] ?? 0);
+                    if ($no <= 0 || in_array($no, $cancelled, true)) {
+                        continue;
+                    }
+                    $score = is_numeric($c['score'] ?? null) ? (int) round((float) $c['score']) : 0;
+                    $score = min(100, max(0, $score));
+                    $horses[] = [
+                        'num'        => $no,
+                        'name'       => isset($runners[$no]) ? (string) $runners[$no]->horse_name : '',
+                        'score'      => $score,
+                        'odds_6'     => $odds[$no] ?? null,
+                        'popularity' => $popularity[$no] ?? null,
+                        'reason'     => '',
+                        'category'   => 'matched',
+                        'score_1st'  => $score,
+                        'score_2nd'  => $score,
+                        'reason_2nd' => null,
+                        'band'       => (string) ($c['band'] ?? ''),
+                    ];
+                }
+                usort($horses, static function (array $x, array $y): int {
+                    if ($x['score'] !== $y['score']) {
+                        return $y['score'] <=> $x['score'];
+                    }
+                    return ($x['popularity'] ?? 99) <=> ($y['popularity'] ?? 99);
+                });
+
+                if (!isset($items[$k])) {
+                    $items[$k] = [
+                        'date' => $date, 'kaisuu' => $kaisuu, 'basho_code' => $basho,
+                        'day' => $day, 'race' => $race,
+                        'first_analysis_text' => null, 'second' => null,
+                    ];
+                }
+                $items[$k]['second'] = [
+                    'date'              => $date,
+                    'kaisuu'            => $kaisuu,
+                    'basho_code'        => $basho,
+                    'day'               => $day,
+                    'race'              => $race,
+                    'analysis_text'     => '',
+                    'merged_horses'     => $horses,
+                    'upset_race'        => null,
+                    'race_metrics'      => null,
+                    'status'            => ($horses === []) ? 'undetermined' : null,
+                    'status_reason'     => ($horses === []) ? 'このレースの予想は出せませんでした' : null,
+                    'prediction_method' => 'new',
+                ];
+            }
+        } catch (\Throwable $e) {
+            \Log::error('[PAST-WEEK-PREDICTION] 先週以前の予想を読めません', ['date' => $date, 'message' => $e->getMessage()]);
+        }
     }
 
 }

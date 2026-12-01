@@ -35,7 +35,7 @@ use App\Events\BaganrikiOddsSent;
  * 【新方式 取得監査について】
  *   server_contract_r12.2.txt 4章・8章／詳細設計書 4.3 のお願い②（A案）です。
  *   「いつ要求を出し、いつ受け取り、いつ読めるようになったか」の実時刻と、
- *   受け取った原ペイロードそのものを baganriki_acquisition_batches へ残します。
+ *   受け取った原ペイロードそのものを t_horse_odds_finder_acquisition_batches へ残します。
  *   既存の t_horse_odds_finder_odds_get_timing の get_datetime は
  *   「保存が終わった時刻」なので、要求開始・受信完了の代わりには使えません。
  *
@@ -56,7 +56,11 @@ use App\Events\BaganrikiOddsSent;
  */
 class ImportKeibaOdds extends Command
 {
-    protected $signature = 'keiba:importOdds {--debug : タイミングチェックをスキップして全レース処理する}';
+    // protected $signature = 'keiba:importOdds {--debug : タイミングチェックをスキップして全レース処理する}';   // 旧（20261130 まで）
+    // @ANCHOR-20261130-ODDS-BATCH  試験用の2つを足した（本番の cron はどちらも付けないので動きは変わらない）
+    protected $signature = 'keiba:importOdds {--debug : タイミングチェックをスキップして全レース処理する}'
+                         . ' {--test-now= : 試験用。今の時刻の代わりに使う時刻（例 "2026-11-30 13:39:00"）。--batch-dry-run と一緒に使う}'
+                         . ' {--batch-dry-run : 試験用。【ブロック 2.5】のまとめて取得だけを行い、結果を表示して終わる（DBには書かない）}';
     protected $description = 'オッズを取得してDBに保存する';
 
     public function handle(): void
@@ -81,6 +85,11 @@ class ImportKeibaOdds extends Command
         // ─────────────────────────────────────────────────────────────────
         $date    = date('Y-m-d');
         $now     = time();
+        // @ANCHOR-20261130-ODDS-BATCH  試験用：--test-now は --batch-dry-run と一緒のときだけ使う（DBに書く本番の流れでは使わない）
+        if ((bool) $this->option('batch-dry-run') && (string) ($this->option('test-now') ?? '') !== '') {
+            $tn = strtotime((string) $this->option('test-now'));
+            if ($tn !== false) { $now = $tn; $date = date('Y-m-d', $tn); }
+        }
         $script  = base_path('scripts/keibaOddsGetTanpuku.mjs');
         $logFile = base_path('scripts/keibaOddsGetTanpuku.log');
         $nodeBin = '/home/centos/.nvm/versions/node/v24.15.0/bin/node';
@@ -120,6 +129,80 @@ class ImportKeibaOdds extends Command
         }
 
         $totalInserted = 0;
+
+        // ─────────────────────────────────────────────────────────────────
+        // 【ブロック 2.5】@ANCHOR-20261130-ODDS-BATCH  この分に取るレースを、開催ごとに1つのブラウザでまとめて取る
+        //   豊田さん 11/29「コードの直しで軽くする」・なるさん 11/28夜「1つのブラウザでまとめて取る」。
+        //   今までは下のループの中で、1レースごとに keibaOddsGetTanpuku.mjs（ブラウザ起動→JRAトップの networkidle 待ち→…）を
+        //   順番に動かしていた。11/28 は1回平均40秒、同じ1分に3レース重なると1分を超え、次の分の cron が flock で飛ばされて
+        //   スロットが抜けた（「状態が決まらない」で公開停止）。6分前が締め（発走5分前）に間に合わず凍結できないレースもあった
+        //   （11/29 東京1R・11/30 東京8R）。
+        //   ここで先に、同じ開催のレースを keibaOddsGetTanpukuBatch.mjs でまとめて取り（11/30 の試し：3レース 38秒→8.8秒）、
+        //   下のループでは取った結果を使う。保存・監査・AI予想の起動・通知は今までと同じ。
+        //   ・6分前のレースを持つ開催を先に、開催の中でも6分前のレースを先に取る（凍結を早くするため）
+        //   ・まとめて取れなかったレースだけ、もう1回まとめて取り直す（今までの「2回まで」と同じ回数）
+        //   ・それでも取れなかったレースは、今までどおり「取得失敗」として記録する（1レースずつの旧方式へは切り替えない）
+        // ─────────────────────────────────────────────────────────────────
+        $batchScript = base_path('scripts/keibaOddsGetTanpukuBatch.mjs');
+        $batchLog    = base_path('scripts/keibaOddsGetTanpukuBatch.log');
+        $diffOf      = static fn($r) => (int) round((strtotime("{$r->date} {$r->start_time}") - $now) / 60);
+        $raceList    = $races->all();
+        usort($raceList, static function ($x, $y) use ($diffOf) {
+            $px = ($diffOf($x) === 6) ? 0 : 1;
+            $py = ($diffOf($y) === 6) ? 0 : 1;
+            return ($px <=> $py) ?: strcmp((string) $x->start_time, (string) $y->start_time);
+        });
+        $races = collect($raceList);   // 6分前のレースを先に保存する（それ以外は今までどおり発走時刻順）
+
+        $prefetched = [];   // "date|kaisuu|basho|day|race" => ['raw','requested_at','received_at','sec']
+        $groups = [];
+        foreach ($races as $r) {
+            $d = $diffOf($r);
+            if ($d < 0) { continue; }
+            if (!$isDebug && !in_array($d, $timings)) { continue; }
+            $groups["{$r->date}|{$r->kaisuu}|{$r->basho}|{$r->day}"][] = (string) $r->race;
+        }
+        $localTime = static function (?string $iso): ?string {
+            if ($iso === null || $iso === '') { return null; }
+            try {
+                return (new \DateTimeImmutable($iso))->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s.u');
+            } catch (\Throwable $e) { return null; }
+        };
+        foreach ($groups as $g => $nos) {
+            [$gd, $gk, $gb, $gy] = explode('|', $g);
+            for ($try = 1; $try <= 2 && $nos !== []; $try++) {
+                $cmd = 'timeout 120 ' . $nodeBin . ' ' . escapeshellarg($batchScript)
+                     . ' ' . escapeshellarg($gd) . ' ' . escapeshellarg($gk) . ' ' . escapeshellarg($gb)
+                     . ' ' . escapeshellarg($gy) . ' ' . escapeshellarg(implode(',', $nos))
+                     . ' 2>>' . escapeshellarg($batchLog);
+                $t = microtime(true);
+                $res = json_decode((string) shell_exec($cmd), true);
+                $sec = round(microtime(true) - $t, 2);
+                $got = [];
+                foreach ((array) ($res['races'] ?? []) as $no => $v) {
+                    if (!is_array($v) || !is_string($v['raw'] ?? null)) { continue; }
+                    $prefetched["{$g}|{$no}"] = [
+                        'raw'          => $v['raw'],
+                        'requested_at' => $localTime($v['requested_at'] ?? null),
+                        'received_at'  => $localTime($v['received_at'] ?? null),
+                        'sec'          => $sec,
+                    ];
+                    $got[] = (string) $no;
+                }
+                $this->info("[まとめて取得] {$g} R" . implode(',', $nos) . " → 取れた R" . (implode(',', $got) ?: 'なし')
+                          . " ({$sec}秒・{$try}回目)" . (empty($res['errors']) ? '' : ' エラー: ' . implode(' / ', (array) $res['errors'])));
+                $nos = array_values(array_diff($nos, $got));
+            }
+        }
+        // @ANCHOR-20261130-ODDS-BATCH  試験用：まとめて取得の結果だけを表示して終わる（DBには何も書かない）
+        if ((bool) $this->option('batch-dry-run')) {
+            foreach ($prefetched as $k => $v) {
+                $n = is_array(json_decode((string) $v['raw'], true)) ? count(json_decode((string) $v['raw'], true)) : 0;
+                $this->info("  {$k} → {$n}頭  単複を押した {$v['requested_at']} ／ 読み終えた {$v['received_at']}");
+            }
+            $this->info('[試験] --batch-dry-run なので、ここで終わります（DBには書いていません）');
+            return;
+        }
 
         // ─────────────────────────────────────────────────────────────────
         // 【ブロック 3】レースごとのループ・タイミング判定
@@ -197,6 +280,7 @@ $prevMinutesBefore = ($prevDiff === $timings[0]) ? Constants::ODDS_DB_FIRST : $p
             //   timeout 120: Node.js が無応答でも PHP が永久ブロックするのを防ぐ。
             //   リトライ間隔3秒（JRAサーバの一時的な応答遅延を考慮）。
             // ─────────────────────────────────────────────────────────────
+            /* 旧（20261130 まで：1レースごとに keibaOddsGetTanpuku.mjs を動かしていた。上の【ブロック 2.5】でまとめて取る形に変えた）
             $raceStart = microtime(true);
             // @ANCHOR-20261020-R122-AUDIT  要求を出す直前の実時刻
             // $r122ReqStartedAt = self::r122Now();   // 旧（名前を意味のあるものへ変えました）
@@ -229,6 +313,17 @@ $prevMinutesBefore = ($prevDiff === $timings[0]) ? Constants::ODDS_DB_FIRST : $p
             // @ANCHOR-20261020-R122-AUDIT  受信し終えた実時刻（= observed_at）
             // $r122RespReceivedAt = self::r122Now();   // 旧
             $acqResponseReceivedAt = self::acquisitionNow();
+            */
+            // @ANCHOR-20261130-ODDS-BATCH  上の【ブロック 2.5】でまとめて取った結果を使う
+            $raceStart = microtime(true);
+            $pf = $prefetched["{$race->date}|{$race->kaisuu}|{$race->basho}|{$race->day}|{$race->race}"] ?? null;
+            $output = ($pf === null) ? '' : (string) $pf['raw'];
+            $odds   = ($pf === null) ? null : json_decode($output, true);
+            // 監査の実時刻は、そのレースの「単複」を押した時刻と、表を読み終えた時刻（まとめて取得したときの記録）
+            $acqRequestStartedAt   = $pf['requested_at'] ?? self::acquisitionNow();
+            $acqResponseReceivedAt = $pf['received_at']  ?? self::acquisitionNow();
+            $fetchMs  = round((float) ($pf['sec'] ?? 0) * 1000);
+            $fetchSec = number_format($fetchMs / 1000, 2);
 
             if (!$odds) {
                 $this->error("  [単複] オッズ取得失敗。このレースをスキップします。({$fetchSec}秒 / {$fetchMs}ms)");
@@ -424,7 +519,7 @@ $timing    = ($diff === $timings[0]) ? Constants::ODDS_DB_FIRST : (($diff === 0)
             // 【ブロック 12】新方式 正式な取消・発走時刻の前倒しを実状態へ入れる
             // @ANCHOR-20261023-NARU-LIVE  （なる 10/23 4-B）
             //   凍結（発走の約5分半前）より後に出た取消・除外と、早まった発走時刻を、
-            //   新しい予想の実状態（baganriki_live_states）へ入れます。
+            //   新しい予想の実状態（t_horse_odds_finder_live_states）へ入れます。
             //   凍結していないレースでは何もしません。AIへの送信もしません。
             //   失敗してもオッズ取得は止めません（呼び先の中で受け止めます）。
             // ─────────────────────────────────────────────────────────────
@@ -543,7 +638,7 @@ $timing    = ($diff === $timings[0]) ? Constants::ODDS_DB_FIRST : (($diff === 0)
             if (in_array($sw, ['0', 'false', 'off', 'no'], true)) {
                 return;
             }
-            if (!\Illuminate\Support\Facades\Schema::hasTable('baganriki_acquisition_batches')) {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('t_horse_odds_finder_acquisition_batches')) {
                 return;
             }
 
@@ -566,7 +661,7 @@ $timing    = ($diff === $timings[0]) ? Constants::ODDS_DB_FIRST : (($diff === 0)
             $batchId = $raceId . '-' . $diff . '-'
                      . date('YmdHis') . '-' . substr(bin2hex(random_bytes(4)), 0, 8);
 
-            \Illuminate\Support\Facades\DB::table('baganriki_acquisition_batches')->insert([
+            \Illuminate\Support\Facades\DB::table('t_horse_odds_finder_acquisition_batches')->insert([
                 'race_id'              => $raceId,
                 'slot'                 => $diff,
                 'batch_id'             => $batchId,

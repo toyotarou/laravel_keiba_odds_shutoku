@@ -27,7 +27,7 @@ use Illuminate\Queue\InteractsWithQueue;
  *
  * ■ 凍結済み本文は触りません
  *   input_json_1st / input_json_2nd には書きません。
- *   取消は baganriki_live_states 側で表します（既存の作りのままです）。
+ *   取消は t_horse_odds_finder_live_states 側で表します（既存の作りのままです）。
  *
  * ■ 期限は前倒しだけです
  *   live_close は「締切の前倒し。延長はしない」列です（表の注記のとおり）。
@@ -65,7 +65,7 @@ class PredictionUpdateRaceLiveJob extends PredictionJob implements ShouldQueue
 
         if (!self::enabled()) { return; }
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $this->snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $this->snapshotId)->first();
         if ($snap === null) { return; }
         $raceId = (string) $snap->race_id;
 
@@ -74,7 +74,7 @@ class PredictionUpdateRaceLiveJob extends PredictionJob implements ShouldQueue
             return;
         }
 
-        $before = \DB::table('baganriki_live_states')
+        $before = \DB::table('t_horse_odds_finder_live_states')
                     ->where('snapshot_id', $this->snapshotId)->first();
         $dlBefore = $W::deadlines($snap, $before);
 
@@ -89,7 +89,7 @@ class PredictionUpdateRaceLiveJob extends PredictionJob implements ShouldQueue
             ]);
         }
 
-        $after = \DB::table('baganriki_live_states')
+        $after = \DB::table('t_horse_odds_finder_live_states')
                    ->where('snapshot_id', $this->snapshotId)->first();
         $dlAfter = $W::deadlines($snap, $after);
 

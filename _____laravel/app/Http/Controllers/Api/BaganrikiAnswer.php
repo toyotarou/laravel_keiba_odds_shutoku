@@ -24,7 +24,7 @@ final class BaganrikiAnswer
     {
         try {
             foreach (['1st', '2nd'] as $role) {
-                $atts = \DB::table('baganriki_ai_attempts')->where('snapshot_id', $snapshotId)
+                $atts = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $snapshotId)
                           ->where('role', $role)->get(['status']);
                 if ($atts->isEmpty()) { return false; }
                 $received = false;
@@ -33,7 +33,7 @@ final class BaganrikiAnswer
                     if ($a->status === BaganrikiWorker::RECEIVED) { $received = true; }
                 }
                 if ($received) {
-                    $settled = \DB::table('baganriki_audit_events')->where('snapshot_id', $snapshotId)
+                    $settled = \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $snapshotId)
                                  ->where('kind', 'R122_ROLE_SETTLED')
                                  ->where('diagnostics', 'like', '%"role":"' . $role . '"%')
                                  ->orderByDesc('id')->first(['diagnostics']);

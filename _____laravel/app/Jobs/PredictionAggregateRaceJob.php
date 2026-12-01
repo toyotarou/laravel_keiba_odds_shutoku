@@ -76,7 +76,7 @@ class PredictionAggregateRaceJob extends PredictionJob implements ShouldQueue
 
         if (!self::enabled()) { return; }
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $this->snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $this->snapshotId)->first();
         if ($snap === null) {
             $this->note('凍結入力がありません', ['snapshot_id' => $this->snapshotId]);
             return;
@@ -95,10 +95,10 @@ class PredictionAggregateRaceJob extends PredictionJob implements ShouldQueue
         // ── ① いまの採否の状況を記録します（なるが追えるように）────────
         $state = [];
         foreach (['1st', '2nd'] as $role) {
-            $f = \DB::table('baganriki_ai_attempts')
+            $f = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('snapshot_id', $this->snapshotId)->where('role', $role)
                    ->where('attempt_no', $W::FIRST)->first();
-            $x = \DB::table('baganriki_ai_attempts')
+            $x = \DB::table('t_horse_odds_finder_ai_attempts')
                    ->where('snapshot_id', $this->snapshotId)->where('role', $role)
                    ->where('attempt_no', $W::FIX)->first();
             $sv = $A::roleSettled($this->snapshotId, $role);

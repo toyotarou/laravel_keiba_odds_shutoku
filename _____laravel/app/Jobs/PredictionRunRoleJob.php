@@ -86,7 +86,7 @@ class PredictionRunRoleJob extends PredictionJob implements ShouldQueue
             return;
         }
 
-        $snap = \DB::table('baganriki_snapshots')->where('id', $this->snapshotId)->first();
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $this->snapshotId)->first();
         if ($snap === null) {
             $this->note('凍結入力がありません', ['snapshot_id' => $this->snapshotId]);
             return;
@@ -116,7 +116,7 @@ class PredictionRunRoleJob extends PredictionJob implements ShouldQueue
         }
 
         // ── ③ 応答期限までの残りを見ます ───────────────────────────
-        $live = \DB::table('baganriki_live_states')
+        $live = \DB::table('t_horse_odds_finder_live_states')
                   ->where('snapshot_id', $this->snapshotId)->first();
         $dl = $W::deadlines($snap, $live);
         if (!$dl['ok'] || $dl['reply'] === null) {
@@ -163,7 +163,7 @@ class PredictionRunRoleJob extends PredictionJob implements ShouldQueue
         $W = \App\Http\Controllers\Api\BaganrikiWorker::class;
         $st = null;
         try {
-            $st = (string) \DB::table('baganriki_ai_attempts')
+            $st = (string) \DB::table('t_horse_odds_finder_ai_attempts')
                     ->where('snapshot_id', $this->snapshotId)
                     ->where('role', $this->role)
                     ->where('attempt_no', $W::FIRST)->value('status');

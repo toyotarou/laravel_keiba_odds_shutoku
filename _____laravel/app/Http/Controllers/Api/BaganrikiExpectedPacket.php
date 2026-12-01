@@ -18,6 +18,20 @@ final class BaganrikiExpectedPacket
     public const ENGINE = 'baganriki-expected-impl-v0.1.4';
     private const CLASSES = ['NEW','MAIDEN','C1','C2','C3','OP','L','G1','G2','G3'];
 
+    /**
+     * @ANCHOR-20261130-EXPECTED-POOL-MEMO  過去レースの下ごしらえ（prepare）の結果を、その日のうちは使い回すための受け渡し口（豊田さん 11/29「コードの直しで軽くする」）
+     *   過去730日の全レース（約7千）を、凍結のたびに1レースずつ prepare していたのが E5 の計算の重さの大部分。
+     *   prepare の結果は「過去レースの記録」と「対象日」だけで決まり、今のレースには左右されないので、その日のうちは同じになる。
+     *   ・index … レースごとに「外した理由（ex）」か「芝ダ|種別|頭数 の組（g）」。小さいので全部持つ。
+     *   ・組ごとの中身 … 今のレースと同じ組の過去レースの prepare 結果だけを読む（全部は読まないので、メモリが増えない）。
+     *   使い回しが無い・読めない・日付が違うときは、今までどおりその場で prepare します。結果（外した数・比べる集団・E5）は1つも変わりません。
+     *   呼び出し側（AiController）が null 以外を入れたときだけ使います。本番以外の呼び出しには影響しません。
+     *   $historyMemo = ['day' => 'Y-m-d', 'index' => array|null, 'load_group' => \Closure(string $g): ?array]
+     *   $historyMemoOut … build のあとに、増えた分（index 全体と、今の組の中身）を呼び出し側が保存するために返す
+     */
+    public static ?array $historyMemo = null;
+    public static ?array $historyMemoOut = null;
+
     private static function need(bool $ok, string $why): void
     {
         if (!$ok) throw new \InvalidArgumentException($why);
@@ -222,6 +236,13 @@ final class BaganrikiExpectedPacket
             'order'=>$order,'early'=>$early,'ambiguous_21'=>array_keys($ambiguous),'early_issue'=>$earlyIssue,'finish'=>$finish,'freeze'=>$freeze,'complete'=>$all,'finite_six'=>$finiteSix];
     }
 
+    /** @ANCHOR-20261130-EXPECTED-POOL-MEMO  芝ダ|種別|頭数 の組の名前。文字列か null 以外が来たら、どの組とも一致しない名前にする（今までの === の比べ方と同じ結果にするため） */
+    private static function memoGroupKey(mixed $surface, mixed $raceType, int $n): string
+    {
+        if (($surface!==null && !is_string($surface)) || ($raceType!==null && !is_string($raceType))) return "\0OTHER|".md5(serialize([$surface,$raceType,$n]));
+        return ($surface===null ? "\0NULL" : $surface).'|'.($raceType===null ? "\0NULL" : $raceType).'|'.$n;
+    }
+
     private static function nullRow(int $no, ?int $rank, string $status, string $why): array
     {
         return ['horse_no'=>$no,'formula_rank'=>$rank,'status'=>$status,'basis'=>'UNAVAILABLE',
@@ -263,6 +284,12 @@ final class BaganrikiExpectedPacket
                 $visible['r:'.$id][]=$r;
             } catch (\Throwable $e) { $why=$e->getMessage(); $excluded[$why]=($excluded[$why]??0)+1; }
         }
+        // @ANCHOR-20261130-EXPECTED-POOL-MEMO  使い回しの準備（日付が合うときだけ）
+        $memo=(is_array(self::$historyMemo) && (self::$historyMemo['day']??null)===$day->format('Y-m-d')) ? self::$historyMemo : null;
+        $memoIndex=is_array($memo['index']??null) ? $memo['index'] : [];
+        $memoIndexChanged=false;
+        $curGroup=self::memoGroupKey($c['features']['surface'],'FLAT',count($c['roster']));
+        $memoGroup=null; $memoGroupChanged=false;
         foreach ($visible as $key=>$versions) {
             if (count($versions)>1) {
                 $excluded['DUPLICATE_HISTORY_ID']=($excluded['DUPLICATE_HISTORY_ID']??0)+count($versions);
@@ -270,12 +297,58 @@ final class BaganrikiExpectedPacket
             }
             $r=$versions[0];
             try {
-                self::need(($r['jurisdiction']??null)==='JRA','INVALID_HISTORY_SCOPE');
-                $post=self::instant($r['post_at']??null);
-                self::need(self::instant($r['result_available_at'])>=$post,'HISTORY_AVAILABILITY');
-                $raceDay=$post->setTimezone($day->getTimezone())->setTime(0,0);
-                self::need($raceDay<$day && $raceDay>=$day->modify('-730 days'),'HISTORY_DATE');
-                $h=self::prepare($r,true);
+                // self::need(($r['jurisdiction']??null)==='JRA','INVALID_HISTORY_SCOPE');
+                // $post=self::instant($r['post_at']??null);
+                // self::need(self::instant($r['result_available_at'])>=$post,'HISTORY_AVAILABILITY');
+                // $raceDay=$post->setTimezone($day->getTimezone())->setTime(0,0);
+                // self::need($raceDay<$day && $raceDay>=$day->modify('-730 days'),'HISTORY_DATE');
+                // $h=self::prepare($r,true);
+                // self::need($h['features']['surface']===$c['features']['surface'] && $h['features']['race_type']==='FLAT' && count($h['roster'])===count($c['roster']),'HISTORY_SCOPE');   // 旧（20261130 まで：毎回 全レースを prepare）
+                // @ANCHOR-20261130-EXPECTED-POOL-MEMO  上の5つの確かめと prepare は、その日のうちは結果が同じなので、使い回しがあればそれを使う
+                $h=null;
+                $ix=$memo!==null ? ($memoIndex[$key]??null) : null;
+                if (is_array($ix) && array_key_exists('ex',$ix)) {
+                    // 前に外れた過去レース：同じ理由で外す
+                    throw new \InvalidArgumentException((string) $ix['ex']);
+                }
+                if (is_array($ix) && array_key_exists('g',$ix) && $ix['g']!==$curGroup) {
+                    // 下ごしらえは通るが、芝ダ・種別・頭数が今のレースと違う：今までと同じく HISTORY_SCOPE で外す
+                    throw new \InvalidArgumentException('HISTORY_SCOPE');
+                }
+                if (is_array($ix) && ($ix['g']??null)===$curGroup) {
+                    if ($memoGroup===null) {
+                        $loaded=null;
+                        try { $loaded=($memo['load_group']??null) instanceof \Closure ? ($memo['load_group'])($curGroup) : null; } catch (\Throwable $e2) { $loaded=null; }
+                        $memoGroup=is_array($loaded) ? $loaded : [];
+                    }
+                    $h=$memoGroup[$key]??null;
+                }
+                if ($h===null) {
+                    // 使い回しが無いとき：今までと同じ確かめと prepare をその場で行い、結果を使い回しに足す
+                    try {
+                        self::need(($r['jurisdiction']??null)==='JRA','INVALID_HISTORY_SCOPE');
+                        $post=self::instant($r['post_at']??null);
+                        self::need(self::instant($r['result_available_at'])>=$post,'HISTORY_AVAILABILITY');
+                        $raceDay=$post->setTimezone($day->getTimezone())->setTime(0,0);
+                        self::need($raceDay<$day && $raceDay>=$day->modify('-730 days'),'HISTORY_DATE');
+                        $h=self::prepare($r,true);
+                    } catch (\Throwable $e1) {
+                        if ($memo!==null) { $memoIndex[$key]=['ex'=>$e1->getMessage()]; $memoIndexChanged=true; }
+                        throw $e1;
+                    }
+                    if ($memo!==null) {
+                        $g=self::memoGroupKey($h['features']['surface'],$h['features']['race_type'],count($h['roster']));
+                        if (($memoIndex[$key]['g']??null)!==$g) { $memoIndex[$key]=['g'=>$g]; $memoIndexChanged=true; }
+                        if ($g===$curGroup) {
+                            if ($memoGroup===null) {
+                                $loaded=null;
+                                try { $loaded=($memo['load_group']??null) instanceof \Closure ? ($memo['load_group'])($curGroup) : null; } catch (\Throwable $e2) { $loaded=null; }
+                                $memoGroup=is_array($loaded) ? $loaded : [];
+                            }
+                            $memoGroup[$key]=$h; $memoGroupChanged=true;
+                        }
+                    }
+                }
                 self::need($h['features']['surface']===$c['features']['surface'] && $h['features']['race_type']==='FLAT' && count($h['roster'])===count($c['roster']),'HISTORY_SCOPE');
                 $pool[$key]=$h;
                 $hashes[$key]=$h['source_hash'];
@@ -284,6 +357,13 @@ final class BaganrikiExpectedPacket
                     'ambiguous_odds21_horse_nos'=>$h['ambiguous_21'],'odds21_batch_issue'=>$h['early_issue']];
             } catch (\Throwable $e) { $why=$e->getMessage(); $excluded[$why]=($excluded[$why]??0)+1; }
         }
+        // @ANCHOR-20261130-EXPECTED-POOL-MEMO  増えた使い回しを呼び出し側へ返す（保存は呼び出し側）
+        self::$historyMemoOut=$memo===null ? null : [
+            'day'=>$day->format('Y-m-d'),
+            'index'=>$memoIndexChanged ? $memoIndex : null,
+            'group_key'=>$curGroup,
+            'group'=>$memoGroupChanged ? $memoGroup : null,
+        ];
         ksort($pool,SORT_STRING); ksort($hashes,SORT_STRING); ksort($partial,SORT_STRING); ksort($excluded,SORT_STRING);
         $historyHash=$history===null?null:hash('sha256',json_encode($hashes,JSON_THROW_ON_ERROR));
         $scope=($current['jurisdiction']??null)==='JRA' && $c['features']['race_type']==='FLAT' && in_array($c['features']['surface'],['TURF','DIRT'],true);

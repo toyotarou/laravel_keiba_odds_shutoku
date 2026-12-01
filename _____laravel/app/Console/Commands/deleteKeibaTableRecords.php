@@ -79,8 +79,12 @@ class DeleteKeibaTableRecords extends Command
         DB::statement('TRUNCATE TABLE t_horse_odds_finder_push_send_logs');
         $this->info('t_horse_odds_finder_push_send_logs をtruncateしました。');
         
-        DB::statement('TRUNCATE TABLE t_horse_odds_finder_forecast_from_last_race');
-        $this->info('t_horse_odds_finder_forecast_from_last_race をtruncateしました。');
+        // @ANCHOR-20261201-UNUSED-TABLES  豊田さん 12/1「動かしてても意味ないんだろ？ じゃあ、止めようぜ」
+        //   書くだけで誰も読んでいなかった keiba:summaryForecastFromLastRace（毎朝7:30）を cron で止め、
+        //   テーブルの名前を x_____t_horse_odds_finder_forecast_from_last_race に変えたので、ここで空にしない
+        //   （名前を変えた後に TRUNCATE すると、表が無いエラーで土曜の洗い替えが途中で止まるため）。
+        // DB::statement('TRUNCATE TABLE t_horse_odds_finder_forecast_from_last_race');
+        // $this->info('t_horse_odds_finder_forecast_from_last_race をtruncateしました。');
         
         if (date('N') === '6') {
             DB::statement('TRUNCATE TABLE t_horse_odds_finder_popularity_rank_median');

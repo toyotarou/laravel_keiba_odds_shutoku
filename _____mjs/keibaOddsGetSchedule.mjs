@@ -463,8 +463,15 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
                        : '内')
                     : null;
 
+                // @ANCHOR-20261130-RACE-CONDITION  なるさん 11/28 指摘①：特別戦（〇〇特別・〇〇ステークス）でもクラスが分かるように、
+                //   ページの文字からレースの条件（例「3歳以上2勝クラス」「2歳未勝利」「3歳以上オープン」）を読む。
+                //   レース名からはクラスが分からないため、E5 の計算で特別戦が「条件不足」になっていた。読めなければ null。
+                const condMatch = pageText.match(/(\d歳(?:以上)?)\s*(新馬|未勝利|[1-3１-３]勝クラス|オープン)/);
+                const race_condition = condMatch ? (condMatch[1] + condMatch[2]).replace(/[１-３]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)) : null;
+
                 const table = document.querySelector('table.tanpuku');
-                if (!table) return { list: [], course, dist, inner_outer };
+                // if (!table) return { list: [], course, dist, inner_outer };   // 旧（20261130 まで）
+                if (!table) return { list: [], course, dist, inner_outer, race_condition };
 
                 const list = [];
                 let waku = 0; // 現在の枠番（前の行から引き継ぐ）
@@ -495,7 +502,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
                     });
                 });
 
-                return { list, course, dist, inner_outer };
+                // return { list, course, dist, inner_outer };   // 旧（20261130 まで）
+                return { list, course, dist, inner_outer, race_condition };   // @ANCHOR-20261130-RACE-CONDITION
             }, isInnerOuterBasho);
 
             const horses      = horseData.list;
@@ -523,6 +531,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
                 inner_outer: rInnerOuter,
                 num_horses:  horses.length,
                 grade:       ri.grade,
+                race_condition: horseData.race_condition ?? null,   // @ANCHOR-20261130-RACE-CONDITION
             });
 
             // horses テーブル用データを追加（馬ごとに1レコード）

@@ -97,7 +97,7 @@ class PredictionFreezeRaceJob extends PredictionJob implements ShouldQueue
         $ctrl = app($A);
 
         // ── ① すでに凍結済みなら作り直しません ──────────────────────
-        $snap = \DB::table('baganriki_snapshots')
+        $snap = \DB::table('t_horse_odds_finder_snapshots')
                   ->where('race_id', $raceId)->where('generation', 0)->first();
 
         if ($snap === null) {
@@ -113,7 +113,7 @@ class PredictionFreezeRaceJob extends PredictionJob implements ShouldQueue
                 'reason'  => $fz['reason'] ?? null,
             ]);
             if (!($fz['ok'] ?? false)) { return; }
-            $snap = \DB::table('baganriki_snapshots')
+            $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('race_id', $raceId)->where('generation', 0)->first();
             if ($snap === null) { return; }
         }
@@ -133,10 +133,10 @@ class PredictionFreezeRaceJob extends PredictionJob implements ShouldQueue
 
         // ── ④ 1st と 2nd を独立に積みます ───────────────────────────
         //   片方の失敗がもう片方を止めません。
-        //   枠（baganriki_ai_attempts）は一意なので、画面側と同時に
+        //   枠（t_horse_odds_finder_ai_attempts）は一意なので、画面側と同時に
         //   動いても二重には送りません。
         foreach (['1st', '2nd'] as $role) {
-            $has = \DB::table('baganriki_ai_attempts')
+            $has = \DB::table('t_horse_odds_finder_ai_attempts')
                      ->where('snapshot_id', $sid)->where('role', $role)
                      ->where('attempt_no',
                          \App\Http\Controllers\Api\BaganrikiWorker::FIRST)->exists();
@@ -154,7 +154,7 @@ class PredictionFreezeRaceJob extends PredictionJob implements ShouldQueue
         //   受領時の起動は RunRoleJob の末尾で積みます。こちらは期限の側です。
         // @ANCHOR-20261023-NARU-DEADLINE  ④' で確保済み。ここは同じ期限なら何もしません
         $ed = $A::ensureDeadlineAggregation($sid);
-        $live = \DB::table('baganriki_live_states')
+        $live = \DB::table('t_horse_odds_finder_live_states')
                   ->where('snapshot_id', $sid)->first();
         $dl = \App\Http\Controllers\Api\BaganrikiWorker::deadlines($snap, $live);
         // 【旧】if ($dl['ok'] && $dl['reply'] !== null) { … 2本を積む … }

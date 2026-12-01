@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  *       特別戦の名前だけで分からないものは「判別不能」にします（推測しません）。
  *     ・6分前単勝人気：summary の記録は2026年6月6日から。仕様の「過去10年」には届かないので、実際の期間と件数を書きます。
  *       最終人気では埋めません。
- *     ・人気順位：凍結入力（baganriki_snapshots 世代0）があるレースはその順位を使い、振り直しません。
+ *     ・人気順位：凍結入力（t_horse_odds_finder_snapshots 世代0）があるレースはその順位を使い、振り直しません。
  *       凍結入力が無いレースは6分前単勝オッズの順で決め、同じオッズの馬がいて順位が決まらないものは欠測にします。
  *     ・④の複勝オッズ（t_horse_odds_finder_odds）は毎週土曜に消えるので、その週のうち（金曜まで）に実行します。
  *     ・今回のレースのクラス・芝ダ・距離は払戻の表から読むので、レースが終わった後に実行します（比較用の再現のため）。
@@ -184,7 +184,7 @@ trait PredictionUpperClassFactors
     {
         $s = DB::selectOne(
             "SELECT JSON_EXTRACT(common_json, '$.runners') r, JSON_EXTRACT(common_json, '$.N') n
-               FROM baganriki_snapshots WHERE race_id = ? AND generation = 0 ORDER BY id DESC LIMIT 1", [$raceId]);
+               FROM t_horse_odds_finder_snapshots WHERE race_id = ? AND generation = 0 ORDER BY id DESC LIMIT 1", [$raceId]);
         if ($s === null || $s->r === null) { return null; }
         $ranks = [];
         foreach ((array) json_decode((string) $s->r, true) as $r) {
