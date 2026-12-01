@@ -182,7 +182,7 @@ class AdminController extends Controller
      */
     public function getHorseOddsFinderLoginUsers()
     {
-        $result = DB::table('t_horse_odds_finder_login_users')->select('id', 'user_id', 'is_admin', 'is_delete')->get();
+        $result = DB::table('t_horse_odds_finder_login_users')->select('id', 'user_id', 'is_admin', 'is_delete', 'course', 'course_expires_at')->get();   // 20261201 course（コース）と course_expires_at（有効期限）も返す
         return response()->json(['data' => $result]);
     }
 
@@ -199,6 +199,9 @@ class AdminController extends Controller
         $isAdmin = $request->input('is_admin');
 
         DB::table('t_horse_odds_finder_login_users')->where('id', $id)->update(['is_admin' => $isAdmin]);
+
+        // 20261201 空の返事だとアプリ側が「予期せぬエラー」を出すため、成功を返す
+        return response()->json(['result' => 'ok']);
     }
 
     
@@ -217,6 +220,59 @@ class AdminController extends Controller
         $isDelete = $request->input('is_delete');
         
         DB::table('t_horse_odds_finder_login_users')->where('id', $id)->update(['is_delete' => $isDelete]);
+
+        // 20261201 空の返事だとアプリ側が「予期せぬエラー」を出すため、成功を返す
+        return response()->json(['result' => 'ok']);
+    }
+
+
+    /**
+     * @ANCHOR-20261201-COURSE-CHANGE  ユーザーのコース（3分け）を変更する（管理画面用・利用者リスト）
+     *
+     * course は standard / medium / premium / eternal のどれか。それ以外は変えずに success=false を返す。
+     * eternal（20261201 豊田さん）：premium と同じものが見られ、期限に関係なくずっと見られる（豊田さん・よっしーさん・2人が認めた人）。
+     *   朝に足した is_lifetime_premium の列は、この eternal に置き換えたので使わない。
+     * 有効期限（20261201 豊田さん）：course_expires_at に日付（YYYY-MM-DD）を渡すと、その日の 23:59:59 まで見られる期限にする。
+     *   空を渡すと期限なし（＝まだ払っていない）にする。eternal のときは期限に関係なく見られるので、期限の列は触らない。
+     *   形がおかしい日付は、何も変えずに success=false を返す。画面の出し分けはまだしない。
+     *
+     * @param  Request $request  id, course, course_expires_at（YYYY-MM-DD または空）
+     * @return \Illuminate\Http\JsonResponse  success / message
+     */
+    public function changeCourse(Request $request)
+    {
+        $id     = (int) $request->input('id');
+        $course = (string) $request->input('course');
+
+        if (!in_array($course, ['standard', 'medium', 'premium', 'eternal'], true)) {
+            return response()->json(['success' => false, 'message' => 'invalid_course']);
+        }
+
+        $exists = DB::table('t_horse_odds_finder_login_users')->where('id', $id)->exists();
+        if (!$exists) {
+            return response()->json(['success' => false, 'message' => 'not_found']);
+        }
+
+        $update = ['course' => $course];
+
+        if ($course !== 'eternal') {
+            $expiresDate = trim((string) $request->input('course_expires_at', ''));
+            if ($expiresDate === '') {
+                $update['course_expires_at'] = null;
+            } else {
+                $date = \DateTime::createFromFormat('Y-m-d', $expiresDate);
+                if ($date === false || $date->format('Y-m-d') !== $expiresDate) {
+                    return response()->json(['success' => false, 'message' => 'invalid_expires_at']);
+                }
+                $update['course_expires_at'] = $expiresDate . ' 23:59:59';
+            }
+        }
+
+        DB::table('t_horse_odds_finder_login_users')->where('id', $id)->update($update);
+
+        $courseExpiresAt = DB::table('t_horse_odds_finder_login_users')->where('id', $id)->value('course_expires_at');
+
+        return response()->json(['success' => true, 'course' => $course, 'course_expires_at' => $courseExpiresAt]);
     }
 
 
@@ -249,6 +305,9 @@ class AdminController extends Controller
         $isDelete = $request->input('is_delete');
         
         DB::table('t_horse_odds_finder_push_subscriptions')->where('id', $id)->update(['is_delete' => $isDelete]);
+
+        // 20261201 空の返事だとアプリ側が「予期せぬエラー」を出すため、成功を返す
+        return response()->json(['result' => 'ok']);
     }
 
 

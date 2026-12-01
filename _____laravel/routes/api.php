@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AnalysisController;
 use App\Http\Controllers\Api\AiController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\WebPushController;
+use App\Http\Controllers\Api\MediumCourseController;   // 20261201 medium の公開候補
 
 ////////////////////////////////////////////////////////////////////////////////////
 // AuthController — 認証
@@ -142,6 +143,8 @@ Route::get('getHorseOddsFinderExpectedValueScore', [AnalysisController::class, '
 
 // 指定レースのAI分析結果を返す（未分析時はClaude APIを呼び出してDBにキャッシュ）
 Route::get('getHorseOddsFinderAiAnalysis', [AiController::class, 'getHorseOddsFinderAiAnalysis']);
+// @ANCHOR-20261201-MEDIUM-SELECTION  medium の公開候補（v1.3.3・サーバで計算。AI は使わない）。保存済みを返し、無ければ凍結データから計算して保存する
+Route::get('getHorseOddsFinderMediumSelection', [MediumCourseController::class, 'getHorseOddsFinderMediumSelection']);
 // 2nd AI（DeepSeek）による分析意見を返す（未分析時はDeepSeek APIを呼び出してDBにキャッシュ）
 Route::get('getHorseOddsFinderSecondAiOpinion', [AiController::class, 'getHorseOddsFinderSecondAiOpinion']);
 // 馬柱力指数を返す
@@ -170,6 +173,7 @@ Route::get('getHorseOddsFinderAiAnalysisRecord2', [AiController::class, 'getHors
 //   getHorseOddsFinderLoginUsers            : ログインユーザー一覧
 //   changeAdmin                             : 管理者権限変更
 //   changeDelete                            : ユーザー論理削除
+//   changeCourse                            : コース（3分け）の変更（20261201）
 //   getHorseOddsFinderPushSubscriptions     : プッシュ通知サブスクリプション一覧
 //   changePushNotifierUserDelete            : プッシュ通知停止（論理削除）
 //   getHorseOddsFinderSummaryTableCount     : テーブル別レコード件数
@@ -182,6 +186,8 @@ Route::get('getHorseOddsFinderLoginUsers', [AdminController::class, 'getHorseOdd
 Route::post('changeAdmin', [AdminController::class, 'changeAdmin']);
 // ユーザーの削除フラグを変更する（管理画面用・論理削除）
 Route::post('changeDelete', [AdminController::class, 'changeDelete']);
+// @ANCHOR-20261201-COURSE-CHANGE  ユーザーのコース（standard / medium / premium / eternal）を変更する（管理画面用・利用者リスト）
+Route::post('changeCourse', [AdminController::class, 'changeCourse'])->middleware('throttle:30,1,member_admin');
 // @ANCHOR-20261201-MEMBER-NUMBER  会員番号の発行・パスワードを戻す・発行した会員番号の一覧（管理者の user_id とパスワードをサーバで確かめる）
 Route::post('issueMemberNumber', [AdminController::class, 'issueMemberNumber'])->middleware('throttle:30,1,member_admin');
 Route::post('resetMemberPassword', [AdminController::class, 'resetMemberPassword'])->middleware('throttle:30,1,member_admin');
