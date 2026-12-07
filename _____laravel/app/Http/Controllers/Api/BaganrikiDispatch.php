@@ -40,8 +40,15 @@ final class BaganrikiDispatch
             }
             $files=['prompt_'.$role.'.txt'];
             // 送信形式の説明（付録）。1st の SOURCE_DICT_V3 はよっしー11/9 A（名前で引ける圧縮形式）
-            if ($format==='SOURCE_TABLE_V1') $files[]='SOURCE_TABLE_V1_ADDENDUM_V2.txt';
-            if ($format==='SOURCE_DICT_V3') $files[]='SOURCE_DICT_V3_ADDENDUM_V1.txt';
+            // if ($format==='SOURCE_TABLE_V1') $files[]='SOURCE_TABLE_V1_ADDENDUM_V2.txt';
+            // if ($format==='SOURCE_DICT_V3') $files[]='SOURCE_DICT_V3_ADDENDUM_V1.txt';   // 旧（〜12/6：どの版も付録を後ろに足す）
+            // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿の本文は、送信形式の付録を本文の中に持っている。同じ付録を二重に足さない
+            //   （第24稿「各本文は圧縮形式の付録を内蔵する。送信時に同じ付録を二重に連結しない」）。それより前の版は今までどおり
+            // $embedded=($revision??($cfg['active_text_revision']??null))===BaganrikiCandidateSelection::TEXT_REVISION_SCORE7_YELLOW;   // 旧（〜12/7 午前）
+            // @ANCHOR-20261207-R24-TEXT-25  第24稿の本文版（_24・_25）はどれも付録を内蔵
+            $embedded=in_array(($revision??($cfg['active_text_revision']??null)),BaganrikiCandidateSelection::TEXT_REVISIONS_SCORE7_YELLOW,true);
+            if (!$embedded && $format==='SOURCE_TABLE_V1') $files[]='SOURCE_TABLE_V1_ADDENDUM_V2.txt';
+            if (!$embedded && $format==='SOURCE_DICT_V3') $files[]='SOURCE_DICT_V3_ADDENDUM_V1.txt';
             $parts=[];
             foreach ($files as $name) {
                 $body=is_readable($dir.$name)?file_get_contents($dir.$name):false;
@@ -83,18 +90,21 @@ final class BaganrikiDispatch
         static $cache=null;$cache??=new \WeakMap();
         if (isset($cache[$frozen][$format])) return $cache[$frozen][$format];
         [$packWire,$expandWire]=self::codec($format);
-        $tree=BaganrikiFrozenInput::checked($frozen);$packet=$tree['expected_v01'];$revision=$tree['prompt_text_revision']??null;
-        unset($tree['expected_v01'],$tree['prompt_text_revision']);
+        // @ANCHOR-20261206-R24-SCORE7-YELLOW  圧縮せずにそのまま送る資料の項目名は、版で決まる（第24稿は yellow_expected_v2、それより前は expected_v01）。
+        //   下の6行は、項目名を $packetKey に置き換えただけ（〜12/6 は 'expected_v01' と直に書いていた）
+        $tree=BaganrikiFrozenInput::checked($frozen);$packetKey=BaganrikiCandidateSelection::packetKey($tree['prompt_version']??null);
+        $packet=$tree[$packetKey];$revision=$tree['prompt_text_revision']??null;
+        unset($tree[$packetKey],$tree['prompt_text_revision']);
         $reference=$packWire($tree);
         self::need(($reference['ok']??false)===true && is_array($reference['wire']??null),'EXPECTED_WIRE_REFERENCE');
-        $wire=$reference['wire'];$wire['expected_v01']=$packet;
+        $wire=$reference['wire'];$wire[$packetKey]=$packet;
         if ($revision!==null) $wire['prompt_text_revision']=$revision;
         $bytes=$frozen->transportJson($wire);$decoded=BaganrikiJson::decode($bytes);
         self::need($decoded['ok'],'EXPECTED_WIRE_REFERENCE');
-        $transmitted=BaganrikiFrozenInput::typedValues($decoded);$expected=$transmitted['expected_v01'];
-        unset($transmitted['expected_v01'],$transmitted['prompt_text_revision']);
+        $transmitted=BaganrikiFrozenInput::typedValues($decoded);$expected=$transmitted[$packetKey];
+        unset($transmitted[$packetKey],$transmitted['prompt_text_revision']);
         $restored=$expandWire($transmitted);self::need(($restored['ok']??false)===true,'EXPECTED_WIRE_REFERENCE');
-        $full=$restored['input'];$full['expected_v01']=$expected;
+        $full=$restored['input'];$full[$packetKey]=$expected;
         if ($revision!==null) $full['prompt_text_revision']=$revision;
         $same=BaganrikiJson::sameJson($frozen->raw(),$frozen->transportJson($full),true);
         self::need($same['ok'] && $same['same'],'EXPECTED_WIRE_REFERENCE');
@@ -113,7 +123,7 @@ final class BaganrikiDispatch
             //   名前で引ける形は、戻すときに項目を作り直すので並びが変わります。よっしーの照合はバイト単位なので並びも合わせます。
             $sorted=static function(array $w){
                 // 詰めた側は一部を stdClass（JSON の {}）で作るので、戻す前に配列へそろえます（数値の BaganrikiDecimal はそのまま）
-                $w=self::plainArrays($w);
+                $w=BaganrikiPrompt::wireArrays($w);
                 $r=BaganrikiPrompt::expandWireDict3($w);
                 if (($r['ok']??false)===true && is_array($r['input']??null)) $r['input']=self::sortKeys($r['input']);
                 return $r;
@@ -122,15 +132,6 @@ final class BaganrikiDispatch
         }
         self::need($format==='SOURCE_TABLE_V1','EXPECTED_DISPATCH_FORMAT');
         return [static fn(array $t)=>BaganrikiPrompt::compactWire($t), static fn(array $w)=>BaganrikiPrompt::expandWire($w)];
-    }
-
-    /** stdClass を配列へ（入れ子も）。それ以外のオブジェクト（BaganrikiDecimal など）はそのまま */
-    private static function plainArrays(mixed $v):mixed
-    {
-        if ($v instanceof \stdClass) $v=(array)$v;
-        if (!is_array($v)) return $v;
-        foreach ($v as $k=>$c) $v[$k]=self::plainArrays($c);
-        return $v;
     }
 
     /** 連想配列の項目を名前順（文字列の順）に並べ直す。リスト（0,1,2…の配列）の順番はそのまま */

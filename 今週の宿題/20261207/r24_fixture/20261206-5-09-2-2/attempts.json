@@ -1,0 +1,22 @@
+[
+    {
+        "role": "1st",
+        "attempt_no": 0,
+        "status": "RECEIVED",
+        "complete": 1,
+        "reserved_at": "2026-12-06 10:04:47.177044",
+        "received_at": "2026-12-06 10:05:27.894671",
+        "response_hash": "57799b888f6828b5db1a058d583f8fde4f9da6c80e7ece072c89f26bb577d5ef",
+        "failure_reason": null
+    },
+    {
+        "role": "2nd",
+        "attempt_no": 0,
+        "status": "RECEIVED",
+        "complete": 1,
+        "reserved_at": "2026-12-06 10:05:00.088914",
+        "received_at": "2026-12-06 10:05:42.752588",
+        "response_hash": "b8578221979dbf717db6770d82a5f755d04692013b4410dcf220b3e7e6289af0",
+        "failure_reason": null
+    }
+]

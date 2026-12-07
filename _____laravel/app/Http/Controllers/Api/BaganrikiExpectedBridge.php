@@ -111,13 +111,15 @@ final class BaganrikiExpectedBridge
 
     public static function compact(array $full, callable $pack, callable $expand, callable $sameTree): array
     {
-        if (!isset($full['expected_v01']) || !BaganrikiCandidateSelection::isExpected($full['prompt_version']??null))
+        // @ANCHOR-20261206-R24-SCORE7-YELLOW  そのまま送る資料の項目名は版で決まる（第24稿は yellow_expected_v2）。〜12/6 は 'expected_v01' と直に書いていた
+        $packetKey=BaganrikiCandidateSelection::packetKey($full['prompt_version']??null);
+        if (!isset($full[$packetKey]) || !BaganrikiCandidateSelection::isExpected($full['prompt_version']??null))
             throw new \InvalidArgumentException('EXPECTED_SCORE_INPUT');
-        $rest=$full; $packet=$rest['expected_v01'];$revision=$rest['prompt_text_revision']??null;
-        unset($rest['expected_v01'],$rest['prompt_text_revision']);
+        $rest=$full; $packet=$rest[$packetKey];$revision=$rest['prompt_text_revision']??null;
+        unset($rest[$packetKey],$rest['prompt_text_revision']);
         $wire=$pack($rest);
-        if (!is_array($wire) || array_key_exists('expected_v01',$wire)) throw new \InvalidArgumentException('INVALID_CODEC_OUTPUT');
-        $wire['expected_v01']=$packet;
+        if (!is_array($wire) || array_key_exists('expected_v01',$wire) || array_key_exists('yellow_expected_v2',$wire)) throw new \InvalidArgumentException('INVALID_CODEC_OUTPUT');
+        $wire[$packetKey]=$packet;
         if ($revision!==null) $wire['prompt_text_revision']=$revision;
         $roundtrip=self::expand($wire,$expand);
         if ($sameTree($full,$roundtrip)!==true) {
@@ -187,12 +189,17 @@ final class BaganrikiExpectedBridge
 
     public static function expand(array $wire, callable $expand): array
     {
-        if (!isset($wire['expected_v01'])) throw new \InvalidArgumentException('MISSING_EXPECTED_PACKET');
-        $packet=$wire['expected_v01'];$revision=$wire['prompt_text_revision']??null;
-        unset($wire['expected_v01'],$wire['prompt_text_revision']);
+        // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿の入力は yellow_expected_v2 を持ち、expected_v01 を持たない（両方あるもの・版と合わないものは受け付けない）
+        //   〜12/6 は 'expected_v01' と直に書いていた。E5専用版・E3E5版の入力では、今までと同じ動き
+        $packetKey=(isset($wire['yellow_expected_v2']) && !array_key_exists('expected_v01',$wire)
+            && BaganrikiCandidateSelection::scoreYellow(BaganrikiCandidateSelection::VERSION_SCORE7_YELLOW)) ? 'yellow_expected_v2' : 'expected_v01';
+        if (!isset($wire[$packetKey]) || ($packetKey==='expected_v01' && array_key_exists('yellow_expected_v2',$wire))) throw new \InvalidArgumentException('MISSING_EXPECTED_PACKET');
+        $packet=$wire[$packetKey];$revision=$wire['prompt_text_revision']??null;
+        unset($wire[$packetKey],$wire['prompt_text_revision']);
         $tree=$expand($wire);
-        if (!is_array($tree) || array_key_exists('expected_v01',$tree)) throw new \InvalidArgumentException('INVALID_CODEC_OUTPUT');
-        $tree['expected_v01']=$packet;
+        if (!is_array($tree) || array_key_exists('expected_v01',$tree) || array_key_exists('yellow_expected_v2',$tree)) throw new \InvalidArgumentException('INVALID_CODEC_OUTPUT');
+        if (BaganrikiCandidateSelection::packetKey($tree['prompt_version']??null)!==$packetKey) throw new \InvalidArgumentException('MISSING_EXPECTED_PACKET');
+        $tree[$packetKey]=$packet;
         if ($revision!==null) $tree['prompt_text_revision']=$revision;
         return $tree;
     }

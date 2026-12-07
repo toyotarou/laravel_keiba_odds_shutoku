@@ -101,11 +101,17 @@ final class BaganrikiSendConfig
      *   3つとも1〜5の整数で読めたときだけ、画面の形（旧方式と同じ日本語のキー）で返します。
      *   1つでも欠ける・null・範囲外なら null（画面には出さない）。予想の採否には関わりません。
      */
-    public static function predictionMetricsFromRaw(string $raw): ?array
+    public static function predictionMetricsFromRaw(string $raw, array $expectedIdentity = [], ?bool &$sourceMatches = null): ?array
     {
+        $sourceMatches = false;
         try {
             $ex = BaganrikiResponse::extract($raw);
-            if (!($ex['ok'] ?? false) || !is_array($ex['json']['race_metrics'] ?? null)) { return null; }
+            if (!($ex['ok'] ?? false) || !is_array($ex['json'] ?? null)) { return null; }
+            foreach ($expectedIdentity as $field => $expected) {
+                if (array_key_exists($field, $ex['json']) && $ex['json'][$field] !== $expected) { return null; }
+            }
+            $sourceMatches = true;
+            if (!is_array($ex['json']['race_metrics'] ?? null)) { return null; }
             $m = $ex['json']['race_metrics'];
             // @ANCHOR-20261110-PREDICTION-METRICS-UNCOMPUTED  よっしー11/9 2A「算出できない場合は数字を埋めず未算出」
             //   【旧】1つでも 1〜5 の整数でなければ、3つとも出しませんでした（return null）。

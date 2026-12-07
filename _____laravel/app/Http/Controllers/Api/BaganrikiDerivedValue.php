@@ -96,6 +96,8 @@ final class BaganrikiDerivedValue
         'EST_OPI_AVG_WIN_DIV_EST_FINAL'          => ['calc', 'HORSE', 'div2'],
         'SummaryOddsGapRecoveryRate'             => ['stat', 'COHORT', null],
         'SummarySimilarRaceStats'                => ['stat', 'COHORT', null],
+        // @ANCHOR-20261207-R24-SIMILAR-6MIN  第24稿だけで使う、6分前の人気で作り直した類似条件の成績（AiController::yellowSimilarStats）
+        'SIMILAR_STATS_BY_WIN_ODDS_RANK_6MIN_BEFORE_POST' => ['stat', 'COHORT', null],
         'PAST_RUNS_SUMMARY'                      => ['stat', null, null],
     ];
 

@@ -1,0 +1,1203 @@
+{
+  "1068": {
+    "input": {
+      "race_id": "20261108-5-08-2-2",
+      "N": 13,
+      "runners": [
+        {
+          "band": "A",
+          "horse_no": 1,
+          "win_rank": 1
+        },
+        {
+          "band": "A",
+          "horse_no": 7,
+          "win_rank": 2
+        },
+        {
+          "band": "A",
+          "horse_no": 8,
+          "win_rank": 3
+        },
+        {
+          "band": "A",
+          "horse_no": 4,
+          "win_rank": 4
+        },
+        {
+          "band": "A",
+          "horse_no": 12,
+          "win_rank": 5
+        },
+        {
+          "band": "A",
+          "horse_no": 5,
+          "win_rank": 6
+        },
+        {
+          "band": "B",
+          "horse_no": 11,
+          "win_rank": 7
+        },
+        {
+          "band": "B",
+          "horse_no": 6,
+          "win_rank": 8
+        },
+        {
+          "band": "B",
+          "horse_no": 2,
+          "win_rank": 9
+        },
+        {
+          "band": "B",
+          "horse_no": 13,
+          "win_rank": 10
+        },
+        {
+          "band": "D",
+          "horse_no": 3,
+          "win_rank": 11
+        },
+        {
+          "band": "D",
+          "horse_no": 10,
+          "win_rank": 12
+        },
+        {
+          "band": "D",
+          "horse_no": 9,
+          "win_rank": 13
+        }
+      ],
+      "schema_version": "baganriki-v041-r12-2-w2-e35-r15",
+      "prompt_version": "baganriki-v041-r12-2-w2-e35-r15-20261104",
+      "source_registry": {
+        "g1_7_place_ratio_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:29:13.996527+09:00",
+          "computed_at": "2026-11-08T10:30:00+09:00",
+          "dependency_key": "g1_7_place_ratio_6",
+          "dependency_role": "SIGNAL",
+          "field": "fixed_gap_place_ratio",
+          "formula_id": "ratio_12dp",
+          "formula_version": "1",
+          "horse_nos": [
+            1,
+            7
+          ],
+          "observed_at": "2026-11-08T10:29:13.972379+09:00",
+          "parents": [
+            "h1_place_min_6",
+            "h7_place_min_6"
+          ],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "PAIR",
+          "slot_offset": 6,
+          "source_kind": "DERIVED",
+          "source_ref": "g1_7_place_ratio_6",
+          "unit": "ratio",
+          "value": 1.2
+        },
+        "g1_7_win_ratio_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:29:13.996527+09:00",
+          "computed_at": "2026-11-08T10:30:00+09:00",
+          "dependency_key": "g1_7_win_ratio_6",
+          "dependency_role": "SIGNAL",
+          "field": "fixed_gap_win_ratio",
+          "formula_id": "ratio_12dp",
+          "formula_version": "1",
+          "horse_nos": [
+            1,
+            7
+          ],
+          "observed_at": "2026-11-08T10:29:13.972379+09:00",
+          "parents": [
+            "h1_win_odds_6",
+            "h7_win_odds_6"
+          ],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "PAIR",
+          "slot_offset": 6,
+          "source_kind": "DERIVED",
+          "source_ref": "g1_7_win_ratio_6",
+          "unit": "ratio",
+          "value": 6.909090909091
+        },
+        "h1_past_finish_1": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-07T22:11:01+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_past_1",
+          "dependency_role": "SIGNAL",
+          "field": "past_finish_1",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-11-07T22:11:01+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": null,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_past_finish_1",
+          "unit": "rank",
+          "value": 2
+        },
+        "h1_past_finish_2": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-10-24T22:11:01+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_past_2",
+          "dependency_role": "SIGNAL",
+          "field": "past_finish_2",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-10-24T22:11:01+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": null,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_past_finish_2",
+          "unit": "rank",
+          "value": 2
+        },
+        "h1_past_finish_3": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-08-08T22:01:32+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_past_3",
+          "dependency_role": "SIGNAL",
+          "field": "past_finish_3",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-08-08T22:01:32+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": null,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_past_finish_3",
+          "unit": "rank",
+          "value": 5
+        },
+        "h1_place_max_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:29:13.996527+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_place_max",
+          "dependency_role": "SIGNAL",
+          "field": "place_max",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-11-08T10:29:13.972379+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_place_max_6",
+          "unit": "odds",
+          "value": 1.0
+        },
+        "h1_place_min_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:29:13.996527+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_place_min",
+          "dependency_role": "SIGNAL",
+          "field": "place_min",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-11-08T10:29:13.972379+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_place_min_6",
+          "unit": "odds",
+          "value": 1.0
+        },
+        "h1_win_odds_21": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:14:15.580707+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_win_odds",
+          "dependency_role": "SIGNAL",
+          "field": "win_odds",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-11-08T10:14:15.543151+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 21,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_win_odds_21",
+          "unit": "odds",
+          "value": 1.1
+        },
+        "h1_win_odds_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:29:13.996527+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_win_odds",
+          "dependency_role": "SIGNAL",
+          "field": "win_odds",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-11-08T10:29:13.972379+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_win_odds_6",
+          "unit": "odds",
+          "value": 1.1
+        },
+        "h7_place_min_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:29:13.996527+09:00",
+          "computed_at": null,
+          "dependency_key": "h7_place_min",
+          "dependency_role": "SIGNAL",
+          "field": "place_min",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            7
+          ],
+          "observed_at": "2026-11-08T10:29:13.972379+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h7_place_min_6",
+          "unit": "odds",
+          "value": 1.2
+        },
+        "h7_win_odds_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:29:13.996527+09:00",
+          "computed_at": null,
+          "dependency_key": "h7_win_odds",
+          "dependency_role": "SIGNAL",
+          "field": "win_odds",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            7
+          ],
+          "observed_at": "2026-11-08T10:29:13.972379+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h7_win_odds_6",
+          "unit": "odds",
+          "value": 7.6
+        },
+        "g1_7_win_ratio_9": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:26:16.244365+09:00",
+          "computed_at": "2026-11-08T10:30:00+09:00",
+          "dependency_key": "g1_7_win_ratio_9",
+          "dependency_role": "SIGNAL",
+          "field": "fixed_gap_win_ratio",
+          "formula_id": "ratio_12dp",
+          "formula_version": "1",
+          "horse_nos": [
+            1,
+            7
+          ],
+          "observed_at": "2026-11-08T10:26:16.159865+09:00",
+          "parents": [
+            "h1_win_odds_9",
+            "h7_win_odds_9"
+          ],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "PAIR",
+          "slot_offset": 9,
+          "source_kind": "DERIVED",
+          "source_ref": "g1_7_win_ratio_9",
+          "unit": "ratio",
+          "value": 6.818181818182
+        },
+        "g1_7_place_ratio_9": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:26:16.244365+09:00",
+          "computed_at": "2026-11-08T10:30:00+09:00",
+          "dependency_key": "g1_7_place_ratio_9",
+          "dependency_role": "SIGNAL",
+          "field": "fixed_gap_place_ratio",
+          "formula_id": "ratio_12dp",
+          "formula_version": "1",
+          "horse_nos": [
+            1,
+            7
+          ],
+          "observed_at": "2026-11-08T10:26:16.159865+09:00",
+          "parents": [
+            "h1_place_min_9",
+            "h7_place_min_9"
+          ],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "PAIR",
+          "slot_offset": 9,
+          "source_kind": "DERIVED",
+          "source_ref": "g1_7_place_ratio_9",
+          "unit": "ratio",
+          "value": 1.2
+        },
+        "h1_win_odds_9": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:26:16.244365+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_win_odds",
+          "dependency_role": "SIGNAL",
+          "field": "win_odds",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-11-08T10:26:16.159865+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 9,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_win_odds_9",
+          "unit": "odds",
+          "value": 1.1
+        },
+        "h7_win_odds_9": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:26:16.244365+09:00",
+          "computed_at": null,
+          "dependency_key": "h7_win_odds",
+          "dependency_role": "SIGNAL",
+          "field": "win_odds",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            7
+          ],
+          "observed_at": "2026-11-08T10:26:16.159865+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 9,
+          "source_kind": "OBSERVED",
+          "source_ref": "h7_win_odds_9",
+          "unit": "odds",
+          "value": 7.5
+        },
+        "h1_place_min_9": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:26:16.244365+09:00",
+          "computed_at": null,
+          "dependency_key": "h1_place_min",
+          "dependency_role": "SIGNAL",
+          "field": "place_min",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            1
+          ],
+          "observed_at": "2026-11-08T10:26:16.159865+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 9,
+          "source_kind": "OBSERVED",
+          "source_ref": "h1_place_min_9",
+          "unit": "odds",
+          "value": 1.0
+        },
+        "h7_place_min_9": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T10:26:16.244365+09:00",
+          "computed_at": null,
+          "dependency_key": "h7_place_min",
+          "dependency_role": "SIGNAL",
+          "field": "place_min",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            7
+          ],
+          "observed_at": "2026-11-08T10:26:16.159865+09:00",
+          "parents": [],
+          "race_id": "20261108-5-08-2-2",
+          "scope": "HORSE",
+          "slot_offset": 9,
+          "source_kind": "OBSERVED",
+          "source_ref": "h7_place_min_9",
+          "unit": "odds",
+          "value": 1.2
+        }
+      },
+      "input_indices": {
+        "horse/1/past_finish_1/None": [
+          "h1_past_finish_1"
+        ],
+        "horse/1/past_finish_2/None": [
+          "h1_past_finish_2"
+        ],
+        "horse/1/past_finish_3/None": [
+          "h1_past_finish_3"
+        ],
+        "horse/1/place_max/6": [
+          "h1_place_max_6"
+        ],
+        "horse/1/place_min/6": [
+          "h1_place_min_6"
+        ],
+        "horse/1/win_odds/21": [
+          "h1_win_odds_21"
+        ],
+        "horse/1/win_odds/6": [
+          "h1_win_odds_6"
+        ],
+        "horse/7/place_min/6": [
+          "h7_place_min_6"
+        ],
+        "horse/7/win_odds/6": [
+          "h7_win_odds_6"
+        ],
+        "pair/1-7/fixed_gap_place_ratio/6": [
+          "g1_7_place_ratio_6"
+        ],
+        "pair/1-7/fixed_gap_win_ratio/6": [
+          "g1_7_win_ratio_6"
+        ],
+        "horse/1/place_min/9": [
+          "h1_place_min_9"
+        ],
+        "horse/1/win_odds/9": [
+          "h1_win_odds_9"
+        ],
+        "horse/7/place_min/9": [
+          "h7_place_min_9"
+        ],
+        "horse/7/win_odds/9": [
+          "h7_win_odds_9"
+        ],
+        "pair/1-7/fixed_gap_place_ratio/9": [
+          "g1_7_place_ratio_9"
+        ],
+        "pair/1-7/fixed_gap_win_ratio/9": [
+          "g1_7_win_ratio_9"
+        ]
+      },
+      "input_freeze_at": "2026-11-08T10:30:00+09:00",
+      "collection_audit": {
+        "21": {
+          "available_at": "2026-11-08T10:14:15.580707+09:00",
+          "batch_id": "20261108-5-08-2-2-21-20261108101415-30986d09",
+          "payload_hash": "b3aa91398b1c3fba9db495eb4657d0eadf5ec1f1b3532ab9e3644ed4bee22ed8",
+          "request_started_at": "2026-11-08T10:14:03.057178+09:00",
+          "response_received_at": "2026-11-08T10:14:15.543151+09:00",
+          "slot_scheduled_at": "2026-11-08T10:14:00+09:00",
+          "source_updated_at": null,
+          "status": "ADOPTED"
+        },
+        "6": {
+          "available_at": "2026-11-08T10:29:13.996527+09:00",
+          "batch_id": "20261108-5-08-2-2-6-20261108102914-6d1b03c6",
+          "payload_hash": "eb6b21ba8b4be5a2cca368be9b18d866dd3d6eb7cefc0b263069e115ab217dd5",
+          "request_started_at": "2026-11-08T10:29:03.084175+09:00",
+          "response_received_at": "2026-11-08T10:29:13.972379+09:00",
+          "slot_scheduled_at": "2026-11-08T10:29:00+09:00",
+          "source_updated_at": null,
+          "status": "ADOPTED"
+        },
+        "9": {
+          "available_at": "2026-11-08T10:26:16.244365+09:00",
+          "batch_id": "20261108-5-08-2-2-9-20261108102616-e06b42e1",
+          "payload_hash": "d7bb7c739f3b9ec33c9be7a167c38e2b63cb6fb87475d1c8032a71b7d1d6403d",
+          "request_started_at": "2026-11-08T10:26:02.858567+09:00",
+          "response_received_at": "2026-11-08T10:26:16.159865+09:00",
+          "slot_scheduled_at": "2026-11-08T10:26:00+09:00",
+          "source_updated_at": null,
+          "status": "ADOPTED"
+        }
+      }
+    },
+    "publication": {
+      "id": 1068,
+      "publication_id": "pub-20261108-5-08-2-2-900-c2161217e685",
+      "snapshot_id": 4594,
+      "published_at": "2026-11-08 10:31:02.153465",
+      "publication_quota": {
+        "A": 3,
+        "B": 2,
+        "D": 0
+      },
+      "used_response_revision": 4
+    },
+    "candidate": {
+      "horse_no": 1,
+      "band": "A",
+      "score": 100,
+      "bonus": 0,
+      "both_public": true,
+      "bonus_proven": false,
+      "independent_groups": 2,
+      "public_proof_hash": null
+    },
+    "rank_source": {
+      "1st": {
+        "A": "EXPLICIT_FALLBACK",
+        "B": "NONE",
+        "D": "NONE"
+      },
+      "2nd": {
+        "A": "EXPLICIT_FALLBACK",
+        "B": "EXPLICIT_FALLBACK",
+        "D": "EXPLICIT_FALLBACK"
+      }
+    },
+    "role": "2nd",
+    "row": {
+      "horse_no": 1,
+      "band": "A",
+      "family_review": {
+        "market": {
+          "status": "NO_SUPPORT",
+          "source_refs": [
+            "h1_win_odds_12",
+            "h1_win_odds_6"
+          ],
+          "evidence_ids": [],
+          "reason": "単勝1.1倍で比較変動なし。"
+        },
+        "ability": {
+          "status": "SUPPORTED",
+          "source_refs": [
+            "h1_past_best_finish",
+            "h1_past_finish_1",
+            "h1_past_finish_2",
+            "h1_past_top3_rate"
+          ],
+          "evidence_ids": [
+            "e1_ability"
+          ],
+          "reason": "直近2走連続2着で能力上位。"
+        },
+        "gap": {
+          "status": "SUPPORTED",
+          "source_refs": [
+            "g1_7_win_ratio_6",
+            "g1_7_place_ratio_6"
+          ],
+          "evidence_ids": [
+            "e1_gap"
+          ],
+          "reason": "7番人気との単勝比6.91で上側優位。"
+        },
+        "win_place": {
+          "status": "NO_SUPPORT",
+          "source_refs": [
+            "h1_win_odds_6",
+            "h1_place_min_6"
+          ],
+          "evidence_ids": [],
+          "reason": "複勝1.0倍で単複差なし。"
+        },
+        "similar_value": {
+          "status": "DATA_MISSING",
+          "source_refs": [],
+          "evidence_ids": [],
+          "reason": "類似統計・OPIとも利用不可。"
+        }
+      },
+      "evidence": [
+        {
+          "evidence_id": "e1_gap",
+          "family": "gap",
+          "dependency_group": "gap_1_7",
+          "source_refs": [
+            "g1_7_win_ratio_6",
+            "g1_7_place_ratio_6"
+          ],
+          "facts": [
+            {
+              "source_ref": "g1_7_win_ratio_6",
+              "value": 6.909090909091
+            },
+            {
+              "source_ref": "g1_7_place_ratio_6",
+              "value": 1.2
+            }
+          ],
+          "observation": "7番人気との比6.91",
+          "interpretation": "単勝断層上側で優位。"
+        }
+      ]
+    }
+  },
+  "1077": {
+    "input": {
+      "race_id": "20261108-5-05-2-6",
+      "N": 15,
+      "runners": [
+        {
+          "band": "A",
+          "horse_no": 13,
+          "win_rank": 1
+        },
+        {
+          "band": "A",
+          "horse_no": 15,
+          "win_rank": 2
+        },
+        {
+          "band": "A",
+          "horse_no": 9,
+          "win_rank": 3
+        },
+        {
+          "band": "A",
+          "horse_no": 12,
+          "win_rank": 4
+        },
+        {
+          "band": "A",
+          "horse_no": 7,
+          "win_rank": 5
+        },
+        {
+          "band": "A",
+          "horse_no": 3,
+          "win_rank": 6
+        },
+        {
+          "band": "B",
+          "horse_no": 2,
+          "win_rank": 7
+        },
+        {
+          "band": "B",
+          "horse_no": 1,
+          "win_rank": 8
+        },
+        {
+          "band": "B",
+          "horse_no": 8,
+          "win_rank": 9
+        },
+        {
+          "band": "B",
+          "horse_no": 11,
+          "win_rank": 10
+        },
+        {
+          "band": "D",
+          "horse_no": 4,
+          "win_rank": 11
+        },
+        {
+          "band": "D",
+          "horse_no": 5,
+          "win_rank": 12
+        },
+        {
+          "band": "D",
+          "horse_no": 10,
+          "win_rank": 13
+        },
+        {
+          "band": "D",
+          "horse_no": 6,
+          "win_rank": 14
+        },
+        {
+          "band": "D",
+          "horse_no": 14,
+          "win_rank": 15
+        }
+      ],
+      "schema_version": "baganriki-v041-r12-2-w2-e35-r15",
+      "prompt_version": "baganriki-v041-r12-2-w2-e35-r15-20261104",
+      "source_registry": {
+        "g10_6_place_ratio_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T12:44:14.881199+09:00",
+          "computed_at": "2026-11-08T12:45:00+09:00",
+          "dependency_key": "g10_6_place_ratio_6",
+          "dependency_role": "SIGNAL",
+          "field": "fixed_gap_place_ratio",
+          "formula_id": "ratio_12dp",
+          "formula_version": "1",
+          "horse_nos": [
+            10,
+            6
+          ],
+          "observed_at": "2026-11-08T12:44:14.848388+09:00",
+          "parents": [
+            "h10_place_min_6",
+            "h6_place_min_6"
+          ],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "PAIR",
+          "slot_offset": 6,
+          "source_kind": "DERIVED",
+          "source_ref": "g10_6_place_ratio_6",
+          "unit": "ratio",
+          "value": 3.916666666667
+        },
+        "g10_6_win_ratio_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T12:44:14.881199+09:00",
+          "computed_at": "2026-11-08T12:45:00+09:00",
+          "dependency_key": "g10_6_win_ratio_6",
+          "dependency_role": "SIGNAL",
+          "field": "fixed_gap_win_ratio",
+          "formula_id": "ratio_12dp",
+          "formula_version": "1",
+          "horse_nos": [
+            10,
+            6
+          ],
+          "observed_at": "2026-11-08T12:44:14.848388+09:00",
+          "parents": [
+            "h10_win_odds_6",
+            "h6_win_odds_6"
+          ],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "PAIR",
+          "slot_offset": 6,
+          "source_kind": "DERIVED",
+          "source_ref": "g10_6_win_ratio_6",
+          "unit": "ratio",
+          "value": 4.337837837838
+        },
+        "h10_place_min_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T12:44:14.881199+09:00",
+          "computed_at": null,
+          "dependency_key": "h10_place_min",
+          "dependency_role": "SIGNAL",
+          "field": "place_min",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            10
+          ],
+          "observed_at": "2026-11-08T12:44:14.848388+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h10_place_min_6",
+          "unit": "odds",
+          "value": 12.0
+        },
+        "h10_win_odds_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T12:44:14.881199+09:00",
+          "computed_at": null,
+          "dependency_key": "h10_win_odds",
+          "dependency_role": "SIGNAL",
+          "field": "win_odds",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            10
+          ],
+          "observed_at": "2026-11-08T12:44:14.848388+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h10_win_odds_6",
+          "unit": "odds",
+          "value": 74.0
+        },
+        "h6_past_finish_1": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-07T22:10:34+09:00",
+          "computed_at": null,
+          "dependency_key": "h6_past_1",
+          "dependency_role": "SIGNAL",
+          "field": "past_finish_1",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            6
+          ],
+          "observed_at": "2026-11-07T22:10:34+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": null,
+          "source_kind": "OBSERVED",
+          "source_ref": "h6_past_finish_1",
+          "unit": "rank",
+          "value": 15
+        },
+        "h6_past_finish_2": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-10-17T22:10:35+09:00",
+          "computed_at": null,
+          "dependency_key": "h6_past_2",
+          "dependency_role": "SIGNAL",
+          "field": "past_finish_2",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            6
+          ],
+          "observed_at": "2026-10-17T22:10:35+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": null,
+          "source_kind": "OBSERVED",
+          "source_ref": "h6_past_finish_2",
+          "unit": "rank",
+          "value": 13
+        },
+        "h6_past_finish_3": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-09-25T22:10:34+09:00",
+          "computed_at": null,
+          "dependency_key": "h6_past_3",
+          "dependency_role": "SIGNAL",
+          "field": "past_finish_3",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            6
+          ],
+          "observed_at": "2026-09-25T22:10:34+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": null,
+          "source_kind": "OBSERVED",
+          "source_ref": "h6_past_finish_3",
+          "unit": "rank",
+          "value": 11
+        },
+        "h6_past_finish_5": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-09-25T22:10:34+09:00",
+          "computed_at": null,
+          "dependency_key": "h6_past_5",
+          "dependency_role": "SIGNAL",
+          "field": "past_finish_5",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            6
+          ],
+          "observed_at": "2026-09-25T22:10:34+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": null,
+          "source_kind": "OBSERVED",
+          "source_ref": "h6_past_finish_5",
+          "unit": "rank",
+          "value": 14
+        },
+        "h6_place_max_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T12:44:14.881199+09:00",
+          "computed_at": null,
+          "dependency_key": "h6_place_max",
+          "dependency_role": "SIGNAL",
+          "field": "place_max",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            6
+          ],
+          "observed_at": "2026-11-08T12:44:14.848388+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h6_place_max_6",
+          "unit": "odds",
+          "value": 78.4
+        },
+        "h6_place_min_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T12:44:14.881199+09:00",
+          "computed_at": null,
+          "dependency_key": "h6_place_min",
+          "dependency_role": "SIGNAL",
+          "field": "place_min",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            6
+          ],
+          "observed_at": "2026-11-08T12:44:14.848388+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h6_place_min_6",
+          "unit": "odds",
+          "value": 47.0
+        },
+        "h6_win_odds_21": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T12:29:14.483198+09:00",
+          "computed_at": null,
+          "dependency_key": "h6_win_odds",
+          "dependency_role": "SIGNAL",
+          "field": "win_odds",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            6
+          ],
+          "observed_at": "2026-11-08T12:29:14.463298+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": 21,
+          "source_kind": "OBSERVED",
+          "source_ref": "h6_win_odds_21",
+          "unit": "odds",
+          "value": 219.6
+        },
+        "h6_win_odds_6": {
+          "applicable_horse_nos": [],
+          "available_at": "2026-11-08T12:44:14.881199+09:00",
+          "computed_at": null,
+          "dependency_key": "h6_win_odds",
+          "dependency_role": "SIGNAL",
+          "field": "win_odds",
+          "formula_id": null,
+          "formula_version": null,
+          "horse_nos": [
+            6
+          ],
+          "observed_at": "2026-11-08T12:44:14.848388+09:00",
+          "parents": [],
+          "race_id": "20261108-5-05-2-6",
+          "scope": "HORSE",
+          "slot_offset": 6,
+          "source_kind": "OBSERVED",
+          "source_ref": "h6_win_odds_6",
+          "unit": "odds",
+          "value": 321.0
+        }
+      },
+      "input_indices": {
+        "horse/10/place_min/6": [
+          "h10_place_min_6"
+        ],
+        "horse/10/win_odds/6": [
+          "h10_win_odds_6"
+        ],
+        "horse/6/past_finish_1/None": [
+          "h6_past_finish_1"
+        ],
+        "horse/6/past_finish_2/None": [
+          "h6_past_finish_2"
+        ],
+        "horse/6/past_finish_3/None": [
+          "h6_past_finish_3"
+        ],
+        "horse/6/past_finish_5/None": [
+          "h6_past_finish_5"
+        ],
+        "horse/6/place_max/6": [
+          "h6_place_max_6"
+        ],
+        "horse/6/place_min/6": [
+          "h6_place_min_6"
+        ],
+        "horse/6/win_odds/21": [
+          "h6_win_odds_21"
+        ],
+        "horse/6/win_odds/6": [
+          "h6_win_odds_6"
+        ],
+        "pair/6-10/fixed_gap_place_ratio/6": [
+          "g10_6_place_ratio_6"
+        ],
+        "pair/6-10/fixed_gap_win_ratio/6": [
+          "g10_6_win_ratio_6"
+        ]
+      },
+      "input_freeze_at": "2026-11-08T12:45:00+09:00",
+      "collection_audit": {
+        "21": {
+          "available_at": "2026-11-08T12:29:14.483198+09:00",
+          "batch_id": "20261108-5-05-2-6-21-20261108122914-f530588a",
+          "payload_hash": "c8a42a5b1d519de6232d683091b5029198bb062e0f010de59eac106d3b0c9bf5",
+          "request_started_at": "2026-11-08T12:29:03.546162+09:00",
+          "response_received_at": "2026-11-08T12:29:14.463298+09:00",
+          "slot_scheduled_at": "2026-11-08T12:29:00+09:00",
+          "source_updated_at": null,
+          "status": "ADOPTED"
+        },
+        "6": {
+          "available_at": "2026-11-08T12:44:14.881199+09:00",
+          "batch_id": "20261108-5-05-2-6-6-20261108124415-40dc734b",
+          "payload_hash": "83494eacf7f8f61fc67c1f076acfb38d512f84e9d8f297987f46f8e4df82bf86",
+          "request_started_at": "2026-11-08T12:44:03.432364+09:00",
+          "response_received_at": "2026-11-08T12:44:14.848388+09:00",
+          "slot_scheduled_at": "2026-11-08T12:44:00+09:00",
+          "source_updated_at": null,
+          "status": "ADOPTED"
+        },
+        "9": {
+          "available_at": "2026-11-08T12:41:31.664146+09:00",
+          "batch_id": "20261108-5-05-2-6-9-20261108124132-87e9f3b5",
+          "payload_hash": "dc94f07a2a0cad85598a31cee28dac043683dea2f6cba4ae383eb1665148a6e0",
+          "request_started_at": "2026-11-08T12:41:03.225089+09:00",
+          "response_received_at": "2026-11-08T12:41:31.450688+09:00",
+          "slot_scheduled_at": "2026-11-08T12:41:00+09:00",
+          "source_updated_at": null,
+          "status": "ADOPTED"
+        }
+      }
+    },
+    "publication": {
+      "id": 1077,
+      "publication_id": "pub-20261108-5-05-2-6-900-e69d716e776f",
+      "snapshot_id": 4597,
+      "published_at": "2026-11-08 12:46:02.212424",
+      "publication_quota": {
+        "A": 3,
+        "B": 2,
+        "D": 1
+      },
+      "used_response_revision": 4
+    },
+    "candidate": {
+      "horse_no": 6,
+      "band": "D",
+      "score": 100,
+      "bonus": 0,
+      "both_public": false,
+      "bonus_proven": false,
+      "independent_groups": 1,
+      "public_proof_hash": null
+    },
+    "rank_source": {
+      "2nd": {
+        "A": "EXPLICIT_FALLBACK",
+        "B": "NONE",
+        "D": "EXPLICIT_FALLBACK"
+      }
+    },
+    "role": "2nd",
+    "row": {
+      "horse_no": 6,
+      "band": "D",
+      "family_review": {
+        "market": {
+          "status": "NO_SUPPORT",
+          "source_refs": [
+            "h6_win_odds_12",
+            "h6_win_odds_9",
+            "h6_win_odds_6"
+          ],
+          "evidence_ids": [],
+          "reason": "271.7→321.0倍で加速なし"
+        },
+        "ability": {
+          "status": "NO_SUPPORT",
+          "source_refs": [
+            "h6_past_finish_1",
+            "h6_past_finish_2",
+            "h6_past_finish_3",
+            "h6_past_finish_5"
+          ],
+          "evidence_ids": [],
+          "reason": "資料はあるが支持は確認できない"
+        },
+        "gap": {
+          "status": "SUPPORTED",
+          "source_refs": [
+            "g10_6_win_ratio_6",
+            "g10_6_place_ratio_6"
+          ],
+          "evidence_ids": [
+            "E6_GAP"
+          ],
+          "reason": "10番に単勝比4.34で優位"
+        },
+        "win_place": {
+          "status": "NO_SUPPORT",
+          "source_refs": [
+            "h6_win_odds_6",
+            "h6_place_min_6"
+          ],
+          "evidence_ids": [],
+          "reason": "複勝47.0で際立たず"
+        },
+        "similar_value": {
+          "status": "DATA_MISSING",
+          "source_refs": [],
+          "evidence_ids": [],
+          "reason": "類似統計とOPIが利用不可"
+        }
+      },
+      "evidence": [
+        {
+          "evidence_id": "E6_GAP",
+          "family": "gap",
+          "dependency_group": "gap_10_6",
+          "source_refs": [
+            "g10_6_win_ratio_6",
+            "g10_6_place_ratio_6"
+          ],
+          "facts": [
+            {
+              "source_ref": "g10_6_win_ratio_6",
+              "value": 4.337837837838
+            },
+            {
+              "source_ref": "g10_6_place_ratio_6",
+              "value": 3.916666666667
+            }
+          ],
+          "observation": "6分前比4.34",
+          "interpretation": "10番への大断層で下側"
+        }
+      ]
+    }
+  }
+}

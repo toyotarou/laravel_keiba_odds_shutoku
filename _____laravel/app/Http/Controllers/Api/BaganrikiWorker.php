@@ -233,6 +233,22 @@ final class BaganrikiWorker
 
     // ── ライブ状態 ───────────────────────────────────────────────────────
 
+    private static function hasLiveHistory(object $snap): bool
+    {
+        if (!isset($snap->id)) { return false; }
+        if ((\Schema::hasTable('t_horse_odds_finder_publications') && \DB::table('t_horse_odds_finder_publications')->where('snapshot_id',$snap->id)->exists())
+            || BaganrikiPublishedRead::hasCommittedIntent($snap)) { return true; }
+        if (!\Schema::hasTable('t_horse_odds_finder_audit_events')) { return false; }
+        $changes = \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id',$snap->id)
+            ->whereIn('kind',['R122_LIVE_APPLIED','PUBLISHED','QUEUE_RESERVED','QUEUE_RECEIVED','QUEUE_FAILED','QUEUE_UNKNOWN'])
+            ->get(['kind','new_revision']);
+        foreach ($changes as $change) {
+            if (in_array($change->kind,['R122_LIVE_APPLIED','PUBLISHED'],true)
+                || (isset($change->new_revision) && (string)$change->new_revision !== '0')) { return true; }
+        }
+        return false;
+    }
+
     /**
      * ライブ状態の行が無ければ作ります（あれば何もしません）。
      * 凍結のときに作られていない古いレースでも、ここで追いつきます。
@@ -245,6 +261,8 @@ final class BaganrikiWorker
         $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         // E3・E5版のライブ行は凍結時に作る。欠落時に正式取消を空として再作成しない。
         if ($snap === null || self::isExpectedSnapshot($snap)) { return; }
+        // A previous publication or recorded change proves this is a missing live row, not an uninitialized race.
+        if (self::hasLiveHistory($snap)) { return; }
         $frozen = json_decode((string) $snap->frozen_nums, true);
         \DB::table('t_horse_odds_finder_live_states')->insertOrIgnore([
             'snapshot_id'          => $snapshotId,
@@ -273,7 +291,26 @@ final class BaganrikiWorker
      *   → 20261025 で変更：XXX は RACE_STARTED、実在の場コードで行が無ければ RACE_ROW_MISSING で止めます（NARU-STARTED）。
      */
     public static function deadlines(object $snap, ?object $live, bool $lockRace = false,
-                                     bool $forLiveAction = false): array
+                                     bool $forLiveAction = false, ?int $asOfUs = null,
+                                     ?string $asOfStateRevision = null): array
+    {
+        return self::clock($snap, $live, $lockRace, $forLiveAction, $asOfUs, null, $asOfStateRevision);
+    }
+
+    /** Customer-facing current view. Read the current official row without recording an observation. */
+    public static function readClock(object $snap, ?object $live, int $asOfUs): array
+    {
+        $clock = self::clock($snap, $live, false, false, null, $asOfUs, null);
+        // The current official start flag can close sales even when a deadline cannot be reconstructed.
+        if (!$clock['ok'] && $clock['code'] === 'TIME_UNCOMPUTABLE'
+            && self::raceStartClose($snap)['state'] === 'STARTED') {
+            $clock['race_started'] = true;
+        }
+        return $clock;
+    }
+
+    private static function clock(object $snap, ?object $live, bool $lockRace, bool $forLiveAction,
+                                  ?int $asOfUs, ?int $readAt, ?string $asOfStateRevision): array
     {
         if (self::isExpectedSnapshot($snap)) {
             try {
@@ -287,6 +324,31 @@ final class BaganrikiWorker
                     'reason' => '凍結した投票締切を照合できないので期限を出せません',
                     'reply' => null, 'publish' => null, 'sales' => null];
         }
+        if ($asOfUs !== null || $readAt !== null || $asOfStateRevision !== null) {
+            // Replay may read the immutable clock and dated official changes. A present-day XXX,
+            // a later change, or a cached live row cannot establish the state of an earlier race.
+            try {
+                $through = $asOfUs ?? $readAt;
+                if ($forLiveAction || !isset($snap->id, $snap->race_id) || $through === null || $through <= 0) {
+                    throw new \RuntimeException('INVALID_HISTORICAL_CLOCK');
+                }
+                foreach (['input_freeze_at', 'created_at'] as $column) {
+                    if (!isset($snap->$column)) continue;
+                    $available = self::dbUs($snap->$column);
+                    if ($available === null || $through < $available) throw new \RuntimeException('SNAPSHOT_NOT_AVAILABLE');
+                }
+                if ($asOfUs !== null) {
+                    $close = self::historicalClose($snap, $sales, $asOfUs, $lockRace, $asOfStateRevision);
+                    $d = BaganrikiTime::effectiveDeadlines($sales, $close);
+                    return ['ok'=>true, 'code'=>null, 'reason'=>null, 'reply'=>$d['reply'], 'publish'=>$d['publish'],
+                        'sales'=>$sales, 'live_close'=>$close, 'start_time_used'=>false, 'race_started'=>null];
+                }
+            } catch (\Throwable $invalid) {
+                return ['ok'=>false, 'code'=>'TIME_UNCOMPUTABLE', 'reason'=>'照会時点の公式締切を照合できません',
+                    'reply'=>null, 'publish'=>null, 'sales'=>$sales, 'live_close'=>null];
+            }
+        }
+        if (isset($live->snapshot_id, $snap->id) && (string)$live->snapshot_id !== (string)$snap->id) { $live = null; }
         $liveValue = $live->live_close ?? null;
         $liveClose = self::dbUs($liveValue);
         // A recorded but unreadable change is not evidence that no change exists.
@@ -350,10 +412,210 @@ final class BaganrikiWorker
             $liveClose = $raceClose;
             $startTimeUsed = true;
         }
+        // A deadline check can see the first official advance before the schedule-update callback.
+        // Preserve that observation even if the official schedule is postponed before the next check.
+        if (isset($snap->id)) {
+            try {
+                if ($readAt === null) {
+                    $liveClose = self::confirmedClose($snap, $sales, $raceClose);
+                } else {
+                    $stored = self::historicalClose($snap, $sales, $readAt);
+                    $liveClose = $raceClose === null ? $stored : min($raceClose, $stored ?? $sales);
+                }
+                $startTimeUsed = $startTimeUsed && $liveClose === $raceClose;
+            } catch (\Throwable $invalid) {
+                return ['ok'=>false, 'code'=>'TIME_UNCOMPUTABLE', 'reason'=>'確認済みの最早締切を照合できません',
+                    'reply'=>null, 'publish'=>null, 'sales'=>$sales, 'live_close'=>null];
+            }
+        }
         $d = BaganrikiTime::effectiveDeadlines($sales, $liveClose);
         return ['ok' => true, 'code' => null, 'reason' => null,
                 'reply' => $d['reply'], 'publish' => $d['publish'], 'sales' => $sales,
                 'live_close' => $liveClose, 'start_time_used' => $startTimeUsed, 'race_started' => $raceStarted];
+    }
+
+    /** Preserve a directly observed earlier official clock without mutating the caller's state revision. */
+    private static function confirmedClose(object $snap, int $sales, ?int $observed): ?int
+    {
+        return \DB::transaction(static function () use ($snap, $sales, $observed) {
+            // Use the same live-row lock as applyLiveChange and the final send/commit checks.
+            $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snap->id)->lockForUpdate()->first(['live_close']);
+            if ($live === null && $observed !== null) { throw new \RuntimeException('LIVE_STATE_UNAVAILABLE'); }
+            $current = self::dbUs($live->live_close ?? null);
+            if (isset($live->live_close) && ($current === null || $current >= $sales)) {
+                throw new \RuntimeException('TIME_UNCOMPUTABLE');
+            }
+            $kind = 'R122_OFFICIAL_CLOSE_OBSERVED';
+            $events = \DB::table('t_horse_odds_finder_audit_events')->where('race_id', $snap->race_id)
+                ->where('snapshot_id', $snap->id)->where('kind', $kind)->lockForUpdate()->get(['happened_at','diagnostics']);
+            $now = self::nowUs();
+            foreach ($events as $event) {
+                $when = self::dbUs($event->happened_at ?? null);
+                if ($when === null) { throw new \RuntimeException('TIME_UNCOMPUTABLE'); }
+                if ($when > $now) { continue; }
+                $data = self::clockAuditObject($event->diagnostics ?? null);
+                $at = $data->sales_close_us ?? null;
+                if (!is_int($at) || $at <= 0 || $at >= $sales) { throw new \RuntimeException('TIME_UNCOMPUTABLE'); }
+                $current = min($at, $current ?? $sales);
+            }
+            if ($observed !== null && $observed < ($current ?? $sales)) {
+                self::event((string) $snap->race_id, (int) $snap->id, $kind, null, null,
+                    ['sales_close_us'=>$observed], null, $now);
+                $current = $observed;
+            }
+            return $current;
+        });
+    }
+
+    private static function clockAuditObject($raw): ?object
+    {
+        // Native json_decode accepts repeated object keys and silently chooses the last cutoff.
+        if (!is_string($raw) || !BaganrikiJson::decode($raw)['ok']) return null;
+        $value = json_decode($raw);
+        return is_object($value) ? $value : null;
+    }
+
+    private static function auditCloseUs($value, int $sales): ?int
+    {
+        if ((!is_int($value) && !is_string($value)) || (string)(int)$value !== (string)$value) return null;
+        $us = (int)$value;
+        return $us > 0 && $us < $sales ? $us : null;
+    }
+
+    /** Read-only replay. Old live changes and direct clock confirmations have different audit payloads. */
+    private static function historicalClose(object $snap, int $sales, int $asOfUs, bool $currentRead = false,
+                                            ?string $asOfStateRevision = null): ?int
+    {
+        return \DB::transaction(static function () use ($snap, $sales, $asOfUs, $currentRead, $asOfStateRevision) {
+            $liveQuery = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snap->id);
+            if ($currentRead) $liveQuery->lockForUpdate();
+            $stored = $liveQuery->first(['live_close','state_revision']);
+            if ($asOfStateRevision !== null) {
+                $fence = BaganrikiAttemptWindow::revision($asOfStateRevision);
+                $latest = BaganrikiAttemptWindow::revision($stored->state_revision ?? null);
+                if (BaganrikiOutputSchema::decimals($fence, $latest) > 0) throw new \RuntimeException('INVALID_CLOCK_REVISION');
+            }
+            $current = self::dbUs($stored->live_close ?? null);
+            $linked = !isset($stored->live_close);
+            $earliest = null;
+            $previous = $previousAt = null;
+            foreach (['R122_LIVE_APPLIED', 'R122_OFFICIAL_CLOSE_OBSERVED'] as $kind) {
+                $applied = $kind === 'R122_LIVE_APPLIED';
+                $query = \DB::table('t_horse_odds_finder_audit_events')->where('race_id', $snap->race_id)
+                    ->where('snapshot_id', $snap->id)->where('kind', $kind);
+                if ($currentRead) $query->lockForUpdate();
+                if ($applied) $query->orderBy('new_revision');
+                $events = $query->get(['happened_at','diagnostics','old_revision','new_revision']);
+                $suffix = $asOfStateRevision; $completeSuffix = true; $usedUndatedSuffix = false; $previousNotice = null;
+                $verifiedPriorCutoff = false;
+                foreach ($events as $event) {
+                    $when = self::dbUs($event->happened_at ?? null);
+                    $data = self::clockAuditObject($event->diagnostics ?? null);
+                    if ($applied && $previousNotice !== null && $when !== null && $data !== null
+                        && BaganrikiPublishedRead::sameLiveTransition($previousNotice,$event)) {
+                        $otherAt = self::dbUs($previousNotice->happened_at ?? null);
+                        if ($otherAt !== null) {
+                            // Repeating one dated change does not shorten the clock twice. Different possible
+                            // times matter only when they place that change on different sides of this read.
+                            if (property_exists($data,'live_close')) {
+                                $afterFence = $asOfStateRevision !== null && BaganrikiOutputSchema::decimals((string)$event->new_revision,$fence) > 0;
+                                $visible = static fn(int $stamp): bool => $stamp < $asOfUs || ($stamp === $asOfUs && !$afterFence);
+                                if ($visible($when) !== $visible($otherAt)) { throw new \RuntimeException('AMBIGUOUS_CLOCK_ORDER'); }
+                            }
+                            continue;
+                        }
+                    }
+                    $previousNotice = $event;
+                    $later = false;
+                    if ($applied && $asOfStateRevision !== null) {
+                        try { $next = BaganrikiAttemptWindow::revision($event->new_revision ?? null); }
+                        catch (\InvalidArgumentException $invalid) { $next = null; $completeSuffix = false; }
+                        $later = $next !== null && BaganrikiOutputSchema::decimals($next,$fence) > 0;
+                        if ($later) {
+                            $prior = $event->old_revision ?? null;
+                            $completeSuffix = $completeSuffix && (string)$prior === $suffix
+                                && BaganrikiPublishedRead::immediatelyBefore($suffix,$next);
+                            $suffix = $next;
+                        }
+                    }
+                    if ($verifiedPriorCutoff && $later) {
+                        if ($when !== null && $when < $asOfUs) { throw new \RuntimeException('AMBIGUOUS_CLOCK_ORDER'); }
+                        continue;
+                    }
+                    if ($applied && $data !== null && !property_exists($data, 'live_close')
+                        && is_array($data->cancellations->{'前'} ?? null) && is_array($data->cancellations->{'後'} ?? null)) {
+                        // A withdrawal on its own makes no change to the clock, even if its date was lost.
+                        continue;
+                    }
+                    if ($when === null && !$later) { throw new \RuntimeException('UNDATED_CLOCK_CHANGE'); }
+                    if (!$applied && $when > $asOfUs && $linked) continue;
+                    $change = $data->live_close ?? null;
+                    $close = self::auditCloseUs($applied ? ($change->{'後'} ?? null) : ($data->sales_close_us ?? null), $sales);
+                    if ($close === null || ($applied && (!is_object($change) || !property_exists($change, '前')))) {
+                        // The signed publication's prefix establishes the old cutoff. A verified, later transition
+                        // out of that cutoff can explain the live row even when its new value is unreadable.
+                        $prior = $change->{'前'} ?? null;
+                        $matchesPrior = $prior === null ? $previous === null : $previous !== null && self::auditCloseUs($prior,$sales) === $previous;
+                        if ($later && $completeSuffix && ($when === null || $when >= $asOfUs)
+                            && is_object($change) && property_exists($change,'前') && $matchesPrior
+                            && $current !== null && $current > 0 && $current < ($previous ?? $sales)) {
+                            $verifiedPriorCutoff = true;
+                            continue;
+                        }
+                        if ($when > $asOfUs) continue;
+                        throw new \RuntimeException('INVALID_CLOCK_CHANGE');
+                    }
+                    if ($applied) {
+                        $prior = $change->{'前'};
+                        $before = self::auditCloseUs($prior, $sales);
+                        if ($when === null) {
+                            // The signed publication used an earlier revision. Verify the undated successor against
+                            // its predecessor, the complete persisted suffix, and the retained live cutoff.
+                            if (!$completeSuffix || $previous !== $before || ($prior !== null && ($before === null || $close >= $before))) {
+                                throw new \RuntimeException('INCOMPLETE_CLOCK_HISTORY');
+                            }
+                            $usedUndatedSuffix = true;
+                            $previous = $close; $previousAt = null;
+                            if ($close === $current) $linked = true;
+                            continue;
+                        }
+                        // A nonmatching prior cutoff reveals a missing change. Its time is unknown
+                        // between the last dated change and this one, including a query in that gap.
+                        if ($prior !== null && ($before === null || $close >= $before)) {
+                            if ($when > $asOfUs) continue;
+                            throw new \RuntimeException('INVALID_CLOCK_CHANGE');
+                        }
+                        if ($previousAt !== null && $when <= $asOfUs && $asOfUs < $previousAt) {
+                            throw new \RuntimeException('AMBIGUOUS_CLOCK_ORDER');
+                        }
+                        if ($before !== $previous && ($when <= $asOfUs || $previousAt === null || $previousAt < $asOfUs)) {
+                            throw new \RuntimeException('INCOMPLETE_CLOCK_HISTORY');
+                        }
+                        $previous = $close;
+                        $previousAt = $when;
+                    }
+                    if ($close === $current) $linked = true;
+                    if ($when > $asOfUs) continue;
+                    // The publication records which live revision it used. Two writes can have
+                    // identical microsecond timestamps while their state revisions order them.
+                    if ($applied && $when === $asOfUs && $asOfStateRevision !== null
+                        && BaganrikiOutputSchema::decimals(BaganrikiAttemptWindow::revision($event->new_revision ?? null), $fence) > 0) {
+                        continue;
+                    }
+                    $earliest = min($earliest ?? $sales, $close);
+                }
+                if ($verifiedPriorCutoff) {
+                    if (!$completeSuffix || $suffix !== $latest) { throw new \RuntimeException('INCOMPLETE_CLOCK_HISTORY'); }
+                    $linked = true;
+                }
+                if ($usedUndatedSuffix && !$verifiedPriorCutoff && (!$completeSuffix || $suffix !== $latest || $previous !== $current)) {
+                    throw new \RuntimeException('INCOMPLETE_CLOCK_HISTORY');
+                }
+            }
+            // An older DB row can contain a cutoff with no dated proof. Its historical start is unknown.
+            if (!$linked) throw new \RuntimeException('UNDATED_STORED_CLOCK');
+            return $earliest;
+        });
     }
 
     public static function isExpectedSnapshot(object $snap): bool
@@ -362,8 +624,20 @@ final class BaganrikiWorker
             && BaganrikiCandidateSelection::isExpected($snap->release_version ?? null);
     }
 
+    /** Check the live race, then evaluate an earlier arrival against the clock known at that instant. */
+    public static function receiptClock(object $snap, ?object $live, int $arrivedAt, bool $lock = false): array
+    {
+        $checkedAfterArrival = self::nowUs() >= $arrivedAt;
+        $clock = self::deadlines($snap, $live, $lock, true);
+        // A later wall-clock rollback can hide a shortening that was already known at arrival.
+        if ($clock['ok'] && ($arrivedAt > $clock['reply'] || !$checkedAfterArrival || $arrivedAt > self::nowUs())) {
+            return self::deadlines($snap, $live, $lock, false, $arrivedAt);
+        }
+        return $clock;
+    }
+
     /** 凍結馬番・累積取消・残頭数を同じ読取りから照合する。欠損を空集合にしない。 */
-    public static function verifiedLiveRoster(object $snap, ?object $live, bool $verifyAudit = true, ?string &$issue = null): ?array
+    public static function verifiedLiveRoster(object $snap, ?object $live, bool $verifyAudit = true, ?string &$issue = null, bool $lockHistory = false): ?array
     {
         $issue = 'LIVE_STATE_UNAVAILABLE';
         $count = $live->active_count ?? null;
@@ -383,7 +657,7 @@ final class BaganrikiWorker
         $result = ['roster' => $roster, 'withdrawn' => $withdrawn];
         if ($verifyAudit) {
             try {
-                BaganrikiPublishedRead::checkHistory($snap, $live, $result);
+                BaganrikiPublishedRead::checkHistory($snap, $live, $result, lockHistory: $lockHistory);
             } catch (\InvalidArgumentException $invalid) {
                 if ($invalid->getMessage() === 'TIME_UNCOMPUTABLE') { $issue = 'TIME_UNCOMPUTABLE'; }
                 return null;
@@ -401,10 +675,11 @@ final class BaganrikiWorker
     }
 
     /** 正式取消または締切の正本と照合できない場合は新しい送受信を保留する。 */
-    public static function sendRosterIssue(object $snap, ?object $live): ?array
+    public static function sendRosterIssue(object $snap, ?object $live, bool $lockHistory = false): ?array
     {
+        if ($live === null && self::hasLiveHistory($snap)) { return self::liveStateFailure('LIVE_STATE_UNAVAILABLE'); }
         $count = $live->active_count ?? null;
-        if (self::isExpectedSnapshot($snap) && self::verifiedLiveRoster($snap, $live, true, $issue) === null) {
+        if (self::isExpectedSnapshot($snap) && self::verifiedLiveRoster($snap, $live, true, $issue, $lockHistory) === null) {
             return self::liveStateFailure($issue);
         }
         if ($count !== null && (int) $count === 0) {
@@ -485,6 +760,66 @@ final class BaganrikiWorker
             ];
         }
         return $out;
+    }
+
+    /** Bind a stored receipt to its role, slot, bytes, completion flag and arrival time. */
+    public static function recordedArrival(?object $attempt, string $race, bool $lock = false, ?array &$receipt = null, bool $forSendTime = false, ?bool &$hasRecord = null, bool $legacyMetrics = false): ?int
+    {
+        $hasRecord = isset($attempt->received_at);
+        $receipt = null;
+        if ($attempt === null) return null;
+        $stored = self::dbUs($attempt->received_at ?? null);
+        if (isset($attempt->received_at) && $stored === null) return null;
+        if (!isset($attempt->snapshot_id) || !in_array($attempt->role ?? null,['1st','2nd'],true)
+            || !in_array($attempt->attempt_no ?? null,[self::FIRST,self::FIX,'0','1'],true)
+            || !\Schema::hasTable('t_horse_odds_finder_audit_events')) return $stored;
+
+        $slot = (int)$attempt->attempt_no;
+        $events = \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id',$attempt->snapshot_id)->where('race_id',$race)
+            ->where('kind','QUEUE_RECEIVED')->where('related_id',$attempt->role.'#'.$slot);
+        if ($lock) $events->lockForUpdate();
+        return self::arrivalFromReceipts($attempt,$events->get(['diagnostics','happened_at']),$receipt,$forSendTime,$hasRecord,$legacyMetrics);
+    }
+
+    /** Inspect events already scoped to this snapshot, race, role and attempt number. */
+    public static function arrivalFromReceipts(object $attempt, iterable $events, ?array &$receipt = null,
+                                              bool $forSendTime = false, ?bool &$hasRecord = null, bool $legacyMetrics = false): ?int
+    {
+        $receipt = null;
+        $hasRecord = isset($attempt->received_at);
+        $stored = self::dbUs($attempt->received_at ?? null);
+        if ($hasRecord && $stored === null) return null;
+        $slot = (int)$attempt->attempt_no;
+        $arrival = null;
+        $evidence = null;
+        foreach ($events as $event) {
+            $hasRecord = true;
+            $hash = $attempt->response_hash ?? null;
+            $complete = $attempt->complete ?? null;
+            $parsed = BaganrikiJson::decode((string)($event->diagnostics ?? ''));
+            $d = $parsed['value'];
+            // A legacy export can carry a different response revision. Only a receipt for these bytes
+            // corroborates or contradicts its completion. Never borrow the SDK time from another revision.
+            if (!$forSendTime && $parsed['ok'] && is_array($d) && isset($d['response_hash']) && $d['response_hash'] !== $hash) {
+                if ($stored !== null) { continue; }
+                // Restored W1 histories may retain receipts for two versions of the same slot.
+                if ($legacyMetrics && AiController::savedResponseHashMatches($attempt)
+                    && ($d['role'] ?? null) === $attempt->role && ($d['attempt_no'] ?? null) === $slot
+                    && is_string($d['response_hash']) && preg_match('/^[0-9a-f]{64}\z/', $d['response_hash'])) { continue; }
+            }
+            if ($arrival !== null || !$parsed['ok'] || !is_array($d) || ($attempt->status ?? null) !== self::RECEIVED
+                || !AiController::savedResponseHashMatches($attempt)
+                || !in_array($complete,[true,false,0,1,'0','1'],true)
+                || ($d['role'] ?? null) !== $attempt->role || ($d['attempt_no'] ?? null) !== $slot
+                || ($d['response_hash'] ?? null) !== $hash
+                || ($d['complete'] ?? null) !== BaganrikiAttemptWindow::isComplete($complete)) return null;
+            $arrival = self::dbUs($event->happened_at ?? null);
+            if ($arrival === null || ($stored !== null && $arrival !== $stored)) return null;
+            $evidence = $d;
+        }
+        // Old exports may contain the timestamp column without the receipt event.
+        $receipt = $evidence;
+        return $arrival ?? $stored;
     }
 
     /** そのroleの枠を attempt_no をキーにして返します（内部用） */
@@ -582,7 +917,7 @@ final class BaganrikiWorker
                 }
 
                 // ② 全頭取消なら予約しません
-                $issue = self::sendRosterIssue($snap, $live);
+                $issue = self::sendRosterIssue($snap, $live, true);
                 if ($issue !== null) { return $issue; }
 
                 // ③ 期限（同時刻は可、1マイクロ秒でも超えたら不可）
@@ -613,8 +948,9 @@ final class BaganrikiWorker
                     $gate = self::fixAllowed($snapshotId, $role);
                     if (!$gate['ok']) { return $gate; }
                     // 訂正の予約は、初回の受領時刻を下回る現在時刻ではしません
-                    $firstAt = self::dbUs($rows[self::FIRST]->received_at ?? null);
-                    if ($firstAt !== null && $nowUs < $firstAt) {
+                    $firstAt = self::recordedArrival($rows[self::FIRST] ?? null,(string)$snap->race_id,true);
+                    if ($firstAt === null) return self::fin(false,'TIME_UNCOMPUTABLE','初回の受領時刻を確認できません');
+                    if ($nowUs < $firstAt) {
                         return self::fin(false, 'CLOCK_BACKWARD',
                             '現在時刻が初回の受領時刻より前です');
                     }
@@ -720,7 +1056,11 @@ final class BaganrikiWorker
             if ($snap === null) {
                 return self::fin(false, 'NO_SNAPSHOT', '凍結入力がありません');
             }
-            $issue = self::sendRosterIssue($snap, $live);
+            if (self::targetsEnforced()) {
+                $target = AiController::checkPredictionTarget((string)$snap->race_id);
+                if (!$target['ok']) { return self::fin(false, $target['code'], $target['reason']); }
+            }
+            $issue = self::sendRosterIssue($snap, $live, true);
             if ($issue !== null) { return $issue; }
             // @ANCHOR-20261023-NARU-RACELOCK  ロックした実状態の中で、レース正本の発走時刻も FOR UPDATE で読みます（なる 10/23 4通目 4章）
             $dl = self::deadlines($snap, $live, true, true);
@@ -730,6 +1070,11 @@ final class BaganrikiWorker
             if ($nowUs > $dl['reply']) {
                 return self::fin(false, 'DEADLINE_PASSED',
                     '送信前の期限検査で超過しています');
+            }
+            if (isset($a->reserved_at)) {
+                $reserved = self::dbUs($a->reserved_at);
+                if ($reserved === null) return self::fin(false, 'TIME_UNCOMPUTABLE', '送信枠の予約時刻を確認できません');
+                if ($nowUs < $reserved) return self::fin(false, 'CLOCK_BACKWARD', '送信許可の時刻が予約より前です');
             }
             \DB::table('t_horse_odds_finder_ai_attempts')->where('token', $token)
               ->update(['status' => self::SENT]);
@@ -752,9 +1097,9 @@ final class BaganrikiWorker
      *   complete=false の本文は、そのまま残して選出には使いません。
      */
     public static function receive(string $token, string $raw, bool $complete,
-                                   int $nowUs): array
+                                   int $nowUs, ?int $sentAtUs = null): array
     {
-        return \DB::transaction(function () use ($token, $raw, $complete, $nowUs) {
+        return \DB::transaction(function () use ($token, $raw, $complete, $nowUs, $sentAtUs) {
             // @ANCHOR-20261020-PREDICTION-QUEUE  ロックの順番は
             //   ライブ状態 → 枠 に統一します（予約と同じ順番。取り合いを避けます）
             $pre = \DB::table('t_horse_odds_finder_ai_attempts')
@@ -773,8 +1118,9 @@ final class BaganrikiWorker
             $st   = (string) $a->status;
 
             if ($st === self::RECEIVED) {
-                if ((string) $a->response_hash === $hash
-                    && ((int) $a->complete === 1) === $complete) {
+                $flags = $complete ? [true, 1, '1'] : [false, 0, '0'];
+                if (($a->raw_response ?? null) === $raw && ($a->response_hash ?? null) === $hash
+                    && in_array($a->complete ?? null, $flags, true)) {
                     return self::fin(true, 'IDEMPOTENT', 'すでに同じ応答を保存しています',
                         ['response_hash' => $hash]);
                 }
@@ -794,19 +1140,32 @@ final class BaganrikiWorker
                 return self::fin(false, 'INVALID_STATUS', '送信許可済みの枠だけが新たに受領できます');
             }
 
+            if (isset($a->reserved_at)) {
+                $reserved = self::dbUs($a->reserved_at);
+                if ($reserved === null) return self::fin(false, 'TIME_UNCOMPUTABLE', 'この送信枠の予約時刻を確認できません');
+                if ($nowUs < $reserved) return self::fin(false, 'RECEIVE_ORDER', '応答の到着がこの送信枠の予約より前です');
+            }
             $snap = \DB::table('t_horse_odds_finder_snapshots')
                       ->where('id', $a->snapshot_id)->first();
             if ($snap === null) {
                 return self::fin(false, 'NO_SNAPSHOT', '凍結入力がありません');
             }
+            $sentEvents = \DB::table('t_horse_odds_finder_audit_events')->where('race_id', $snap->race_id)
+                ->where('snapshot_id', $a->snapshot_id)->where('kind', 'QUEUE_SENT')
+                ->where('related_id', $a->role . '#' . $a->attempt_no)->lockForUpdate()->get(['happened_at']);
+            foreach ($sentEvents as $sent) {
+                $authorized = self::dbUs($sent->happened_at ?? null);
+                if ($authorized === null) return self::fin(false, 'TIME_UNCOMPUTABLE', 'この送信枠の送信許可時刻を確認できません');
+                if ($nowUs < $authorized) return self::fin(false, 'RECEIVE_ORDER', '応答の到着がこの送信枠の送信許可より前です');
+            }
             // @ANCHOR-20261023-NARU-RACELOCK  ロックした実状態の中で、レース正本の発走時刻も FOR UPDATE で読みます（なる 10/23 4通目 4章）
-            $dl = self::deadlines($snap, $live, true, true);
+            $dl = self::receiptClock($snap, $live, $nowUs, true);
             if (!$dl['ok']) {
                 return self::fin(false, (string) $dl['code'], (string) $dl['reason']);
             }
             // E3・E5版の新規受領では、送信後に確定した取消も同じ取引のライブ行から照合する。
             if (self::isExpectedSnapshot($snap)) {
-                $issue = self::sendRosterIssue($snap, $live);
+                $issue = self::sendRosterIssue($snap, $live, true);
                 if ($issue !== null) { return $issue; }
             }
             if ($nowUs > $dl['reply']) {
@@ -817,8 +1176,9 @@ final class BaganrikiWorker
             // 訂正の受領は初回の受領以上の時刻を必須とします（同時刻は可）
             if ((int) $a->attempt_no === self::FIX) {
                 $rows = self::rowsOf((int) $a->snapshot_id, (string) $a->role);
-                $firstAt = self::dbUs($rows[self::FIRST]->received_at ?? null);
-                if ($firstAt !== null && $nowUs < $firstAt) {
+                $firstAt = self::recordedArrival($rows[self::FIRST] ?? null,(string)$snap->race_id,true);
+                if ($firstAt === null) return self::fin(false,'TIME_UNCOMPUTABLE','初回の受領時刻を確認できません');
+                if ($nowUs < $firstAt) {
                     return self::fin(false, 'RECEIVE_ORDER',
                         '訂正の受領時刻が初回より前です');
                 }
@@ -834,19 +1194,24 @@ final class BaganrikiWorker
             $old = ($live === null) ? null : (int) $live->response_revision;
             $new = ($old === null) ? null : ($old + 1);
             if ($live !== null) {
+                $recorded = max(self::nowUs(), $nowUs, self::dbUs($live->updated_at ?? null) ?? 0);
                 \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $a->snapshot_id)
                   ->update(['response_revision' => $new,
-                            'updated_at' => self::toDb($nowUs)]);
+                            'updated_at' => self::toDb($recorded)]);
+            }
+            $diagnostics = ['role' => (string)$a->role, 'attempt_no' => (int)$a->attempt_no,
+                'complete' => $complete, 'response_hash' => $hash];
+            if ($sentAtUs !== null && $sentAtUs <= $nowUs) {
+                $diagnostics['sent_at'] = BaganrikiTime::toJst($sentAtUs);
             }
             self::event((string) $snap->race_id, (int) $a->snapshot_id,
                 'QUEUE_RECEIVED', $old, $new,
-                ['role' => (string) $a->role, 'attempt_no' => (int) $a->attempt_no,
-                 'complete' => $complete, 'response_hash' => $hash],
+                $diagnostics,
                 $a->role . '#' . $a->attempt_no, $nowUs);
             return self::fin(true, 'OK', '保存しました',
                 ['response_hash' => $hash, 'complete' => $complete,
                  'response_revision' => $new]);
-        });
+        }, 3); // A deadlock retries only this database write, retaining the same provider reply.
     }
 
     // ── 失敗・結果不明 ───────────────────────────────────────────────────

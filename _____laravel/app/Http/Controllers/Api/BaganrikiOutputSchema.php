@@ -114,7 +114,11 @@ final class BaganrikiOutputSchema
         if (!in_array($kind,['input','output','recovery'],true)) throw new \InvalidArgumentException('EXPECTED_SCHEMA_KIND');
         // return $schemas[$kind]??=json_decode(file_get_contents(BaganrikiExpectedFiles::path("schemas/{$kind}_schema.json")),true,512,JSON_THROW_ON_ERROR);   // 旧（〜11/27：版は1つ）
         // @ANCHOR-20261125-E5-SCORE8  E5専用・8項目の版の形は schemas/e5_score8/ に置く。E3・E5版（〜11/27 の凍結分）は今までのファイル
-        $dir=BaganrikiCandidateSelection::e5Only(BaganrikiCandidateSelection::contextVersion()) ? 'schemas/e5_score8/' : 'schemas/';
+        // $dir=BaganrikiCandidateSelection::e5Only(BaganrikiCandidateSelection::contextVersion()) ? 'schemas/e5_score8/' : 'schemas/';   // 旧（〜12/6）
+        // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿（7項目・黄色）の形は schemas/score7_yellow_v2/ に置く
+        $version=BaganrikiCandidateSelection::contextVersion();
+        $dir=BaganrikiCandidateSelection::scoreYellow($version) ? 'schemas/score7_yellow_v2/'
+            : (BaganrikiCandidateSelection::e5Only($version) ? 'schemas/e5_score8/' : 'schemas/');
         return $schemas[$dir.$kind]??=json_decode(file_get_contents(BaganrikiExpectedFiles::path("{$dir}{$kind}_schema.json")),true,512,JSON_THROW_ON_ERROR);
     }
 

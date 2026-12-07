@@ -457,9 +457,40 @@ return response()->json(['data' => $result]);
      */
     public function getHorseOddsFinderAiAnalysisByDate(Request $request)
     {
-        $date = (string) $request->query('date', '');
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        $date = $request->query('date', '');
+        if (!is_string($date) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
+            || !checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1])) {
             return response()->json(['error' => 'date が不正です'], 422);
+        }
+
+        // @ANCHOR-20261205-AI-BY-DATE-CACHE  終わった日（今日より前）は、1日分の答えをまるごと保存して使い回す（12/5 夜）
+        //   1日分（36レース）をその場で組み立てると、1レースごとに凍結データ（1レース約1MB）を読み直すため、
+        //   毎回1分以上かかっていた（12/5 夜、過去レースのオッズ遷移表が「AI予想を取得中」のまま止まった）。
+        //   終わった日は公開の記録が変わらないので、公開・状態・保存済みの回答の件数と最終の番号から作った「指紋」が
+        //   同じあいだは、保存した答えをそのまま返す。指紋が変われば（取消・訂正・作り直しなど）作り直す。
+        //   今日の日付は今までどおり毎回組み立てる（発走前のレースがあるため）。
+        $dayCacheKey = null;
+        try {
+            if ($date < now('Asia/Tokyo')->format('Y-m-d')) {
+                $prefix = str_replace('-', '', $date) . '-%';
+                $fp = DB::selectOne(
+                    'SELECT COUNT(*) AS n, MAX(p.id) AS max_id FROM t_horse_odds_finder_publications p'
+                    . ' JOIN t_horse_odds_finder_snapshots s ON s.id = p.snapshot_id WHERE s.race_id LIKE ?', [$prefix]);
+                $lv = DB::selectOne(
+                    'SELECT COUNT(*) AS n, SUM(l.state_revision) AS sr, SUM(l.response_revision) AS rr'
+                    . ' FROM t_horse_odds_finder_live_states l'
+                    . ' JOIN t_horse_odds_finder_snapshots s ON s.id = l.snapshot_id WHERE s.race_id LIKE ?', [$prefix]);
+                $a1 = DB::selectOne('SELECT COUNT(*) AS n, MAX(id) AS max_id FROM t_horse_odds_finder_ai_analysis WHERE date = ?', [$date]);
+                $a2 = DB::selectOne('SELECT COUNT(*) AS n, MAX(id) AS max_id FROM t_horse_odds_finder_ai_analysis2 WHERE date = ?', [$date]);
+                $rc = DB::table('t_horse_odds_finder_races')->where('date', $date)->count();
+                $dayCacheKey = 'ai_by_date:v1:' . $date . ':' . md5(json_encode([$fp, $lv, $a1, $a2, $rc]));
+                $hit = \Cache::get($dayCacheKey);
+                if (is_array($hit)) {
+                    return response()->json(['data' => $hit]);
+                }
+            }
+        } catch (\Throwable $error) {
+            $dayCacheKey = null;   // 指紋を作れないときは、今までどおり組み立てる
         }
 
         /** @var \App\Http\Controllers\Api\AiController $ai */
@@ -475,8 +506,13 @@ return response()->json(['data' => $result]);
             ->where('date', $date)
             ->get($cols);
 
-        $keyOf = static function ($r): string {
-            return ((int) $r->kaisuu) . '_' . ((string) $r->basho_code) . '_' . ((int) $r->day) . '_' . ((int) $r->race);
+        // The saved analysis and the race table can represent the same venue as 5 and 05.
+        $keyOf = static function ($r) use ($date): ?string {
+            $venue = $r->basho_code ?? $r->basho ?? null;
+            if (BaganrikiRaceState::officialRaceId($date, $r->kaisuu, $venue, $r->day, $r->race) === null) {
+                return null;
+            }
+            return implode('_', array_map(static fn($part) => ltrim((string)$part, '0'), [$r->kaisuu, $venue, $r->day, $r->race]));
         };
 
         $blank = static function ($r) use ($date): array {
@@ -495,6 +531,7 @@ return response()->json(['data' => $result]);
 
         foreach ($firstRows as $r) {
             $k = $keyOf($r);
+            if ($k === null) { continue; }
             if (!isset($items[$k])) {
                 $items[$k] = $blank($r);
             }
@@ -503,6 +540,7 @@ return response()->json(['data' => $result]);
 
         foreach ($secondRows as $r) {
             $k = $keyOf($r);
+            if ($k === null) { continue; }
             if (!isset($items[$k])) {
                 $items[$k] = $blank($r);
             }
@@ -524,9 +562,10 @@ return response()->json(['data' => $result]);
         if (AiController::predictionPublicEnabled()) {
             foreach (DB::table('t_horse_odds_finder_races')->where('date', $date)
                         ->get(['kaisuu', 'basho', 'day', 'race']) as $r) {
+                $k = $keyOf($r);
+                if ($k === null) { continue; }
                 $pa = $ai->predictionAnswerFor($date, $r->kaisuu, $r->basho, $r->day, $r->race);
                 if ($pa === null) { continue; }
-                $k = ((int) $r->kaisuu) . '_' . ((string) $r->basho) . '_' . ((int) $r->day) . '_' . ((int) $r->race);
                 if (!isset($items[$k])) {
                     $items[$k] = [
                         'date' => $date, 'kaisuu' => (int) $r->kaisuu, 'basho_code' => (string) $r->basho,
@@ -534,13 +573,16 @@ return response()->json(['data' => $result]);
                         'first_analysis_text' => null, 'second' => null,
                     ];
                 }
+                $items[$k]['basho_code'] = (string)$r->basho;
                 // null の側は旧方式の保存済み（上で入れた値）のまま
                 if ($pa['first'] !== null) {
-                    $items[$k]['first_analysis_text'] = !empty($pa['first']['not_ready'])
+                    $hasPublication = isset($pa['first']['prediction']['publication_id']);
+                    $items[$k]['first_analysis_text'] = !empty($pa['first']['not_ready']) && !$hasPublication
                         ? null : (string) ($pa['first']['analysis_text'] ?? '');
                 }
                 if ($pa['second'] !== null) {
-                    $items[$k]['second'] = !empty($pa['second']['not_ready']) ? null : $pa['second'];
+                    $hasPublication = isset($pa['second']['prediction']['publication_id']);
+                    $items[$k]['second'] = !empty($pa['second']['not_ready']) && !$hasPublication ? null : $pa['second'];
                 }
             }
         }
@@ -586,7 +628,13 @@ return response()->json(['data' => $result]);
             }
         }
 
-        return response()->json(['data' => array_values($items)]);
+        // return response()->json(['data' => array_values($items)]);   // 旧（〜12/5）
+        // @ANCHOR-20261205-AI-BY-DATE-CACHE  終わった日は、組み立てた1日分を保存する（30日）
+        $data = array_values($items);
+        if ($dayCacheKey !== null) {
+            try { \Cache::put($dayCacheKey, $data, 2592000); } catch (\Throwable $error) {}
+        }
+        return response()->json(['data' => $data]);
     }
 
     /**

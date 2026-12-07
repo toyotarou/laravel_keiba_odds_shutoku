@@ -52,13 +52,17 @@ final class BaganrikiInput
      * @return array ['ok','ctx','code','reason','race_id','notes']
      */
     public static function gatherPredictionContext($date, $kaisuu, $basho, $day, $race,
-                                             array $override = []): array
+                                             array $override = [], ?array $observedReceipts = null): array
     {
         $raceId = AiController::buildPredictionRaceId($date, $kaisuu, $basho, $day, $race);
-        $ng = static fn(string $code, string $why) =>
-            ['ok' => false, 'ctx' => null, 'code' => $code, 'reason' => $why,
-             'race_id' => $raceId, 'notes' => []];
+        $release = AiController::expectedEnabled() ? BaganrikiCandidateSelection::VERSION : BaganrikiPrompt::PROMPT_VERSION;
+        $strictMarket = $release === BaganrikiAcquisition::STRICT_MARKET_VERSION;
         $notes = [];
+        $batchRejections = [];
+        $ng = static function (string $code, string $why) use ($raceId, &$notes, &$batchRejections) {
+            return ['ok' => false, 'ctx' => null, 'code' => $code, 'reason' => $why,
+                'race_id' => $raceId, 'notes' => $notes, 'acquisition_rejections' => $batchRejections];
+        };
 
         // ── 正本のレース情報（発走時刻） ───────────────────────────────
         $r = \DB::table('t_horse_odds_finder_races')
@@ -193,18 +197,33 @@ final class BaganrikiInput
         $audit  = null;
         $batchCells = [];     // 採用バッチの原値 [馬番][スロット][項目]
         $batchCancel = [];    // 採用バッチの中の取消 [馬番] => [スロット]
+        $officialWithdrawals = [];
         if (\Schema::hasTable('t_horse_odds_finder_acquisition_batches')) {
             $rows = \DB::table('t_horse_odds_finder_acquisition_batches')
-                       ->where('race_id', $raceId)->get();
+                       ->where('race_id', $raceId)->whereIn('slot', $slots)->get();
             if (count($rows) > 0) {
                 $bySlot = [];
+                $firstReceiptOfPayload = [];
+                try {
+                    $observedReceipts ??= BaganrikiRaceState::pendingWithdrawalEvents($raceId, $freezeUs);
+                    $byCutoff = static fn(array $event): bool => $event['confirmed_us'] <= $freezeUs;
+                    $withdrawalEvents = array_values(array_filter($observedReceipts, $byCutoff));
+                    $currentReceipts = BaganrikiRaceState::withdrawalSchedulePeriods($observedReceipts, $anchorUs)['current'];
+                } catch (\Exception $e) {
+                    return $ng('WITHDRAWAL_HISTORY_UNAVAILABLE', '凍結時点までの公式取消・除外の記録を照合できません');
+                }
+                $otherSchedules = null;
                 foreach ($rows as $b) {
                     $slot = (int) $b->slot;
-                    if (!in_array($slot, $slots, true)) continue;   // 3分前・発走時は入力に使わない
                     $raw  = (string) ($b->raw_payload ?? '');
                     $hash = (string) ($b->payload_hash ?? '');
                     $bad  = null;
-                    if ($raw === '')                                  $bad = '原ペイロードがありません';
+                    $badCode = null;
+                    if (($b->validation_result ?? 'ADOPTED') !== 'ADOPTED') {
+                        $badCode = 'ACQUISITION_REJECTED';
+                        $bad = '取得時の検証結果が ADOPTED ではありません';
+                    }
+                    elseif ($raw === '')                              $bad = '原ペイロードがありません';
                     elseif ($hash === '')                             $bad = 'payload_hash がありません';
                     elseif (hash('sha256', $raw) !== $hash)           $bad = '原ペイロードのSHA-256が保存hashと違います';
                     // 予定時刻は正本の発走時刻から作ったものと一致させます
@@ -228,6 +247,7 @@ final class BaganrikiInput
                     }
                     $vals = [];
                     $cncl = [];
+                    $cancelWithQuote = [];
                     if ($bad === null) {
                         // ══════════════════════════════════════════════
                         // @ANCHOR-20261023-NARU-RAWEXACT  原オッズを丸めずに読みます（なる 10/23 重要5・011再精査10版の1〜3）
@@ -242,6 +262,9 @@ final class BaganrikiInput
                         $plR = BaganrikiJson::strict($raw);
                         $pl  = $plR['ok'] ? $plR['value'] : null;
                         if (!$plR['ok']) {
+                            if (in_array($plR['code'], ['JSON_TOO_MANY_DIGITS','JSON_EXPONENT_RANGE'], true)) {
+                                $badCode = $plR['code'];
+                            }
                             $bad = '原ペイロードのJSONが不正です（' . (string) $plR['code'] . '：'
                                  . (string) $plR['reason'] . '）';
                         } elseif (!is_array($pl)) {
@@ -285,20 +308,25 @@ final class BaganrikiInput
                                 //     配列・object では変換エラーで処理が止まりました。
                                 $t = $h['tan'] ?? null;
                                 if (is_string($t)) { $t = trim($t); }
+                                $values = [];
+                                foreach (['win' => 'tan', 'place_min' => 'fuku_min', 'place_max' => 'fuku_max'] as $field => $key) {
+                                    $values[$field] = BaganrikiAcquisition::observedQuote($h[$key] ?? null, $problem);
+                                    if ($problem !== null) {
+                                        $badCode = $problem;
+                                        $bad = '馬番 ' . $n . ' の ' . $key . ' の有効桁数または小数桁数が128桁を超えています';
+                                        break 2;
+                                    }
+                                }
                                 if ($t === '取消' || $t === '除外') {
                                     if (isset($vals[$n])) { $bothNum[$n] = true; }
+                                    if ($values['place_min'] !== null || $values['place_max'] !== null) {
+                                        $cancelWithQuote[$n] = true;
+                                    }
                                     $cncl[] = $n;
                                     continue;
                                 }
                                 if (in_array($n, $cncl, true)) { $bothNum[$n] = true; }
-                                $vals[$n] = [
-                                    'win'       => BaganrikiAcquisition::usableDecimal($t)
-                                                   ? BaganrikiAcquisition::decimalText($t) : null,
-                                    'place_min' => BaganrikiAcquisition::usableDecimal($h['fuku_min'] ?? null)
-                                                   ? BaganrikiAcquisition::decimalText($h['fuku_min']) : null,
-                                    'place_max' => BaganrikiAcquisition::usableDecimal($h['fuku_max'] ?? null)
-                                                   ? BaganrikiAcquisition::decimalText($h['fuku_max']) : null,
-                                ];
+                                $vals[$n] = $values;
                             }
                             $why = [];
                             if ($invalidRow) {
@@ -320,77 +348,82 @@ final class BaganrikiInput
                             $cncl = array_values(array_unique($cncl));
                         }
                     }
+                    $availableAt = AiController::dbTimeToRfc3339($b->available_at);
+                    $availableUs = BaganrikiTime::us($availableAt);
+                    $receivedAt = AiController::dbTimeToRfc3339($b->response_received_at);
+                    $receivedUs = BaganrikiTime::us($receivedAt);
+                    $requestAt = AiController::dbTimeToRfc3339($b->request_started_at);
+                    $requestUs = BaganrikiTime::us($requestAt);
+                    $updatedUs = BaganrikiTime::us($sourceUpdatedAt);
+                    if ($strictMarket && $declRaw === null && $bad === null && $requestUs !== null && $availableUs !== null) {
+                        $otherSchedules ??= self::otherAcquisitionSchedules($rows, $withdrawalEvents, $anchorUs, $freezeUs);
+                        foreach ($otherSchedules as $otherAnchor => $knownUs) {
+                            $oldSlot = BaganrikiTime::slotScheduled($otherAnchor, $slot);
+                            if ($knownUs <= $availableUs && $oldSlot <= $requestUs
+                                && $requestUs <= $oldSlot + BaganrikiTime::GRACE_MS[$slot] * 1000) {
+                                $bad = '変更前の日程の取得猶予と重なり、予定欄がないため要求時の日程を特定できません';
+                                $notes[] = $slot . '分前 ' . $b->batch_id . '：' . $bad;
+                                break;
+                            }
+                        }
+                    }
+                    // The import hook has no independent feed ID. An earlier, traceable copy of the same
+                    // observations can explain a notice. An impossible clock or a future response cannot.
+                    if ($bad === null && $cncl && $requestUs !== null && $receivedUs !== null && $availableUs !== null
+                        && $requestUs <= $receivedUs && ($updatedUs === null || $updatedUs <= $receivedUs)
+                        && $receivedUs <= $availableUs && $availableUs <= $freezeUs) {
+                        $firstReceiptOfPayload[$hash] = min($firstReceiptOfPayload[$hash] ?? $receivedUs, $receivedUs);
+                        $observations = BaganrikiAcquisition::withdrawalPayloadKey($raw);
+                        if ($observations !== null) {
+                            $key = 'observations:' . $observations;
+                            $firstReceiptOfPayload[$key] = min($firstReceiptOfPayload[$key] ?? $receivedUs, $receivedUs);
+                        }
+                    }
                     $bySlot[$slot][] = [
                         'batch_id'             => (string) $b->batch_id,
                         'payload_hash'         => $hash,
                         'slot_scheduled_at'    => $schAt,
                         'source_updated_at'    => $sourceUpdatedAt,
-                        'request_started_at'   => AiController::dbTimeToRfc3339($b->request_started_at),
-                        'response_received_at' => AiController::dbTimeToRfc3339($b->response_received_at),
-                        'available_at'         => AiController::dbTimeToRfc3339($b->available_at),
+                        'request_started_at'   => $requestAt,
+                        'response_received_at' => $receivedAt,
+                        'available_at'         => $availableAt,
                         'input_freeze_at'      => $freezeAt,
                         'committed'            => ((int) $b->committed === 1) && ($bad === null),
                         'payload_ng'           => $bad,
+                        'rejection_code'       => $badCode,
                         'values'               => $vals,
                         'cancelled'            => $cncl,
+                        'cancel_with_quote'    => $cancelWithQuote,
                     ];
                 }
                 if ($bySlot !== []) {
-                    // 6分前の全頭確認は、出馬表から「そのバッチで取消でない馬」を活動馬とします
                     $picked = [];
-                    foreach ($slots as $slot) {
-                        $cand = $bySlot[$slot] ?? [];
-                        // ══════════════════════════════════════════════
-                        // @ANCHOR-20261020-PREDICTION-CANDCANCEL
-                        // ══════════════════════════════════════════════
-                        //   【本物の不具合でした】候補バッチ<b>全件</b>の取消を
-                        //   先に差し引いて活動馬を作っていました。
-                        //   期限を過ぎて不採用になるバッチの取消まで効くので、
-                        //   「同じバッチに全活動馬の単勝がそろうか」という
-                        //   6分前の検査が<b>弱まります。</b>
-                        //   例：期限内のAに16番の単勝が無く、期限外のBだけに
-                        //   16番の取消がある。16番が活動馬から落ちるので、
-                        //   Aが全頭確認を通ってしまいます。
-                        //   時刻の条件を満たしたバッチの取消だけを使います。
-                        // ══════════════════════════════════════════════
-                        // @ANCHOR-20261020-PREDICTION-COMMITFIRST
-                        // ══════════════════════════════════════════════
-                        //   【まだ残っていました】ここは acceptBatch（時刻）
-                        //   しか見ていませんでした。<b>committed を見るのは
-                        //   後段の pick です。</b>そのため、
-                        //     ・Aは時刻適合・commit済み。16番の単勝だけ欠落
-                        //     ・Bは時刻適合・<b>未commit</b>。16番取消あり
-                        //   という並びだと、Bの取消で16番が活動馬から落ち、
-                        //   Aが「全頭そろった」として採用されます。
-                        //   hash不一致で committed=false にした候補でも同じです。
-                        //   【いま】pick と<b>同じ条件</b>を先に当てます。
-                        // ══════════════════════════════════════════════
-                        // @ANCHOR-20261021-PREDICTION-PERCAND
-                        // ══════════════════════════════════════════════
-                        //   【まだ足りませんでした】commit済み・時刻適合の
-                        //   候補<b>全部</b>の取消を合算した1つの集合を、
-                        //   各バッチの全頭検査に使っていました。
-                        //   「採用され得る」は「全頭検査を通った」ではありません。
-                        //   別の候補の取消で欠損が隠れ、取消を持たない候補が
-                        //   採用され、採用判定と凍結集合が食い違います。
-                        //   【いま】合算しません。基礎集合（出馬表）だけを渡し、
-                        //   <b>その候補自身の取消</b>は pick の中で引きます。
-                        $cancelSrc = [];
-                        foreach ($cand as $cb) {
-                            if ((array) $cb['cancelled'] !== []) {
-                                $cancelSrc[] = (string) $cb['batch_id']
-                                             . '（' . implode('・',
-                                               array_map('strval', (array) $cb['cancelled']))
-                                             . '）';
+                    foreach ($currentReceipts as $event) {
+                        if (!$event['horse_nos'] || !$byCutoff($event)) { continue; }
+                        $exactReceipt = $firstReceiptOfPayload[$event['source_id']] ?? PHP_INT_MAX;
+                        $equivalentReceipt = $firstReceiptOfPayload['observations:' . ($event['payload_key'] ?? '')] ?? PHP_INT_MAX;
+                        if (min($exactReceipt, $equivalentReceipt) <= $event['confirmed_us']) { continue; }
+                        foreach ($event['horse_nos'] as $no) {
+                            if (!in_array($no, $entryNums, true)) {
+                                return $ng('CANCEL_CONFLICT', '同じ日程の公式取消馬が出馬表にありません（馬番 ' . $no . '）');
+                            }
+                            if (!isset($officialWithdrawals[$no]) || $event['confirmed_us'] < $officialWithdrawals[$no]['available_us']) {
+                                $officialWithdrawals[$no] = ['batch_id' => $event['source_id'], 'available_us' => $event['confirmed_us']];
                             }
                         }
-                        if ($cancelSrc !== []) {
-                            $notes[] = $slot . '分前の全頭検査は、候補ごとに'
-                                     . '<b>その候補自身の取消だけ</b>を引いて行いました'
-                                     . '（取消を持つ候補 ' . implode('・', $cancelSrc) . '）';
+                    }
+                    $priorWithdrawals = $officialWithdrawals;
+                    foreach ($slots as $slot) {
+                        // Earlier adopted slots establish withdrawals. Alternatives in this slot stay independent.
+                        $picked[$slot] = BaganrikiAcquisition::pick($slot, $bySlot[$slot] ?? [],
+                            $entryNums, $anchorUs, $priorWithdrawals, $strictMarket);
+                        foreach ($picked[$slot]['rejected'] as $rejection) {
+                            if (in_array($rejection['code'], ['CANCEL_CONFLICT','ACQUISITION_REJECTED','ODDS_PRECISION_EXCEEDED',
+                                'JSON_TOO_MANY_DIGITS','JSON_EXPONENT_RANGE'], true)) {
+                                $batchRejections[] = ['slot' => $slot] + $rejection;
+                                $notes[] = $slot . '分前 ' . $rejection['batch_id'] . '：' . $rejection['reason'];
+                            }
                         }
-                        $picked[$slot] = BaganrikiAcquisition::pick($slot, $cand,
-                                                                    $entryNums, $anchorUs);
                         if (($picked[$slot]['status'] ?? '') === 'ADOPTED') {
                             $bt = $picked[$slot]['batch'];
                             foreach ((array) $bt['values'] as $n => $v) {
@@ -399,7 +432,13 @@ final class BaganrikiInput
                                     if (($v[$k] ?? null) !== null) $batchCells[$n][$slot][$f] = $v[$k];
                                 }
                             }
-                            foreach ((array) $bt['cancelled'] as $n) $batchCancel[$n][] = $slot;
+                            foreach ((array) $bt['cancelled'] as $n) {
+                                $batchCancel[$n][] = $slot;
+                                $available = BaganrikiTime::us($bt['available_at']);
+                                if (!isset($priorWithdrawals[$n]) || $available < $priorWithdrawals[$n]['available_us']) {
+                                    $priorWithdrawals[$n] = ['batch_id' => $bt['batch_id'], 'available_us' => $available];
+                                }
+                            }
                         }
                     }
                     $audit = BaganrikiAcquisition::buildAudit($picked);
@@ -472,17 +511,22 @@ final class BaganrikiInput
             //   例：上限内の採用バッチAでは16頭が活動中。その後の期限超過
             //   バッチBで16番が取消になり通常表の6分前行が更新される。
             //   Aの数値を使っていても、B由来の取消で16番が消えていました。
-            //   取消は<b>情報上限までに利用可能だった採用バッチ</b>だけで決めます。
+            //   採用バッチと同じ日程の独立した公式取消を、情報上限までの確定時刻で照合します。
             //   名目スロットが6だから上限内、という扱いもしません。
-            $cancelPre = [];
+            $cancelPre = array_fill_keys(array_keys($officialWithdrawals), true);
             foreach ($batchCancel as $n => $sl) {
                 if (array_intersect($sl, $slots) !== []) $cancelPre[(int) $n] = true;
             }
-            $notes[] = '取消は採用した監査バッチだけから決めました'
-                     . '（通常オッズ表の取消は凍結集合に入れていません）';
+            $notes[] = '凍結時の取消は、採用した監査バッチと情報上限までの独立した公式通知から確定しました';
             $cancelled = array_keys($cancelPre);
             sort($cancelled);
             $cancelledPost = array_values(array_diff(array_keys($cancelPost), $cancelled));
+            $cancelledPost = self::sameScheduleWatchCandidates($cancelledPost, $withdrawalEvents, $anchorUs);
+            if ($cancelledPost) {
+                $oldWatchNumbers = [];
+                BaganrikiAcquisition::reconfirmedWatchWithdrawals($raceId, $anchorUs, $freezeUs, $withdrawalEvents, $oldWatchNumbers);
+                $cancelledPost = array_values(array_diff($cancelledPost, $oldWatchNumbers));
+            }
             sort($cancelledPost);
         }
 
@@ -491,42 +535,27 @@ final class BaganrikiInput
         foreach ($entryNums as $n) {
             if (in_array($n, $cancelled, true)) continue;
             foreach ($slots as $slot) {
+                $prices = $cells[$n][$slot] ?? [];
+                if ($strictMarket) {
+                    $low = BaganrikiAcquisition::marketOdd($prices['place_min'] ?? null);
+                    $high = BaganrikiAcquisition::marketOdd($prices['place_max'] ?? null);
+                    if ($low === null) { unset($prices['place_min']); }
+                    if ($high === null) { unset($prices['place_max']); }
+                    if ($low !== null && $high !== null && BaganrikiOutputSchema::decimals($low, $high) > 0) {
+                        unset($prices['place_min'], $prices['place_max']);
+                        $notes[] = '馬番 ' . $n . ' の ' . $slot . '分前の複勝は下限が上限より大きいため、両端を未確認としました';
+                    }
+                    if (BaganrikiAcquisition::marketOdd($prices['win_odds'] ?? null) === null) { unset($prices['win_odds']); }
+                    // Gap history, OPI and estimated odds must use the same observations as their parent references.
+                    $cells[$n][$slot] = $prices;
+                }
                 foreach (['win_odds', 'place_min', 'place_max'] as $f) {
-                    $v = $cells[$n][$slot][$f] ?? null;
+                    $v = $prices[$f] ?? null;
                     if ($v === null) continue;              // 欠損は入れません
                     $a = $audit[(string) $slot] ?? null;
                     if ($a === null || ($a['status'] ?? '') !== 'ADOPTED') continue;
-                    // ══════════════════════════════════════════════════
-                    // @ANCHOR-20261020-PREDICTION-DIGITS2
-                    // ══════════════════════════════════════════════════
-                    //   【旧】PHPの数値で正確に持てない値は<b>登録から落として
-                    //     言いながら、後段で捨てていたので直っていませんでした。
-                    //   【いま】落としません。<b>元の十進数の文字列をそのまま
-                    //     value に入れます。</b>
-                    //     ・source_registry Schema の value は
-                    //       ["string","number","boolean","null"] なので、
-                    //       文字列のままでも適合します（Schemaは変えていません）。
-                    //     ・信号の計算は BaganrikiPrompt::horsesForSignals() が
-                    //       文字列をそのまま受け取り、多倍長整数のたすき掛けで
-                    //       比べます。floatを通らないので桁は落ちません。
-                    //     ・数値で持てたものは今までどおり数値で入れます
-                    //       （送信文のバイト列を変えないため）。
-                    $nv = AiController::parseNumericValue($v);
-                    if (!is_int($nv) && !is_float($nv)) {
-                        // 元の十進数の形だけは確かめます（契約9章・最大128桁）。
-                        //   形が違うものは作り話になるので入れません。
-                        if (!preg_match('/^-?\d{1,128}(?:\.\d{1,128})?$/',
-                                        trim((string) $v))) {
-                            $notes[] = '馬番 ' . $n . ' の ' . $f . '（' . $slot
-                                     . '分前）は十進数の形ではないので登録しません'
-                                     . 'でした: ' . $v;
-                            continue;
-                        }
-                        $nv = trim((string) $v);
-                        $notes[] = '馬番 ' . $n . ' の ' . $f . '（' . $slot . '分前）は'
-                                 . 'PHPの数値では丸めが起きるので、十進数の文字列'
-                                 . 'のまま登録しました（桁は落としていません）: ' . $nv;
-                    }
+                    $nv = BaganrikiAcquisition::oddsNumber($v);
+                    if ($nv === null) { continue; }
                     $ref = 'h' . $n . '_' . $f . '_' . $slot;
                     $registry[$ref] = [
                         'source_ref'           => $ref,
@@ -671,8 +700,53 @@ final class BaganrikiInput
                   . '(T-' . BaganrikiTime::salesCloseOffsetSec() . 's)'
                 : 'NOT_DERIVED');
         return ['ok' => true, 'ctx' => $ctx, 'code' => null, 'reason' => null,
-                'race_id' => $raceId, 'notes' => $notes,
+                'race_id' => $raceId, 'notes' => $notes, 'acquisition_rejections' => $batchRejections,
                 'sales_close_source' => $closeSrc];
+    }
+
+    /** A mutable 3-minute/final marker has no schedule of its own. A matching horse on an older
+     * recorded schedule needs independent confirmation for this schedule before counting it out. */
+    public static function sameScheduleWatchCandidates(array $numbers, array $receipts, int $anchorUs): array
+    {
+        foreach (BaganrikiRaceState::withdrawalSchedulePeriods($receipts, $anchorUs)['previous'] as $event) {
+            $numbers = array_diff($numbers, $event['horse_nos']);
+        }
+        return array_values($numbers);
+    }
+
+    /** Prior schedules evidenced by this race's official notices or committed, explicitly scheduled acquisitions. */
+    private static function otherAcquisitionSchedules(iterable $rows, array $events, int $anchorUs, int $freezeUs): array
+    {
+        $other = [];
+        foreach ($events as $event) {
+            $anchor = $event['anchor_us'];
+            if ($anchor !== $anchorUs) { $other[$anchor] = min($other[$anchor] ?? PHP_INT_MAX, $event['confirmed_us']); }
+        }
+        foreach ($rows as $row) {
+            $slot = (int)$row->slot;
+            if (!isset(BaganrikiTime::GRACE_MS[$slot]) || (int)$row->committed !== 1
+                || ($row->validation_result ?? 'ADOPTED') !== 'ADOPTED') { continue; }
+            $scheduled = AiController::dbTimeToRfc3339($row->slot_scheduled_at ?? null);
+            $scheduledUs = BaganrikiTime::us($scheduled);
+            if ($scheduledUs === null) { continue; }
+            $anchor = $scheduledUs + $slot * 60_000_000;
+            if ($anchor === $anchorUs) { continue; }
+            $available = AiController::dbTimeToRfc3339($row->available_at ?? null);
+            $availableUs = BaganrikiTime::us($available);
+            $raw = $row->raw_payload ?? null;
+            if ($availableUs === null || $availableUs > $freezeUs || !is_string($raw) || $raw === ''
+                || hash('sha256', $raw) !== ($row->payload_hash ?? null)) { continue; }
+            // A request made under the recorded schedule still witnesses that reservation when its odds arrived too late.
+            $requestUs = BaganrikiTime::us(AiController::dbTimeToRfc3339($row->request_started_at ?? null));
+            $receivedUs = BaganrikiTime::us(AiController::dbTimeToRfc3339($row->response_received_at ?? null));
+            $updatedUs = BaganrikiTime::us(AiController::dbTimeToRfc3339($row->source_updated_at ?? null));
+            if ($requestUs === null || $receivedUs === null || $requestUs < $scheduledUs
+                || $requestUs > $scheduledUs + BaganrikiTime::GRACE_MS[$slot] * 1000
+                || $requestUs > $receivedUs || $receivedUs > $availableUs
+                || (($row->source_updated_at ?? null) !== null && ($updatedUs === null || $updatedUs > $receivedUs))) { continue; }
+            $other[$anchor] = min($other[$anchor] ?? PHP_INT_MAX, $availableUs);
+        }
+        return $other;
     }
 
     /**

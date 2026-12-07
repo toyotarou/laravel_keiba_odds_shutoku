@@ -59,17 +59,21 @@
 # 毎日9:00〜17:59 毎分起動・AI予想 --prediction-sweep（1st）
 # 20261110：E3・E5版（新しいプロンプト）は凍結のときに過去レースの資料も読むので、PHPのメモリ上限を1024MBにする（既定128MBだと複数レースが重なると足りない。11/9の試験で確認）
 # ※sudo -u apache 必須
-* 9-17 * * * /usr/bin/flock -n /tmp/keiba_r122Sweep.lock sudo -u apache php -d memory_limit=1024M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-sweep --prediction-sweep-role=1st --prediction-sweep-watch=55 --prediction-sweep-interval=5 >> /var/www/horse_odds_finder/storage/logs/r122Sweep.log 2>&1
+# 20261204: flock -n → -w 20、watch 55 → 50、interval 5 → 3。-n と 55秒だと、巡回が次の分の :00 を少し過ぎて終わり、次の起動があきらめて、巡回が2分に1回になっていた（6分前の凍結が5分前まで遅れる原因）
+# * 9-17 * * * /usr/bin/flock -n /tmp/keiba_r122Sweep.lock sudo -u apache php -d memory_limit=1024M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-sweep --prediction-sweep-role=1st --prediction-sweep-watch=55 --prediction-sweep-interval=5 >> /var/www/horse_odds_finder/storage/logs/r122Sweep.log 2>&1
+* 9-17 * * * /usr/bin/flock -w 20 /tmp/keiba_r122Sweep.lock sudo -u apache php -d memory_limit=1024M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-sweep --prediction-sweep-role=1st --prediction-sweep-watch=50 --prediction-sweep-interval=3 >> /var/www/horse_odds_finder/storage/logs/r122Sweep.log 2>&1
 
 # 毎日9:00〜17:59 毎分起動・AI予想 --prediction-sweep（2nd）
 # ※sudo -u apache 必須
-* 9-17 * * * /usr/bin/flock -n /tmp/keiba_r122Sweep2nd.lock sudo -u apache php -d memory_limit=1024M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-sweep --prediction-sweep-role=2nd --prediction-sweep-watch=55 --prediction-sweep-interval=5 >> /var/www/horse_odds_finder/storage/logs/r122Sweep2nd.log 2>&1
+# 20261204: flock -n → -w 20、watch 55 → 50、interval 5 → 3。-n と 55秒だと、巡回が次の分の :00 を少し過ぎて終わり、次の起動があきらめて、巡回が2分に1回になっていた（6分前の凍結が5分前まで遅れる原因）
+# * 9-17 * * * /usr/bin/flock -n /tmp/keiba_r122Sweep2nd.lock sudo -u apache php -d memory_limit=1024M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-sweep --prediction-sweep-role=2nd --prediction-sweep-watch=55 --prediction-sweep-interval=5 >> /var/www/horse_odds_finder/storage/logs/r122Sweep2nd.log 2>&1
+* 9-17 * * * /usr/bin/flock -w 20 /tmp/keiba_r122Sweep2nd.lock sudo -u apache php -d memory_limit=1024M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-sweep --prediction-sweep-role=2nd --prediction-sweep-watch=50 --prediction-sweep-interval=3 >> /var/www/horse_odds_finder/storage/logs/r122Sweep2nd.log 2>&1
 
 
 # ════════════════════════════════════════════════════════════════════
-# 夜の処理（20:10〜翌0:10、10分刻み）
+# 夜の処理（20:10〜翌0:20、10分刻み）
 #   ・日付を使う処理（summary／ai-analysis-compensate／summaryExpectedScore）は必ず 23:50 までに置く
-#   ・0時を過ぎるのは日付を使わない makeBaganrikiBrain と importHorsePedigree だけ
+#   ・0時を過ぎるのは日付を使わない makeBaganrikiBrain と importHorsePedigree と makeRaceReplayList だけ
 # ════════════════════════════════════════════════════════════════════
 
 # 毎日20:10 サマリを作成する（t_horse_odds_finder_summary／race_result_history。夜の処理の起点）
@@ -153,3 +157,12 @@
 #   finish=0 の馬だけが対象。ほとんどの夜は対象0件ですぐ終わる。二重起動はコマンド側（MySQL GET_LOCK）で防ぐ
 #   ※朝6:20 の summaryCalculateHorseScore（TRUNCATE）と重なってはいけない。初回の全件（約2.7時間）でも 3時前に終わる
 10 0 * * * php /var/www/horse_odds_finder/artisan keiba:importHorsePedigree >> /var/www/horse_odds_finder/storage/logs/importHorsePedigree.log 2>&1
+
+# 20261203 追加：毎日0:20 レース展開リプレイ（個人の Flutter アプリ）で再生できる成立レース・馬の一覧を public/race_replay に書き出す（DBは読むだけ・日付を使わない）
+#   22:10 の importShutsubaHistory でタイムが増えた分だけ、成立レースが自然に増えていく
+20 0 * * * flock -n /tmp/keiba_makeRaceReplayList.lock php /var/www/horse_odds_finder/artisan keiba:makeRaceReplayList >> /var/www/horse_odds_finder/storage/logs/makeRaceReplayList.log 2>&1
+
+# 20261204 追加：火〜金の0:30（＝月〜木の夜）メール認証をしないまま期限が切れて7日たったアカウント（いたずら登録を含む）を行ごと消す（日付を使わない）
+#   消した人は laravel.log に残る。開催のない平日の夜に動かす（月曜開催の日も、0:30 ならレースは終わっている）
+#   ※sudo -u apache：laravel.log に書くので、centos の持ち物のログを作ってアプリが書けなくなるのを防ぐ
+30 0 * * 2-5 /usr/bin/flock -n /tmp/keiba_deleteUnverifiedAccounts.lock sudo -u apache php /var/www/horse_odds_finder/artisan keiba:deleteUnverifiedAccounts >> /var/www/horse_odds_finder/storage/logs/deleteUnverifiedAccounts.log 2>&1

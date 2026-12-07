@@ -187,7 +187,7 @@ Route::get('getHorseOddsFinderLoginUsers', [AdminController::class, 'getHorseOdd
 Route::post('changeAdmin', [AdminController::class, 'changeAdmin'])->middleware('throttle:30,1,member_admin');
 // ユーザーの削除フラグを変更する（管理画面用・論理削除）
 Route::post('changeDelete', [AdminController::class, 'changeDelete'])->middleware('throttle:30,1,member_admin');   // 20261201 回数制限（豊田さん）
-// @ANCHOR-20261201-COURSE-CHANGE  ユーザーのコース（standard / medium / premium / eternal）を変更する（管理画面用・利用者リスト）
+// @ANCHOR-20261201-COURSE-CHANGE  ユーザーのコース（standard / medium / premium / special）を変更する（管理画面用・利用者リスト）
 Route::post('changeCourse', [AdminController::class, 'changeCourse'])->middleware('throttle:30,1,member_admin');
 // @ANCHOR-20261201-MEMBER-NUMBER  会員番号の発行・パスワードを戻す・発行した会員番号の一覧（管理者の user_id とパスワードをサーバで確かめる）
 Route::post('issueMemberNumber', [AdminController::class, 'issueMemberNumber'])->middleware('throttle:30,1,member_admin');
@@ -195,6 +195,8 @@ Route::post('resetMemberPassword', [AdminController::class, 'resetMemberPassword
 Route::post('getMemberNumbers', [AdminController::class, 'getMemberNumbers'])->middleware('throttle:30,1,member_admin');
 // @ANCHOR-20261201-PASSWORD-RESET  パスワードを戻してほしいというお願いの件数（管理者の画面の赤い印）
 Route::get('getPasswordResetRequestCount', [AdminController::class, 'getPasswordResetRequestCount']);
+// @ANCHOR-20261204-PENDING-COURSE-BADGE  期限の入っていないメール登録の人の件数（赤い印）
+Route::get('getPendingCourseUserCount', [AdminController::class, 'getPendingCourseUserCount']);
 // プッシュ通知サブスクリプション一覧を返す（管理画面用）
 Route::get('getHorseOddsFinderPushSubscriptions', [AdminController::class, 'getHorseOddsFinderPushSubscriptions']);
 // プッシュ通知サブスクリプションの削除フラグを変更する（管理画面用・論理削除で通知停止）

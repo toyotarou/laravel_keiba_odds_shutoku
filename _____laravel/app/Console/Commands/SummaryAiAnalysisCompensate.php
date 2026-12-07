@@ -186,6 +186,19 @@ class SummaryAiAnalysisCompensate extends Command
                            // @ANCHOR-20261126-UPPER-CLASS-FACTORS  なる11/26 第4稿：比較用の追加資料だけを作って書き出す（本番には触らない）
                            . ' {--prediction-upper-factors-day= : 指定した日（例 2026-11-28）の全レースで、第4稿の追加資料（①条件復帰 ②休み明け何走目 ③6分前人気順位別の3着内率 ④複勝の支持加速）を作り、storage/app/baganriki/upper_factors/日付.json に書き出す（DBは読むだけ・AIへは送らない・費用0円・レース後に実行）}'
                            . ' {--prediction-expected-check-day= : 指定した日（例 2026-11-08）の全レースで、E3・E5を付けた凍結と、両AIへ送る原文の準備（圧縮して元に戻せるかの照合を含む）を試す（AIへは送らない・費用0円・レースごとにDBを元に戻す）}'
+                           // @ANCHOR-20261207-PREDICTION-ANSWER-WARM
+                           . ' {--prediction-answer-warm : 今日のレースのうち、発走から30分たったレースの予想の答えを先に作って保存しておく（お客様が最初に開いたときに待たせないため。AIへは送らない・DBは読むだけ。cron で5分おきに動かす）}'
+                           . ' {--prediction-answer-warm-date= : 試験用。--prediction-answer-warm を、今日の代わりに指定した日（例 2026-12-06）のレースで動かす}'
+                           // @ANCHOR-20261207-R24-ANSWER-CHECK
+                           . ' {--prediction-yellow-answer-check= : 指定した日（例 2026-12-06）の第24稿の公開記録（世代900）を、お客様に返すのと同じ組み立てで読んでみる（0円・DBは読むだけ・保存しない）}'
+                           // @ANCHOR-20261207-R24-SWITCH-FILES
+                           . ' {--prediction-yellow-switch-files : 第24稿への切り替え用（to24）と、今の版への戻す用（back）のファイル一式を、本番の置き場から作って storage/app/baganriki/switch/<日時>/ に保存する（本番のファイルは変えない・AIへは送らない）}'
+                           // @ANCHOR-20261207-R24-SWITCH-CHECK
+                           . ' {--prediction-yellow-switch-check= : 版が混ざった状態（第24稿へ切り替えた直後・今の版へ戻した直後）で、すでに凍結したレースの送信の準備と返事の検査が通るかを試す。値は to24:2026-12-06 か back:2026-12-06（AIへは送らない・0円・本番の設定は変えない・DBは元に戻す）}'
+                           // @ANCHOR-20261206-R24-YELLOW-PRIVATE
+                           . ' {--prediction-yellow-private= : 【課金あり】第24稿（黄色期待値数・強化版）で、指定した1レース（race_id。例 20261206-4-07-2-11）を実際に両AIへ送り、検査・訂正・公開の判定まで通す（この実行の中だけ第24稿にする。本番の設定は変えない。記録は世代900・お客様の画面には出ない・料金の上限は記録＋3ドル）}'
+                           // @ANCHOR-20261206-R24-YELLOW-CHECK  第24稿（黄色期待値数・強化版）を、本番のスイッチを入れずに試す
+                           . ' {--prediction-yellow-check-day= : 指定した日（例 2026-12-06）の全レースで、第24稿（黄色期待値数・強化版）としての凍結と、両AIへ送る原文の準備を試す（この実行の中だけ第24稿にする。本番の設定・スイッチは変えない。AIへは送らない・費用0円・レースごとにDBを元に戻す）}'
                            // @ANCHOR-20261110-PREDICTION-EXPECTED-EXPORT  よっしー11/10「実際の1レース分の送信全文・両AIの回答・補正前後と検査結果」を書き出す
                            . ' {--prediction-expected-export : 非公開試験（世代900）のレースごとに、両AIへ送った全文・返事の原文・整えた後の返事・検査の結果・公開の記録・料金を ~/baganriki_export/ に書き出す（読むだけ・DBは変えない）}'
                            // @ANCHOR-20261110-PREDICTION-EXPECTED-FAKE  よっしー11/10夜 ③④：AIへは送らず、保存した返事を偽のAIとして返し、送り直し・検査・採否・公開・料金の記録・出せなかった記録・画面まで通す
@@ -307,6 +320,36 @@ class SummaryAiAnalysisCompensate extends Command
         // @ANCHOR-20261126-UPPER-CLASS-FACTORS
         if ((string) ($this->option('prediction-upper-factors-day') ?? '') !== '') {
             $this->runPredictionUpperFactorsDay((string) $this->option('prediction-upper-factors-day'));
+            return;
+        }
+        // @ANCHOR-20261207-PREDICTION-ANSWER-WARM  発走から30分たったレースの答えを、先に作って保存しておく（cron で5分おき）
+        if ((bool) $this->option('prediction-answer-warm')) {
+            $this->runPredictionAnswerWarm();
+            return;
+        }
+        // @ANCHOR-20261207-R24-ANSWER-CHECK
+        if ((string) ($this->option('prediction-yellow-answer-check') ?? '') !== '') {
+            $this->runPredictionYellowAnswerCheck((string) $this->option('prediction-yellow-answer-check'));
+            return;
+        }
+        // @ANCHOR-20261207-R24-SWITCH-FILES
+        if ((bool) $this->option('prediction-yellow-switch-files')) {
+            $this->runPredictionYellowSwitchFiles();
+            return;
+        }
+        // @ANCHOR-20261207-R24-SWITCH-CHECK
+        if ((string) ($this->option('prediction-yellow-switch-check') ?? '') !== '') {
+            $this->runPredictionYellowSwitchCheck((string) $this->option('prediction-yellow-switch-check'));
+            return;
+        }
+        // @ANCHOR-20261206-R24-YELLOW-PRIVATE
+        if ((string) ($this->option('prediction-yellow-private') ?? '') !== '') {
+            $this->runPredictionYellowPrivate((string) $this->option('prediction-yellow-private'));
+            return;
+        }
+        // @ANCHOR-20261206-R24-YELLOW-CHECK
+        if ((string) ($this->option('prediction-yellow-check-day') ?? '') !== '') {
+            $this->runPredictionYellowCheckDay((string) $this->option('prediction-yellow-check-day'));
             return;
         }
         if ((string) ($this->option('prediction-expected-check-day') ?? '') !== '') {
@@ -1373,4 +1416,58 @@ CREATE TABLE IF NOT EXISTS t_horse_odds_finder_audit_events (
         }
     }
 
+    /**
+     * @ANCHOR-20261207-PREDICTION-ANSWER-WARM  発走から30分たったレースの予想の答えを、お客様が開く前に作って保存しておく（12/7 豊田さん A）
+     *
+     *   12/6 の軽量化①で、発走から30分たったレースの答えは1回作れば保存して使い回すようにした（2回目からは1レース 0.001秒）。
+     *   ただ、その日の最初に過去レースを開いた人は、まだ保存が無いので36レース分を組み立てる約23秒を待つことになる。
+     *   ここでは cron（5分おき）で、今日のレースのうち発走から30分たったものを、お客様と同じ入口（predictionAnswerFor）で
+     *   1回ずつ呼んでおく。保存済みのレースは 0.001秒で返るので、2回目以降の実行はほとんど何もしない。
+     *   ・AI へは送らない。DB は読むだけ（保存先は今までと同じ Laravel のキャッシュ）
+     *   ・同時に2つ動かない（ロックファイル）。1回の実行で組み立てるのは最大12レース（長引かせないため。残りは次の回）
+     *   ・レースの無い日は、今日のレースが0件なので何もしない
+     */
+    private function runPredictionAnswerWarm(): void
+    {
+        $lock = @fopen(sys_get_temp_dir() . '/keiba_prediction_answer_warm.lock', 'c');
+        if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) { return; }   // 前の回がまだ動いているときは何もしない
+        try {
+            $T = '\\App\\Http\\Controllers\\Api\\BaganrikiTime';
+            $tz = new \DateTimeZone('Asia/Tokyo');
+            $now = new \DateTimeImmutable('now', $tz);
+            $date = $now->format('Y-m-d');
+            $testDate = (string) ($this->option('prediction-answer-warm-date') ?? '');
+            if ($testDate !== '') {   // 試験用：指定した日のレースで動かす（その日のレースはもう全部「発走から30分たった」扱い）
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $testDate) !== 1) { $this->error('日付は 2026-12-06 の形で指定してください'); return; }
+                $date = $testDate;
+            }
+            $races = DB::table('t_horse_odds_finder_races')->where('date', $date)
+                       ->orderBy('start_time')->get(['date', 'kaisuu', 'basho', 'day', 'race', 'start_time']);
+            if (count($races) === 0) { return; }
+            $c = app(AiController::class);
+            $built = 0; $hit = 0; $skipped = 0; $ng = 0; $t0 = microtime(true);
+            foreach ($races as $r) {
+                $clock = $T::normalizeRaceStartClock((string) ($r->start_time ?? ''));
+                if (preg_match('/^\d{2}:\d{2}:\d{2}$/', $clock) !== 1) { $skipped++; continue; }   // 発走時刻が読めないレースは触らない
+                $post = new \DateTimeImmutable($date . ' ' . $clock, $tz);
+                if ($testDate === '' && $now->getTimestamp() < $post->getTimestamp() + 1800 + 60) { $skipped++; continue; }   // 発走から31分たつまでは触らない（30分の境目をまたがないように1分あける）
+                if ($built >= 12) { break; }
+                $s = microtime(true);
+                try {
+                    $ans = $c->predictionAnswerFor($r->date, $r->kaisuu, $r->basho, $r->day, (int) $r->race);
+                    if (!is_array($ans)) { $skipped++; continue; }
+                } catch (\Throwable $e) {
+                    $ng++;
+                    \Log::warning('[PREDICTION-ANSWER-WARM] 答えを作れませんでした', ['race' => $r->kaisuu . '-' . $r->basho . '-' . $r->day . '-' . $r->race, 'message' => $e->getMessage()]);
+                    continue;
+                }
+                if (microtime(true) - $s < 0.05) { $hit++; } else { $built++; }
+            }
+            if ($built > 0 || $ng > 0 || $testDate !== '') {
+                $this->line(sprintf('%s 先に作った %d ／ 保存済み %d ／ まだ・対象外 %d ／ 失敗 %d （%.1f秒）', $now->format('Y-m-d H:i:s'), $built, $hit, $skipped, $ng, microtime(true) - $t0));
+            }
+        } finally {
+            flock($lock, LOCK_UN); fclose($lock);
+        }
+    }
 }

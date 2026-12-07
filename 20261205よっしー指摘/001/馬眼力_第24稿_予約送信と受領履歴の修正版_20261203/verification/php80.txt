@@ -1,0 +1,542 @@
+Original regression suite with withdrawal, gap and historical cases
+8.0.30
+PHP syntax OK (41 files)
+allocation.php
+PASS allocation: 567 field/mode/withdrawal combinations, role caps, live and frozen publication quotas
+deadline.php
+PASS earliest official deadline (264 checks)
+PASS 128 byte-identical receipt scenarios (3872 checks)
+deadline_journal_failure.php
+PASS earliest official deadline (265 checks)
+PASS 128 byte-identical receipt scenarios (3872 checks)
+fill_order.php
+PASS: direct and transferred horses verified in publication order
+freeze_batches.php
+PASS: 30 monitoring batch identity, schedule, time and content checks
+PASS: 99 frozen-batch scenarios, simultaneous notices, legacy and R24 market rules, both roles and derived coverage
+gap.php
+gap: publications 1068, 1076, 1077, supported side, role/revision, frozen prices and explicit contradictions passed
+history_cache.php
+PASS: publication identity, cache, transient recovery, archive permissions, original versus active candidates and 100 early-display states
+history_families.php
+PASS W2 Kyoto 2R 1068 historical reasons before/after start, later revision, receipt after commit, ongoing-work deadline
+history_metrics.php
+PASS historical race metrics: original 1068 3/2/1 through common and role JSON, source/identity checks, R24 separation, known legacy format
+odds.php
+PASS odds/display (58 checks)
+pre_freeze.php
+{"w1":"known","result":"ALREADY","count":1,"head":"pub-20261128-5-05-7-1-0-35e438f78c70","original":"pub-20261128-5-05-7-1-0-35e438f78c70"}
+{"w1":"read_state_revision","result":"PUBLICATION_REFERENCE_MISMATCH","count":1,"head":"pub-20261128-5-05-7-1-0-35e438f78c70","original":"pub-20261128-5-05-7-1-0-35e438f78c70"}
+{"w1":"read_response_revision","result":"PUBLICATION_REFERENCE_MISMATCH","count":1,"head":"pub-20261128-5-05-7-1-0-35e438f78c70","original":"pub-20261128-5-05-7-1-0-35e438f78c70"}
+{"w1":"publication_revision","result":"LIVE_STATE_UNAVAILABLE","count":1,"head":"pub-20261128-5-05-7-1-0-35e438f78c70","original":"pub-20261128-5-05-7-1-0-35e438f78c70"}
+PASS pre-freeze withdrawals, race identity, schedule changes, concurrent resume and per-role frozen allocations
+public_history.php
+PASS public API: 528 history, saleability, clock and identity assertions
+quota.php
+quota: 177 assertions passed
+r24_single_role.php
+PASS R24 roles: partial eligibility, withdrawals, score recovery and independent agreement proofs
+receipt_recheck.php
+{"phase":"matching receipt confirmed","code":"REPAIRABLE","normal":13,"settled":true,"usable":true,"needs_work":false,"marks":1,"publications":1,"original_unchanged":true}
+{"phase":"audit conflicts by a microsecond after positive mark","code":"RECEIVE_TIME_INVALID","normal":0,"settled":false,"usable":null,"needs_work":true,"marks":1,"publications":1,"original_unchanged":true}
+{"phase":"audit restored","code":"REPAIRABLE","normal":13,"settled":true,"usable":true,"needs_work":false,"marks":1,"publications":1,"original_unchanged":true}
+{"phase":"late audit only","code":"REPLY_DEADLINE_EXCEEDED","normal":0,"settled":true,"usable":false,"needs_work":false,"marks":1,"publications":1,"original_unchanged":true}
+{"phase":"same hash now timely via repaired audit","code":"REPAIRABLE","normal":13,"settled":false,"usable":null,"needs_work":true,"marks":1,"publications":1,"original_unchanged":true}
+{"phase":"manual notification after repaired audit","code":"REPAIRABLE","normal":13,"settled":true,"usable":true,"needs_work":false,"marks":2,"publications":1,"original_unchanged":true}
+{"phase":"fresh clean","publish":"PUBLISHED","head":"pub-20261108-5-08-2-2-900-d481e5edfec2","state_rev":0,"response_rev":4,"rows":[["pub-20261108-5-08-2-2-900-d481e5edfec2",[1,4,7]]]}
+{"phase":"fresh unchanged","publish":"ALREADY","head":"pub-20261108-5-08-2-2-900-d481e5edfec2","state_rev":0,"response_rev":4,"rows":[["pub-20261108-5-08-2-2-900-d481e5edfec2",[1,4,7]]]}
+{"phase":"fresh one-microsecond-conflict","publish":"ALREADY","head":"pub-20261108-5-08-2-2-900-d481e5edfec2","state_rev":0,"response_rev":4,"rows":[["pub-20261108-5-08-2-2-900-d481e5edfec2",[1,4,7]]]}
+{"phase":"fresh repaired","publish":"ALREADY","head":"pub-20261108-5-08-2-2-900-d481e5edfec2","state_rev":0,"response_rev":4,"rows":[["pub-20261108-5-08-2-2-900-d481e5edfec2",[1,4,7]]]}
+{"phase":"new genuine receipt revision","recv":"OK","pub":"PUBLISHED","again":"ALREADY","response_rev":5,"number":2,"head":"pub-20261108-5-08-2-2-900-791ffcd0a03e","nos":[1,4,7]}
+{"phase":"legacy-column-only","inspection":"REPAIRABLE","normal":13,"version_unchanged":true}
+{"phase":"matching-audit-only","inspection":"REPAIRABLE","normal":13,"version_unchanged":false}
+{"phase":"different-role","inspection":"RECEIVE_TIME_INVALID","normal":0,"version_unchanged":true}
+{"phase":"different-slot","inspection":"RECEIVE_TIME_INVALID","normal":0,"version_unchanged":true}
+{"phase":"different-snapshot","inspection":"RECEIVE_TIME_INVALID","normal":0,"version_unchanged":true}
+{"phase":"different-race","inspection":"RECEIVE_TIME_INVALID","normal":0,"version_unchanged":true}
+{"phase":"wrong-role-in-body","inspection":"RECEIVE_TIME_INVALID","normal":0,"version_unchanged":false}
+{"phase":"wrong-slot-in-body","inspection":"RECEIVE_TIME_INVALID","normal":0,"version_unchanged":false}
+{"phase":"duplicate-source","inspection":"RECEIVE_TIME_INVALID","normal":0,"version_unchanged":false}
+{"timestamp_case":"attempt alternate","observed":[1794101457700000,true,true,true,null,"REPAIRABLE",13,1,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"timestamp_case":"audit alternate","observed":[1794101457700000,true,true,true,null,"REPAIRABLE",13,1,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"timestamp_case":"both alternate","observed":[1794101457700000,true,true,true,null,"REPAIRABLE",13,1,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"timestamp_case":"one microsecond later","observed":[null,false,null,false,"STATE_CHANGED","RECEIVE_TIME_INVALID",0,1,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"timestamp_case":"legacy mark with original alternate spelling","already":true,"marks":1,"pubs":1}
+{"arrival_sources":"duplicate notice","observed":[1794101457797569,true,true,null,"REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"arrival_sources":"missing column","observed":[1794101457797569,true,true,null,"REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"arrival_sources":"both missing","observed":[null,false,false,"STATE_CHANGED","RECEIVE_TIME_INVALID",0,false,null,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"arrival_sources":"journal restored","observed":[1794101457797569,true,true,null,"REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"arrival_sources":"bad bytes","observed":[null,false,false,"STATE_CHANGED","RESPONSE_HASH_MISMATCH",0,false,null,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"arrival_sources":"column restored","observed":[1794101457797569,true,true,null,"REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"source_bytes":["both","wrong"],"observed":["RESPONSE_HASH_MISMATCH",0,false,null,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"source_bytes":["both","absent"],"observed":["RESPONSE_HASH_MISMATCH",0,false,null,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"source_bytes":["both","restored"],"observed":["REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"source_bytes":["column-only","wrong"],"observed":["RESPONSE_HASH_MISMATCH",0,false,null,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"source_bytes":["column-only","absent"],"observed":["RESPONSE_HASH_MISMATCH",0,false,null,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"source_bytes":["column-only","restored"],"observed":["REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"old_journal_mark":"repopulated","observed":[true,true,13,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"old_journal_mark":"damaged","observed":[false,null,0,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+{"old_journal_mark":"repaired","observed":[true,true,13,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
+reference_withdrawals.php
+PASS: 16384 withdrawal subsets, own-band priority, unique active references and attainable totals
+zero.php
+PASS zero-candidate history: distinct publications, absent roles, real cancel, unique union, partial data, immutable replay
+PASS: 48 W2 frozen-batch scenarios, original positive-only acquisition and derived values
+PASS archived display: 15 races, 30 role inputs, both hash-verified restore paths, 15 saved-freeze pairs matched their seals (content only), 207 unique runners, 414 ranks, 1656 market fields, 414 past-run displays (916 source rows), 4 dated examples
+detected 5 deliberately broken prompt variants
+PASS R24: both role contracts and wire appendices, declared keys and caps, precedence, version and markers; 59073 arithmetic comparisons.
+PASS source reconstruction: {'registry fields': 435492, '1st source rows': 12097, 'role inputs': 30, '2nd source rows': 12097, 'races': 15}
+馬眼力_プレミア_黄色期待値数強化版_第24稿_20261201.txt
+86 races: 1185 listed, 1184 starters, 259 top 3, 254 paid places, 1 refund, 3 DNF, 9 price ties, 0 band ties; all 4 OPI returns reproduced
+25 training races, 391 starters: all 18 n/h/M/p rows, beta and 2 example scores match; all 29 holdout races / 470 horses match A/B/D top1 and A top2, 16 top2 changes
+28 + 104 comparison-record totals match; independent horse-level checks of rankings, hits, payouts in overlapping races: {'直接比較28': 27}
+52 screen/index comparison races: yellow 72 and index 55–56 of 312; 51 match individual 86-race result sheets; all 28 direct-comparison top-three counts match
+90/10 exact fraction vs integer: 59073 cases incl. 63 exact ties
+87380 missing/tied yellow configurations cross-checked
+Nov 8 frozen archives: {'races': 15, 'horse': 207, 'odds': 3726, 'rates': 178, 'places': 668, 'ratios': 384, 'initial_calls': 30, 'detailed_retries': 6, 'sources': 24194, 'accepted_horses': 287, 'both': 17, 'bonus': 0, 'legacy_retries': 2} {'roster': 4, 'passed': 21, 'syntax': 4, 'duplicate': 1} 19 publications / 99 rows / 82 unique race-horse pairs; 78–81 per one-publication selection
+PASS: all packaged checks
+SQLite freeze
+PASS PHP 8.0.30 with SQLite 3.46.1: two processes/connections, SQLITE_BUSY observed, one shared replay, concurrent production resume returned ALREADY
+SQLite receipt
+PASS PHP 8.0.30 SQLite 3.46.1: two independent connections, receipt rollback and redelivery, corrections at -1/0/+1 microseconds, cleanup and usage, one settlement from two workers
+01/10 owner recovery
+PASS owner records, both patrols, fresh receipt, pending and stored corrections
+01 patrol phases
+PASS 120 patrol phase and owner cases
+02/08 official schedule and duplicate withdrawals
+{"case":"no-withdrawal","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[],"active":14,"target":6,"quota":{"A":3,"B":2,"D":1},"official":[[4]],"redelivery":[]}
+{"case":"old-only","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[],"active":14,"target":6,"quota":{"A":3,"B":2,"D":1},"official":[[4]],"redelivery":[]}
+{"case":"fresh-only","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[4],"active":13,"target":5,"quota":{"A":3,"B":2,"D":0},"official":[[]],"redelivery":[]}
+{"case":"old-and-fresh","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[4],"active":13,"target":5,"quota":{"A":3,"B":2,"D":0},"official":[[]],"redelivery":[]}
+{"case":"identical-redelivery","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[4],"active":13,"target":5,"quota":{"A":3,"B":2,"D":0},"official":[[]],"redelivery":[]}
+{"case":"different-schedule-no-withdrawal","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[],"active":14,"target":6,"quota":{"A":3,"B":2,"D":1},"official":[[4]],"redelivery":[]}
+{"case":"official-time-update-only","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[],"active":14,"target":6,"quota":{"A":3,"B":2,"D":1},"official":[[4]],"redelivery":[]}
+{"case":"adopted-watch-without-delivery","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[4],"active":13,"target":5,"quota":{"A":3,"B":2,"D":0},"official":[[]],"redelivery":[]}
+{"case":"old-mutable-marker","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[],"active":14,"target":6,"quota":{"A":3,"B":2,"D":1},"official":[[4]],"redelivery":[]}
+{"case":"old-before-input-cutoff","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[],"active":14,"target":6,"quota":{"A":3,"B":2,"D":1},"official":[[4]],"redelivery":[]}
+{"case":"old-watch-without-notification","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[],"active":14,"target":6,"quota":{"A":3,"B":2,"D":1},"official":[[4]],"redelivery":[]}
+{"case":"reconfirmed-watch-without-notification","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[4],"active":13,"target":5,"quota":{"A":3,"B":2,"D":0},"official":[[]],"redelivery":[]}
+{"case":"duplicate-four-after-freeze","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[4],"active":13,"target":5,"quota":{"A":3,"B":2,"D":0},"official":[[]],"redelivery":["APPLIED","NO_CHANGE"]}
+{"case":"duplicate-eight-after-freeze","frozen":14,"roles":["1st:OK","2nd:OK"],"withdrawn":[8],"active":13,"target":5,"quota":{"A":3,"B":2,"D":0},"official":[[4]],"redelivery":["APPLIED","NO_CHANGE"]}
+03/07/11 historical publication
+PASS publication history fixes (170 assertions)
+04/05 missing and conflicting receipts
+PASS receipt sources: 13 restored rows, expired restoration, immutable publication, duplicate notification, 8 receipt/usage combinations
+06 historical metrics
+{"case":"legacy time-only commit","saved_published_at":"9:53:00.123456","attempt_received_at":"2099-11-28 09:53:00.123457","audit_at":null,"detail_wave":null,"daily_wave":null,"original_choices":[1,2,7],"cached_keys":0}
+{"case":"missing arrival with signed late audit","saved_published_at":"2099-11-28 09:53:00.123456","attempt_received_at":null,"audit_at":"2099-11-28 09:53:00.123457","detail_wave":null,"daily_wave":null,"original_choices":[1,2,7],"cached_keys":0}
+{"case":"fully timestamped control","saved_published_at":"2099-11-28 09:53:00.123456","attempt_received_at":"2099-11-28 09:53:00.123457","audit_at":"2099-11-28 09:53:00.123457","detail_wave":null,"daily_wave":null,"original_choices":[1,2,7],"cached_keys":0}
+12/13 precise odds in W1/W2 and R24 acquisition
+PASS padded (all 6 slots, 3 fields, common, both saved roles and compressed transports)
+PASS decimal-string (all 6 slots, 3 fields, common, both saved roles and compressed transports)
+PASS json-number (all 6 slots, 3 fields, common, both saved roles and compressed transports)
+PASS 128-significant (all 6 slots, 3 fields, common, both saved roles and compressed transports)
+PASS 128-integer (all 6 slots, 3 fields, common, both saved roles and compressed transports)
+PASS near-tie (all 6 slots, 3 fields, common, both saved roles and compressed transports)
+PASS rejected-committed
+PASS rejected-only
+PASS rejected-uncommitted
+PASS adopted
+PASS legacy-null
+PASS legacy-absent
+PASS over-precision
+PASS W2 129-digit integer
+PASS W2 129 fractional digits
+PASS W2 positive below supported scale
+PASS W2 129 significant digits
+PASS W2 padding at both ends
+PASS W2 128 normalized digits
+PASS W2 optional missing
+PASS W2 optional unrelated
+PASS W2 optional withdrawal marker
+PASS W2 optional exclusion marker
+PASS W2 optional boolean
+PASS W2 optional all-zero decimal
+PASS W2 legacy positive below one
+PASS W1 129-digit integer
+PASS W1 129 fractional digits
+PASS W1 positive below supported scale
+PASS W1 129 significant digits
+PASS W1 padding at both ends
+PASS W1 128 normalized digits
+PASS W1 optional missing
+PASS W1 optional unrelated
+PASS W1 optional withdrawal marker
+PASS W1 optional exclusion marker
+PASS W1 optional boolean
+PASS W1 optional all-zero decimal
+PASS W1 legacy positive below one
+PASS R24 valid
+PASS R24 old-null
+PASS R24 old-absent
+PASS R24 rejected commit=1
+PASS R24 rejected only commit=1
+PASS R24 rejected commit=0
+PASS R24 rejected only commit=0
+PASS R24 exact floor
+PASS R24 inverted close bounds
+PASS R24 unrepresentable candidate
+PASS R24 place normalization overflow 0
+PASS R24 place normalization overflow 1
+PASS R24 place normalization overflow 2
+PASS R24 place normalization overflow 3
+PASS R24 extended padding
+PASS R24 padded subunit place
+PASS R24 missing or marker 0
+PASS R24 missing or marker 1
+PASS R24 missing or marker 2
+PASS R24 missing or marker 3
+PASS R24 missing or marker 4
+PASS R24 missing or marker 5
+PASS R24 missing or marker 6
+PASS original common and both role SHA-256 values
+12/13 two-role formal publication
+{"case":"later-only","batch":"later-valid-at-five","odds4":5,"rank4":4,"band4":"A","snapshot":1,"race_id":"20261128-5-05-7-1","version":"baganriki-v041-r12-2-w2-e35-r15-20261104","mode":"MIXED","frozen_target":6,"checks_by_role":{"1st":["OK",14,[4,7,8,11]],"2nd":["OK",14,[1,2,9,12]]},"role_check":"OK","normal_rows":14,"eligible":[1,2,9,12],"status4":"UNAVAILABLE_BASELINE","live_cancel":[],"live_count":14,"live_target":6,"live_quota":{"A":3,"B":2,"D":1},"publish":"PUBLISHED","reason":null,"zero_reason":null,"db_candidate":[1,4,2,7,9,11]}
+{"case":"rejected-committed","batch":"later-valid-at-five","odds4":5,"rank4":4,"band4":"A","snapshot":1,"race_id":"20261128-5-05-7-1","version":"baganriki-v041-r12-2-w2-e35-r15-20261104","mode":"MIXED","frozen_target":6,"checks_by_role":{"1st":["OK",14,[4,7,8,11]],"2nd":["OK",14,[1,2,9,12]]},"role_check":"OK","normal_rows":14,"eligible":[1,2,9,12],"status4":"UNAVAILABLE_BASELINE","live_cancel":[],"live_count":14,"live_target":6,"live_quota":{"A":3,"B":2,"D":1},"publish":"PUBLISHED","reason":null,"zero_reason":null,"db_candidate":[1,4,2,7,9,11]}
+{"case":"rejected-uncommitted","batch":"later-valid-at-five","odds4":5,"rank4":4,"band4":"A","snapshot":1,"race_id":"20261128-5-05-7-1","version":"baganriki-v041-r12-2-w2-e35-r15-20261104","mode":"MIXED","frozen_target":6,"checks_by_role":{"1st":["OK",14,[4,7,8,11]],"2nd":["OK",14,[1,2,9,12]]},"role_check":"OK","normal_rows":14,"eligible":[1,2,9,12],"status4":"UNAVAILABLE_BASELINE","live_cancel":[],"live_count":14,"live_target":6,"live_quota":{"A":3,"B":2,"D":1},"publish":"PUBLISHED","reason":null,"zero_reason":null,"db_candidate":[1,4,2,7,9,11]}
+{"case":"adopted","batch":"earlier-at-fifty","odds4":50,"rank4":14,"band4":"D","snapshot":1,"race_id":"20261128-5-05-7-1","version":"baganriki-v041-r12-2-w2-e35-r15-20261104","mode":"FIRM","frozen_target":6,"checks_by_role":{"1st":["OK",14,[4,7,8,11]],"2nd":["OK",14,[1,2,9,12]]},"role_check":"OK","normal_rows":14,"eligible":[1,2,9,12],"status4":"UNAVAILABLE_BASELINE","live_cancel":[],"live_count":14,"live_target":6,"live_quota":{"A":4,"B":2,"D":0},"publish":"PUBLISHED","reason":null,"zero_reason":null,"db_candidate":[1,7,2,8,9,11]}
+{"case":"rejected-bad-hash","batch":"later-valid-at-five","odds4":5,"rank4":4,"band4":"A","snapshot":1,"race_id":"20261128-5-05-7-1","version":"baganriki-v041-r12-2-w2-e35-r15-20261104","mode":"MIXED","frozen_target":6,"checks_by_role":{"1st":["OK",14,[4,7,8,11]],"2nd":["OK",14,[1,2,9,12]]},"role_check":"OK","normal_rows":14,"eligible":[1,2,9,12],"status4":"UNAVAILABLE_BASELINE","live_cancel":[],"live_count":14,"live_target":6,"live_quota":{"A":3,"B":2,"D":1},"publish":"PUBLISHED","reason":null,"zero_reason":null,"db_candidate":[1,4,2,7,9,11]}
+{"case":"padded-and-rejected","batch":"later-valid-at-five","odds4":5,"rank4":4,"band4":"A","snapshot":1,"race_id":"20261128-5-05-7-1","version":"baganriki-v041-r12-2-w2-e35-r15-20261104","mode":"MIXED","frozen_target":6,"checks_by_role":{"1st":["OK",14,[4,7,8,11]],"2nd":["OK",14,[1,2,9,12]]},"role_check":"OK","normal_rows":14,"eligible":[1,2,9,12],"status4":"UNAVAILABLE_BASELINE","live_cancel":[],"live_count":14,"live_target":6,"live_quota":{"A":3,"B":2,"D":1},"publish":"PUBLISHED","reason":null,"zero_reason":null,"db_candidate":[1,4,2,7,9,11]}
+14/15/16 invalid input, deadlines and race isolation
+PASS #14/15 baganriki-v041-r12-2-20261020 (27 clock/run combinations and recovery)
+PASS #14 wrong W2 contract, W1
+PASS #14/15 baganriki-v041-r12-2-w2-e35-r15-20261104 (27 clock/run combinations and recovery)
+PASS #14 wrong W2 contract, W2
+PASS #16 two clocks × two target orders × three fault conditions, three patrols each
+Independent target after a wildcard list failure
+PASS target list TEST control normal
+PASS target list TEST control reverse
+PASS target list TEST group-failure normal
+PASS target list TEST group-failure reverse
+PASS target list ALL control normal
+PASS target list ALL control reverse
+PASS target list ALL group-failure normal
+PASS target list ALL group-failure reverse
+PASS target lists, ten configuration/order cases and three patrols each
+Raw JSON tokens and rejected acquisition audit
+PASS W1 native exponent with reserve
+PASS W1 inexact native exponent with reserve
+PASS W1 128 token digits with reserve
+PASS W1 129 token digits with trailing zeros with reserve
+PASS W1 129 token digits with trailing zeros without reserve
+PASS W1 129 nonzero token digits with reserve
+PASS W1 129 nonzero token digits without reserve
+PASS W1 exponent too large with reserve
+PASS W1 exponent too large without reserve
+PASS W1 exponent too small with reserve
+PASS W1 exponent too small without reserve
+PASS W1 expanded quote scale too long with reserve
+PASS W1 expanded quote scale too long without reserve
+PASS W1 expanded quote integer too long with reserve
+PASS W1 expanded quote integer too long without reserve
+PASS W1 quoted redundant zeros with reserve
+PASS W1 quoted exponent with reserve
+PASS W1 list with reserve
+PASS W1 object with reserve
+PASS W1 boolean with reserve
+PASS W1 null with reserve
+PASS W2 native exponent with reserve
+PASS W2 inexact native exponent with reserve
+PASS W2 128 token digits with reserve
+PASS W2 129 token digits with trailing zeros with reserve
+PASS W2 129 token digits with trailing zeros without reserve
+PASS W2 129 nonzero token digits with reserve
+PASS W2 129 nonzero token digits without reserve
+PASS W2 exponent too large with reserve
+PASS W2 exponent too large without reserve
+PASS W2 exponent too small with reserve
+PASS W2 exponent too small without reserve
+PASS W2 expanded quote scale too long with reserve
+PASS W2 expanded quote scale too long without reserve
+PASS W2 expanded quote integer too long with reserve
+PASS W2 expanded quote integer too long without reserve
+PASS W2 quoted redundant zeros with reserve
+PASS W2 quoted exponent with reserve
+PASS W2 list with reserve
+PASS W2 object with reserve
+PASS W2 boolean with reserve
+PASS W2 null with reserve
+PASS R24 native exponent with reserve
+PASS R24 inexact native exponent with reserve
+PASS R24 128 token digits with reserve
+PASS R24 129 token digits with trailing zeros with reserve
+PASS R24 129 token digits with trailing zeros without reserve
+PASS R24 129 nonzero token digits with reserve
+PASS R24 129 nonzero token digits without reserve
+PASS R24 exponent too large with reserve
+PASS R24 exponent too large without reserve
+PASS R24 exponent too small with reserve
+PASS R24 exponent too small without reserve
+PASS R24 expanded quote scale too long with reserve
+PASS R24 expanded quote scale too long without reserve
+PASS R24 expanded quote integer too long with reserve
+PASS R24 expanded quote integer too long without reserve
+PASS R24 quoted redundant zeros with reserve
+PASS R24 quoted exponent with reserve
+PASS R24 list with reserve
+PASS R24 object with reserve
+PASS R24 boolean with reserve
+PASS R24 null with reserve
+Mixed historical W1 publication records
+PASS future-linked-intent/forward {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS at-linked-intent/forward {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS at-deadline/forward {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS past-deadline/forward {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_CLOCK_UNAVAILABLE"}
+PASS created-after-recorded-publication/forward {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS earlier-intent-is-compatible/forward {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS all-own-times-unknown/forward {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS another-commits-time-does-not-prove-this-clock/forward {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS stale-pointer-without-counter/forward {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS correct-pointer-without-counter/forward {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS observed-P2-with-only-P1-intent/forward {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS future-linked-intent/reverse {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS at-linked-intent/reverse {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS at-deadline/reverse {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS past-deadline/reverse {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_CLOCK_UNAVAILABLE"}
+PASS created-after-recorded-publication/reverse {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS earlier-intent-is-compatible/reverse {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS all-own-times-unknown/reverse {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS another-commits-time-does-not-prove-this-clock/reverse {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS stale-pointer-without-counter/reverse {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS correct-pointer-without-counter/reverse {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS observed-P2-with-only-P1-intent/reverse {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS narrower-clock-before-intent/09:57 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS narrower-clock-at-intent/09:57 {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS narrower-clock-before-intent/09:57:12 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS narrower-clock-at-intent/09:57:12 {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS narrower-clock-before-intent/09:57:12.12 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS narrower-clock-at-intent/09:57:12.12 {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS narrower-clock-before-intent/2026-11-28T00:57:12.123Z {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS narrower-clock-at-intent/2026-11-28T00:57:12.123Z {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS narrower-clock-before-intent/09:57:12.123456 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS narrower-clock-at-intent/09:57:12.123456 {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS incompatible-precision/09:56 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS incompatible-precision/09:57:11 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS incompatible-precision/09:57:12.11 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS incompatible-precision/2026-11-28T00:57:12.122Z {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS incompatible-precision/09:57:12.123455 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS tied-cutoff-follows-used-state {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS tied-cutoff-already-used {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_CLOCK_UNAVAILABLE"}
+PASS tied-cutoff-order-unproven {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS audited-after-deadline {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_CLOCK_UNAVAILABLE"}
+PASS audited-future {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS audited-exactly-at-deadline {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS audited-future-with-lost-own-intent {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS intent-after-own-audited-commit {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS stored-and-audited-clocks-disagree {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS audited-commit-matches-rounded-clock {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS unrelated-or-unconfirmed-audit-clocks {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+PASS contradictory-own-audits-0 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS contradictory-own-audits-1 {"ids":[null,null,null],"horses":[null,null,null],"diagnostic":"PUBLICATION_REFERENCE_MISMATCH"}
+PASS identical-own-audits {"ids":["pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771","pub-20261128-5-05-7-1-0-0b8390206771"],"horses":[[2,3,4,7,10],[2,3,4,7,10],[2,3,4,7,10]],"diagnostic":null}
+51 decisions; 0 failures
+Receipt corrections with a populated historical cache
+Compare warm and cold history reads
+PASS 6 restored-receipt scenarios, daily and detail with warm and cold caches
+Multiple gap records for one runner
+gap: publications 1068, 1076, 1077, supported side, role/revision, frozen prices and explicit contradictions passed
+{"case":"independent_nine_after_adverse_six","gap":true,"official_horse":1}
+{"case":"independent_nine_before_adverse_six","gap":true,"official_horse":1}
+{"case":"both_adverse","gap":false,"official_horse":1}
+{"case":"unused_nine","gap":false,"official_horse":1}
+{"case":"accepted_nine_but_newer_response","gap":false,"official_horse":1}
+{"case":"accepted_nine_but_other_band","gap":false,"official_horse":1}
+Cross-schedule withdrawal receipts
+26/26 matched
+An unavailable journal preserves the official deadline
+PASS earliest official deadline (265 checks)
+PASS 128 byte-identical receipt scenarios (3872 checks)
+Ownership of public request and callback entry points
+PASS 32 W1 dispatch, callback, reservation and recovery cases
+W2 reserved-token ownership
+{"role":"1st","case":"unclaimed","result":["CAPTURED","OUTBOUND_MISMATCH",1,"SENT",true,true],"expected":["CAPTURED","OUTBOUND_MISMATCH",1,"SENT",true,true]}
+{"role":"1st","case":"owner","result":["CAPTURED","OUTBOUND_MISMATCH",1,"SENT",true,true],"expected":["CAPTURED","OUTBOUND_MISMATCH",1,"SENT",true,true]}
+{"role":"1st","case":"other","result":["PATH_OWNED_BY_OTHER","PATH_OWNED_BY_OTHER",0,"RESERVED",false,false],"expected":["PATH_OWNED_BY_OTHER","PATH_OWNED_BY_OTHER",0,"RESERVED",false,false]}
+{"role":"1st","case":"invalid","result":["PATH_RECORD_INVALID","PATH_RECORD_INVALID",0,"RESERVED",false,false],"expected":["PATH_RECORD_INVALID","PATH_RECORD_INVALID",0,"RESERVED",false,false]}
+{"role":"2nd","case":"unclaimed","result":["CAPTURED","OUTBOUND_MISMATCH",1,"SENT",true,true],"expected":["CAPTURED","OUTBOUND_MISMATCH",1,"SENT",true,true]}
+{"role":"2nd","case":"owner","result":["CAPTURED","OUTBOUND_MISMATCH",1,"SENT",true,true],"expected":["CAPTURED","OUTBOUND_MISMATCH",1,"SENT",true,true]}
+{"role":"2nd","case":"other","result":["PATH_OWNED_BY_OTHER","PATH_OWNED_BY_OTHER",0,"RESERVED",false,false],"expected":["PATH_OWNED_BY_OTHER","PATH_OWNED_BY_OTHER",0,"RESERVED",false,false]}
+{"role":"2nd","case":"invalid","result":["PATH_RECORD_INVALID","PATH_RECORD_INVALID",0,"RESERVED",false,false],"expected":["PATH_RECORD_INVALID","PATH_RECORD_INVALID",0,"RESERVED",false,false]}
+PASS both W2 roles, eight prepared-slot controls
+Previously frozen races after a venue setting change
+{"venue":"01","setting":"ALL","matched":true,"sent":["1st","2nd"],"publication":[[4]],"pass":true}
+{"venue":"10","setting":"ALL","matched":true,"sent":["1st","2nd"],"publication":[[4]],"pass":true}
+{"venue":"00","setting":"ALL","matched":false,"sent":[],"publication":[],"pass":true}
+{"venue":"11","setting":"ALL","matched":false,"sent":[],"publication":[],"pass":true}
+{"venue":"88","setting":"ALL","matched":false,"sent":[],"publication":[],"pass":true}
+{"venue":"89","setting":"ALL","matched":false,"sent":[],"publication":[],"pass":true}
+{"venue":"90","setting":"ALL","matched":false,"sent":[],"publication":[],"pass":true}
+{"venue":"99","setting":"ALL","matched":false,"sent":[],"publication":[],"pass":true}
+{"venue":"90","setting":"ALL,TEST","matched":true,"sent":["1st","2nd"],"publication":[[4]],"pass":true}
+{"venue":"11","setting":"EXPLICIT","matched":true,"sent":["1st","2nd"],"publication":[[4]],"pass":true}
+{"venue":"11","setting":"ALL,EXPLICIT","matched":true,"sent":["1st","2nd"],"publication":[[4]],"pass":true}
+PASS 11 pre-frozen venue and configuration controls
+Historic W1 metric and audited publication time
+PASS missing/after-original/detail-first/cold expected=null read=[null,null]
+PASS missing/after-original/detail-first/warm expected=null read=[null,null]
+PASS missing/at-correction/detail-first/cold expected=2 read=[2,2]
+PASS missing/at-correction/detail-first/warm expected=2 read=[2,2]
+PASS missing/before-original/detail-first/cold expected=5 read=[5,5]
+PASS missing/before-original/detail-first/warm expected=5 read=[5,5]
+PASS missing/after-correction/detail-first/cold expected=null read=[null,null]
+PASS missing/after-correction/detail-first/warm expected=null read=[null,null]
+PASS second-only/after-original/detail-first/cold expected=null read=[null,null]
+PASS second-only/after-original/detail-first/warm expected=null read=[null,null]
+PASS second-only/at-correction/detail-first/cold expected=2 read=[2,2]
+PASS second-only/at-correction/detail-first/warm expected=2 read=[2,2]
+PASS second-only/before-original/detail-first/cold expected=5 read=[5,5]
+PASS second-only/before-original/detail-first/warm expected=5 read=[5,5]
+PASS second-only/after-correction/detail-first/cold expected=null read=[null,null]
+PASS second-only/after-correction/detail-first/warm expected=null read=[null,null]
+PASS exact/after-original/detail-first/cold expected=null read=[null,null]
+PASS exact/after-original/detail-first/warm expected=null read=[null,null]
+PASS exact/at-correction/detail-first/cold expected=2 read=[2,2]
+PASS exact/at-correction/detail-first/warm expected=2 read=[2,2]
+PASS exact/before-original/detail-first/cold expected=5 read=[5,5]
+PASS exact/before-original/detail-first/warm expected=5 read=[5,5]
+PASS exact/after-correction/detail-first/cold expected=null read=[null,null]
+PASS exact/after-correction/detail-first/warm expected=null read=[null,null]
+PASS only-intent-lower-bound-or-unrelated-audit expected=null read=[null,null]
+PASS correction-provably-at-or-before-lower-bound expected=2 read=[2,2]
+PASS original-after-only-lower-bound-remains-provisional expected=5 read=[5,5]
+PASS restore-own-audit expected=2 read=[2,2]
+PASS same-id-and-revision-audit-moves-one-microsecond expected=null read=[null,null]
+PASS missing/after-original/daily-first/cold expected=null read=[null,null]
+PASS missing/after-original/daily-first/warm expected=null read=[null,null]
+PASS missing/at-correction/daily-first/cold expected=2 read=[2,2]
+PASS missing/at-correction/daily-first/warm expected=2 read=[2,2]
+PASS missing/before-original/daily-first/cold expected=5 read=[5,5]
+PASS missing/before-original/daily-first/warm expected=5 read=[5,5]
+PASS missing/after-correction/daily-first/cold expected=null read=[null,null]
+PASS missing/after-correction/daily-first/warm expected=null read=[null,null]
+PASS second-only/after-original/daily-first/cold expected=null read=[null,null]
+PASS second-only/after-original/daily-first/warm expected=null read=[null,null]
+PASS second-only/at-correction/daily-first/cold expected=2 read=[2,2]
+PASS second-only/at-correction/daily-first/warm expected=2 read=[2,2]
+PASS second-only/before-original/daily-first/cold expected=5 read=[5,5]
+PASS second-only/before-original/daily-first/warm expected=5 read=[5,5]
+PASS second-only/after-correction/daily-first/cold expected=null read=[null,null]
+PASS second-only/after-correction/daily-first/warm expected=null read=[null,null]
+PASS exact/after-original/daily-first/cold expected=null read=[null,null]
+PASS exact/after-original/daily-first/warm expected=null read=[null,null]
+PASS exact/at-correction/daily-first/cold expected=2 read=[2,2]
+PASS exact/at-correction/daily-first/warm expected=2 read=[2,2]
+PASS exact/before-original/daily-first/cold expected=5 read=[5,5]
+PASS exact/before-original/daily-first/warm expected=5 read=[5,5]
+PASS exact/after-correction/daily-first/cold expected=null read=[null,null]
+PASS exact/after-correction/daily-first/warm expected=null read=[null,null]
+PASS only-intent-lower-bound-or-unrelated-audit expected=null read=[null,null]
+PASS correction-provably-at-or-before-lower-bound expected=2 read=[2,2]
+PASS original-after-only-lower-bound-remains-provisional expected=5 read=[5,5]
+PASS restore-own-audit expected=2 read=[2,2]
+PASS same-id-and-revision-audit-moves-one-microsecond expected=null read=[null,null]
+decisions=58 failures=0
+Independently failing mixed venue lists
+{"order": "ALL,TEST", "failed_list": null, "first_publications": {"20261128-5-05-7-1": [4], "20261128-5-91-7-1": [4]}, "next_targets": 2}
+{"order": "ALL,TEST", "failed_list": "ALL", "first_publications": {"20261128-5-91-7-1": [4]}, "next_targets": 2}
+{"order": "ALL,TEST", "failed_list": "TEST", "first_publications": {"20261128-5-05-7-1": [4]}, "next_targets": 2}
+{"order": "TEST,ALL", "failed_list": null, "first_publications": {"20261128-5-05-7-1": [4], "20261128-5-91-7-1": [4]}, "next_targets": 2}
+{"order": "TEST,ALL", "failed_list": "ALL", "first_publications": {"20261128-5-91-7-1": [4]}, "next_targets": 2}
+{"order": "TEST,ALL", "failed_list": "TEST", "first_publications": {"20261128-5-05-7-1": [4]}, "next_targets": 2}
+PASS six mixed venue-list controls with no explicit race ID
+Independent W1 correction and patrol ordering
+{"case":"receipt-first","receipt":"OK","slot":"RECEIVED","first_sends":1,"correction_sends":1,"earlier":[],"latest":[1,2],"revision":1,"diagnostics":[]}
+{"case":"receipt-at-cutoff","receipt":"OK","slot":"RECEIVED","first_sends":1,"correction_sends":1,"earlier":[],"latest":[1,2],"revision":1,"diagnostics":[]}
+{"case":"patrol-at-cutoff","receipt":"OK","slot":"RECEIVED","first_sends":1,"correction_sends":1,"earlier":[1],"latest":[1,2],"revision":2,"diagnostics":[]}
+{"case":"cleanup-first","receipt":"TERMINAL","slot":"UNKNOWN_RESULT","first_sends":1,"correction_sends":1,"earlier":[1],"latest":[1],"revision":1,"diagnostics":[]}
+{"case":"actually-late","receipt":"DEADLINE_PASSED","slot":"UNKNOWN_RESULT","first_sends":1,"correction_sends":1,"earlier":[],"latest":[1],"revision":1,"diagnostics":[]}
+{"case":"no-response","receipt":"CONNECTION","slot":"UNKNOWN_RESULT","first_sends":1,"correction_sends":1,"earlier":[1],"latest":[1],"revision":2,"diagnostics":[]}
+{"case":"after-publication-cutoff","receipt":"OK","slot":"RECEIVED","first_sends":1,"correction_sends":1,"earlier":[1],"latest":[1],"revision":1,"diagnostics":[]}
+PASS 7 monotonic W1 correction-recovery cases through the formal API; one initial and one correction each
+Fifteen archived race-pair inputs through normal resume
+{"original":15,"adjacent-race":15,"opposite-role":15,"changed-common":15,"restored":15}
+PASS 15 original race pairs, 75 resume decisions, all stored inputs preserved
+Archived W1 receipts for different response bodies in one slot
+PASS full/2099-11-28 09:53:59.987653 expected=[2,2] read=[2,2]
+PASS matching-only/09:53/2099-11-28 09:53:59.987653/forward expected=[2,2] read=[2,2]
+PASS add-other-bytes/warm/09:53/2099-11-28 09:53:59.987653/forward expected=[2,2] read=[2,2]
+PASS add-other-bytes/cold/09:53/2099-11-28 09:53:59.987653/forward expected=[2,2] read=[2,2]
+PASS matching-only/09:53/2099-11-28 09:53:59.987653/reverse expected=[2,2] read=[2,2]
+PASS add-other-bytes/warm/09:53/2099-11-28 09:53:59.987653/reverse expected=[2,2] read=[2,2]
+PASS add-other-bytes/cold/09:53/2099-11-28 09:53:59.987653/reverse expected=[2,2] read=[2,2]
+PASS matching-only/09:53:59.987/2099-11-28 09:53:59.987653/forward expected=[2,2] read=[2,2]
+PASS add-other-bytes/warm/09:53:59.987/2099-11-28 09:53:59.987653/forward expected=[2,2] read=[2,2]
+PASS add-other-bytes/cold/09:53:59.987/2099-11-28 09:53:59.987653/forward expected=[2,2] read=[2,2]
+PASS matching-only/09:53:59.987/2099-11-28 09:53:59.987653/reverse expected=[2,2] read=[2,2]
+PASS add-other-bytes/warm/09:53:59.987/2099-11-28 09:53:59.987653/reverse expected=[2,2] read=[2,2]
+PASS add-other-bytes/cold/09:53:59.987/2099-11-28 09:53:59.987653/reverse expected=[2,2] read=[2,2]
+PASS full/2099-11-28 09:53:59.987654 expected=[2,2] read=[2,2]
+PASS matching-only/09:53/2099-11-28 09:53:59.987654/forward expected=[2,2] read=[2,2]
+PASS add-other-bytes/warm/09:53/2099-11-28 09:53:59.987654/forward expected=[2,2] read=[2,2]
+PASS add-other-bytes/cold/09:53/2099-11-28 09:53:59.987654/forward expected=[2,2] read=[2,2]
+PASS matching-only/09:53/2099-11-28 09:53:59.987654/reverse expected=[2,2] read=[2,2]
+PASS add-other-bytes/warm/09:53/2099-11-28 09:53:59.987654/reverse expected=[2,2] read=[2,2]
+PASS add-other-bytes/cold/09:53/2099-11-28 09:53:59.987654/reverse expected=[2,2] read=[2,2]
+PASS matching-only/09:53:59.987/2099-11-28 09:53:59.987654/forward expected=[2,2] read=[2,2]
+PASS add-other-bytes/warm/09:53:59.987/2099-11-28 09:53:59.987654/forward expected=[2,2] read=[2,2]
+PASS add-other-bytes/cold/09:53:59.987/2099-11-28 09:53:59.987654/forward expected=[2,2] read=[2,2]
+PASS matching-only/09:53:59.987/2099-11-28 09:53:59.987654/reverse expected=[2,2] read=[2,2]
+PASS add-other-bytes/warm/09:53:59.987/2099-11-28 09:53:59.987654/reverse expected=[2,2] read=[2,2]
+PASS add-other-bytes/cold/09:53:59.987/2099-11-28 09:53:59.987654/reverse expected=[2,2] read=[2,2]
+PASS full/2099-11-28 09:53:59.987655 expected=[null,null] read=[null,null]
+PASS matching-only/09:53/2099-11-28 09:53:59.987655/forward expected=[null,null] read=[null,null]
+PASS add-other-bytes/warm/09:53/2099-11-28 09:53:59.987655/forward expected=[null,null] read=[null,null]
+PASS add-other-bytes/cold/09:53/2099-11-28 09:53:59.987655/forward expected=[null,null] read=[null,null]
+PASS matching-only/09:53/2099-11-28 09:53:59.987655/reverse expected=[null,null] read=[null,null]
+PASS add-other-bytes/warm/09:53/2099-11-28 09:53:59.987655/reverse expected=[null,null] read=[null,null]
+PASS add-other-bytes/cold/09:53/2099-11-28 09:53:59.987655/reverse expected=[null,null] read=[null,null]
+PASS matching-only/09:53:59.987/2099-11-28 09:53:59.987655/forward expected=[null,null] read=[null,null]
+PASS add-other-bytes/warm/09:53:59.987/2099-11-28 09:53:59.987655/forward expected=[null,null] read=[null,null]
+PASS add-other-bytes/cold/09:53:59.987/2099-11-28 09:53:59.987655/forward expected=[null,null] read=[null,null]
+PASS matching-only/09:53:59.987/2099-11-28 09:53:59.987655/reverse expected=[null,null] read=[null,null]
+PASS add-other-bytes/warm/09:53:59.987/2099-11-28 09:53:59.987655/reverse expected=[null,null] read=[null,null]
+PASS add-other-bytes/cold/09:53:59.987/2099-11-28 09:53:59.987655/reverse expected=[null,null] read=[null,null]
+PASS only-other-bytes expected=[null,null] read=[null,null]
+PASS own-times-conflict expected=[null,null] read=[null,null]
+PASS missing-evidence expected=[null,null] read=[null,null]
+PASS invalid-foreign-sha-cannot-be-disregarded expected=[null,null] read=[null,null]
+PASS inconsistent-foreign-role-cannot-be-disregarded expected=[null,null] read=[null,null]
+PASS duplicate-own-receipts-remain-ambiguous expected=[null,null] read=[null,null]
+PASS unreadable-other-event expected=[null,null] read=[null,null]
+PASS strict-matching-only/0 expected=[4099510439987654] read=[4099510439987654]
+PASS strict-mixed-cannot-authorize-operational-receipt/0 expected=[null] read=[null]
+PASS strict-matching-only/1 expected=[4099510439987654] read=[4099510439987654]
+PASS strict-mixed-cannot-authorize-operational-receipt/1 expected=[null] read=[null]
+decisions=50 failures=0
+Reserved requests after a target or budget change
+{"case":"11:2nd#0:ALL:reserved:deny","actual":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"expected":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"pass":true}
+{"case":"11:2nd#0:ALL:reserved:restore-and-receive","actual":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"expected":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"pass":true}
+{"case":"11:1st#0:ALL:staged:deny","actual":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"expected":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"pass":true}
+{"case":"11:1st#0:ALL:staged:restore-and-receive","actual":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"expected":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"pass":true}
+{"case":"88:2nd#1:ALL:reserved:deny","actual":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"expected":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"pass":true}
+{"case":"88:2nd#1:ALL:reserved:restore-and-receive","actual":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"expected":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"pass":true}
+{"case":"88:1st#1:ALL:staged:deny","actual":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"expected":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"pass":true}
+{"case":"88:1st#1:ALL:staged:restore-and-receive","actual":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"expected":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"pass":true}
+{"case":"05:2nd#0:ALL_NO_BUDGET:reserved:deny","actual":["ALL_NEEDS_BUDGET","ALL_NEEDS_BUDGET",0,"RESERVED",true,true,true,0],"expected":["ALL_NEEDS_BUDGET","ALL_NEEDS_BUDGET",0,"RESERVED",true,true,true,0],"pass":true}
+{"case":"05:2nd#0:ALL_NO_BUDGET:reserved:restore-and-receive","actual":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"expected":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"pass":true}
+{"case":"05:2nd#1:ANOTHER_RACE:reserved:deny","actual":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"expected":["NOT_TARGET","NOT_TARGET",0,"RESERVED",true,true,true,0],"pass":true}
+{"case":"05:2nd#1:ANOTHER_RACE:reserved:restore-and-receive","actual":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"expected":["OK",1,"RECEIVED",true,1,1,1,true,true,"OUTBOUND_MISMATCH"],"pass":true}
+{"case":"01:ALL:allowed","actual":["OK","OUTBOUND_MISMATCH",1],"expected":["OK","OUTBOUND_MISMATCH",1],"pass":true}
+{"case":"10:ALL:allowed","actual":["OK","OUTBOUND_MISMATCH",1],"expected":["OK","OUTBOUND_MISMATCH",1],"pass":true}
+{"case":"90:ALL,TEST:allowed","actual":["OK","OUTBOUND_MISMATCH",1],"expected":["OK","OUTBOUND_MISMATCH",1],"pass":true}
+{"case":"11:ALL,EXPLICIT:allowed","actual":["OK","OUTBOUND_MISMATCH",1],"expected":["OK","OUTBOUND_MISMATCH",1],"pass":true}
+{"case":"w1:0:shared-deny","actual":["NOT_TARGET","RESERVED",0],"expected":["NOT_TARGET","RESERVED",0],"pass":true}
+{"case":"w1:0:shared-receipt","actual":["OK","ALREADY_SENT","OK","IDEMPOTENT",true,1],"expected":["OK","ALREADY_SENT","OK","IDEMPOTENT",true,1],"pass":true}
+{"case":"w1:1:shared-deny","actual":["NOT_TARGET","RESERVED",0],"expected":["NOT_TARGET","RESERVED",0],"pass":true}
+{"case":"w1:1:shared-receipt","actual":["OK","ALREADY_SENT","OK","IDEMPOTENT",true,1],"expected":["OK","ALREADY_SENT","OK","IDEMPOTENT",true,1],"pass":true}
+{"case":"w2:0:shared-deny","actual":["NOT_TARGET","RESERVED",0],"expected":["NOT_TARGET","RESERVED",0],"pass":true}
+{"case":"w2:0:shared-receipt","actual":["OK","ALREADY_SENT","OK","IDEMPOTENT",true,1],"expected":["OK","ALREADY_SENT","OK","IDEMPOTENT",true,1],"pass":true}
+{"case":"w2:1:shared-deny","actual":["NOT_TARGET","RESERVED",0],"expected":["NOT_TARGET","RESERVED",0],"pass":true}
+{"case":"w2:1:shared-receipt","actual":["OK","ALREADY_SENT","OK","IDEMPOTENT",true,1],"expected":["OK","ALREADY_SENT","OK","IDEMPOTENT",true,1],"pass":true}
+{"case":"partial:resume-in-time:defer","actual":["OK","RECEIVED",true,"NOT_TARGET",false,0,1],"expected":["OK","RECEIVED",true,"NOT_TARGET",false,0,1],"pass":true}
+{"case":"partial:resume-in-time:retry","actual":["RESUMED_RECEIVED","ALREADY",1,1,2,"RECEIVED",true],"expected":["RESUMED_RECEIVED","ALREADY",1,1,2,"RECEIVED",true],"pass":true}
+{"case":"partial:reply-deadline-passed:defer","actual":["OK","RECEIVED",true,"NOT_TARGET",false,0,1],"expected":["OK","RECEIVED",true,"NOT_TARGET",false,0,1],"pass":true}
+{"case":"partial:reply-deadline-passed:retry","actual":["RESUMED_RECEIVED","ALREADY",0,0,1,null,true],"expected":["RESUMED_RECEIVED","ALREADY",0,0,1,null,true],"pass":true}
+{"case":"partial:publication-deadline-passed:defer","actual":["OK","RECEIVED",true,"NOT_TARGET",false,0,1],"expected":["OK","RECEIVED",true,"NOT_TARGET",false,0,1],"pass":true}
+{"case":"partial:publication-deadline-passed:retry","actual":["DEADLINE_PASSED","DEADLINE_PASSED",0,0,1,null,true],"expected":["DEADLINE_PASSED","DEADLINE_PASSED",0,0,1,null,true],"pass":true}
+{"case":"partial:remain-excluded:defer","actual":["OK","RECEIVED",true,"NOT_TARGET",false,0,1],"expected":["OK","RECEIVED",true,"NOT_TARGET",false,0,1],"pass":true}
+{"case":"partial:remain-excluded:retry","actual":["NOT_TARGET","NOT_TARGET",0,0,1,null,true],"expected":["NOT_TARGET","NOT_TARGET",0,0,1,null,true],"pass":true}
+{"case":"production transport: ALL without required budget","actual":["ALL_NEEDS_BUDGET",0],"expected":["ALL_NEEDS_BUDGET",0],"pass":true}
+{"case":"production transport: one HTTP post after reenabling","actual":["API_ERROR","OUTBOUND_MISMATCH",1],"expected":["API_ERROR","OUTBOUND_MISMATCH",1],"pass":true}
+PASS 34 reserved W1/W2 target checks, both slots, retries, receipts and offline HTTP
+PASS all regression groups

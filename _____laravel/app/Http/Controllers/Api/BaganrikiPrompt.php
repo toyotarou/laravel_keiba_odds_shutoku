@@ -224,8 +224,9 @@ final class BaganrikiPrompt
      * 配列（0始まりの連番）は順序を変えません（runners や source_refs の順は意味を持つ）。
      * 空の連想配列は {} として残すため stdClass に替えます（[] になると別物）。
      */
-    public static function sortDeep($v)
+    public static function sortDeep($v, bool &$hasDecimal = false)
     {
+        if ($v instanceof BaganrikiDecimal) { $hasDecimal = true; return $v; }
         if ($v instanceof \stdClass) {
             $v = (array) $v;
             if ($v === []) return new \stdClass();
@@ -234,14 +235,14 @@ final class BaganrikiPrompt
         $isList = array_keys($v) === range(0, count($v) - 1);
         if ($isList) {
             $out = [];
-            foreach ($v as $x) $out[] = self::sortDeep($x);
+            foreach ($v as $x) $out[] = self::sortDeep($x, $hasDecimal);
             return $out;
         }
         $keys = array_map('strval', array_keys($v));
         $vals = array_values($v);
         array_multisort($keys, SORT_ASC, SORT_STRING, $vals);
         $out = [];
-        foreach ($keys as $i => $k) $out[$k] = self::sortDeep($vals[$i]);
+        foreach ($keys as $i => $k) $out[$k] = self::sortDeep($vals[$i], $hasDecimal);
         return $out;
     }
 
@@ -254,12 +255,14 @@ final class BaganrikiPrompt
     {
         // JSON_PARTIAL_OUTPUT_ON_ERROR は付けません。付けると NaN / Infinity が
         // 黙って 0 に置き換わり、気づかないまま送ってしまいます。
-        $json = json_encode(self::sortDeep($v),
+        $hasDecimal = false;
+        $sorted = self::sortDeep($v, $hasDecimal);
+        $json = json_encode($sorted,
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             | JSON_PRESERVE_ZERO_FRACTION);
         if ($json === false) return null;
         if (json_last_error() !== JSON_ERROR_NONE) return null;
-        return $json;
+        return $hasDecimal ? BaganrikiJson::encode($sorted, []) : $json;
     }
 
     /**
@@ -431,6 +434,15 @@ final class BaganrikiPrompt
         return $cat;
     }
 
+    /** stdClass を配列へ（入れ子も）。それ以外のオブジェクト（BaganrikiDecimal など）はそのまま */
+    public static function wireArrays(mixed $v):mixed
+    {
+        if ($v instanceof \stdClass) $v=(array)$v;
+        if (!is_array($v)) return $v;
+        foreach ($v as $k=>$c) $v[$k]=self::wireArrays($c);
+        return $v;
+    }
+
     /**
      * ═══════════════════════════════════════════════════════════════════════
      * @ANCHOR-20261023-COMPACT  出典一覧（source_registry）を意味を変えずに詰めます（なる 10/23 4章(2)）
@@ -545,8 +557,7 @@ final class BaganrikiPrompt
                   'columns' => $cols, 'time_dict' => $times,
                   'field_defaults' => (object) $defaults, 'rows' => $rows];
         // 戻せることを確かめます（1バイトでも違えば詰めません）
-        $back = self::expandRegistry(json_decode((string) json_encode($table,
-                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), true));
+        $back = self::expandRegistry(self::wireArrays($table));
         if (!$back['ok'] || self::canonical($back['registry']) !== self::canonical($registry)) {
             return $ng('詰めた形から元の出典一覧へ戻せません（' . (string) ($back['reason'] ?? '中身が違う') . '）');
         }
@@ -614,8 +625,7 @@ final class BaganrikiPrompt
                 $w['coverage'][$k] = $nc;
             }
         }
-        $back = self::expandWire(json_decode((string) json_encode($w,
-                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), true));
+        $back = self::expandWire(self::wireArrays($w));
         if (!$back['ok'] || self::canonical($back['input']) !== self::canonical($input)) {
             return $ng('詰めた本文から元の本文へ戻せません（' . (string) ($back['reason'] ?? '中身が違う') . '）');
         }
@@ -749,8 +759,7 @@ final class BaganrikiPrompt
         $w['source_dict'] = ['encoding' => self::SOURCE_DICT_VERSION, 'race_id' => $tab['race_id'],
                              'time_dict' => $times, 'field_defaults' => $tab['field_defaults'],
                              'entries' => (object) $ent];
-        $back = self::expandWireDict(json_decode((string) json_encode($w,
-                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), true));
+        $back = self::expandWireDict(self::wireArrays($w));
         if (!$back['ok'] || self::canonical($back['input']) !== self::canonical($input)) {
             return $ng('詰めた本文から元の本文へ戻せません（' . (string) ($back['reason'] ?? '中身が違う') . '）');
         }
@@ -837,8 +846,7 @@ final class BaganrikiPrompt
         $w['source_dict'] = ['encoding' => self::SOURCE_DICT2_VERSION, 'race_id' => $tab['race_id'],
                              'time_dict' => $times, 'field_defaults' => $tab['field_defaults'],
                              'entries' => (object) $ent];
-        $back = self::expandWireDict2(json_decode((string) json_encode($w,
-                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), true));
+        $back = self::expandWireDict2(self::wireArrays($w));
         if (!$back['ok'] || self::canonical($back['input']) !== self::canonical($input)) {
             return $ng('詰めた本文から元の本文へ戻せません（' . (string) ($back['reason'] ?? '中身が違う') . '）');
         }
@@ -985,8 +993,7 @@ final class BaganrikiPrompt
             }
             if ($fc !== null) { $w['field_catalog'] = (object) $fc; $w['field_catalog_compact'] = true; }
         }
-        $back = self::expandWireDict3(json_decode((string) json_encode($w,
-                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), true));
+        $back = self::expandWireDict3(self::wireArrays($w));
         if (!$back['ok'] || self::canonical($back['input']) !== self::canonical($input)) {
             return $ng('詰めた本文から元の本文へ戻せません（' . (string) ($back['reason'] ?? '中身が違う') . '）');
         }
@@ -1236,7 +1243,7 @@ final class BaganrikiPrompt
             if ($no <= 0) continue;
             $v = $e['value'];
             if ($v === null) continue;
-            $win6[$no] = is_string($v) ? trim($v) : $v;
+            $win6[$no] = self::numToDecimalString($v);
         }
         $cancelled = array_map('intval', (array) ($ctx['cancelled'] ?? []));
         foreach ($cancelled as $no) unset($win6[$no]);
@@ -1527,6 +1534,43 @@ final class BaganrikiPrompt
     /** @ANCHOR-20261020-PREDICTION-STRICTJSON  参照の上限（詳細設計書8章） */
     public const MAX_SOURCE_REFS = 20000;
 
+    /** The common seal excludes the two role-specific allocation fields. Check those against their frozen policy. */
+    public static function frozenRoleAllocationMatches(array $in, string $role, ?object $snapshot = null): bool
+    {
+        if (!in_array($role, ['1st', '2nd'], true) || !array_key_exists('role_quota', $in)
+            || !is_int($in['role_cap'] ?? null) || !is_bool($in['selection_enabled'] ?? null)) { return false; }
+        if (!$in['selection_enabled']) { return $in['role_cap'] === 0 && $in['role_quota'] === null; }
+
+        $quota = (array) ($in['role_quota'] ?? []);
+        ksort($quota, SORT_STRING);
+        if (array_keys($quota) !== ['A', 'B', 'D']) { return false; }
+        foreach ($quota as $count) { if (!is_int($count) || $count < 0) { return false; } }
+        if (array_sum($quota) !== $in['role_cap']) { return false; }
+
+        $version = $in['prompt_version'] ?? null;
+        // if ($version !== self::PROMPT_VERSION && $version !== BaganrikiCandidateSelection::VERSION) {   // なるさん 12/1 の差分のまま（11/20 提出版には E5専用版が無い）
+        // @ANCHOR-20261201-MERGE-R24-PATCH  今の本番の版（E5専用版 VERSION_E5・11/28〜）も「今の書き方」として確かめる。
+        //   差分のままだと E5専用版は「古い書き方」の側に入り、送信の前の検査（selfCheck）が必ず ROLE_ALLOCATION_MISMATCH で止まる（＝12/5 の予想が全部止まる）
+        if ($version !== self::PROMPT_VERSION && !BaganrikiCandidateSelection::isExpected($version)) {
+            // Older writers stored their independently calculated per-role quota in the snapshot row.
+            $raw = $snapshot->{'quota_'.$role} ?? null;
+            if (!is_string($raw)) { return false; }
+            $decoded = BaganrikiJson::decode($raw);
+            $original = $decoded['value'] ?? null;
+            if (!$decoded['ok'] || !is_array($original)) { return false; }
+            ksort($original, SORT_STRING);
+            return $quota === $original;
+        }
+        // The current W2 writer copies these fields from the W1 allocation before sealing its new common payload.
+        $base = (array) ($in['quota'] ?? []);
+        ksort($base, SORT_STRING);
+        if (array_keys($base) !== ['A', 'B', 'D'] || !is_int($in['N'] ?? null) || $in['N'] < 1) { return false; }
+        foreach ($base as $count) { if (!is_int($count) || $count < 0) { return false; } }
+        if (array_sum($base) !== ($in['target_count'] ?? null)) { return false; }
+        $expected = $role === '1st' ? array_values($base) : BaganrikiAllocation::v04SecondQuota($in['N'], array_values($base));
+        return array_values($quota) === $expected;
+    }
+
     public static function selfCheck(array $asm): array
     {
         $bad = [];
@@ -1608,6 +1652,9 @@ final class BaganrikiPrompt
         // 2nd の上限は5頭（契約7章）
         if (($asm['role'] ?? '') === '2nd' && (int) ($in['role_cap'] ?? 0) > 5) {
             $add($bad, 'ROLE_CAP_OVER', '2ndのrole_capが5を超えています');
+        }
+        if ($bad === [] && !self::frozenRoleAllocationMatches($in, $asm['role'] ?? '')) {
+            $add($bad, 'ROLE_ALLOCATION_MISMATCH', '凍結した帯別配分と送信先の役別枠が一致しません');
         }
         return $bad;
     }

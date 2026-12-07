@@ -22,7 +22,8 @@ final class BaganrikiResponseFrame
             'baganriki-v041-r12-2-w2-e35-r14-20261104',
             BaganrikiCandidateSelection::VERSION,
             BaganrikiCandidateSelection::VERSION_E5,   // @ANCHOR-20261125-E5-SCORE8
-        ],true);
+        // ],true);   // 旧（〜12/6）
+        ],true) || BaganrikiCandidateSelection::scoreYellow($version);   // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿も同じ「始まり／終わりの目印」の書式（スイッチが入っているときだけ）
     }
 
     private static function fail(string $code,string $reason):array

@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1359,
+        "publication_id": "pub-20261206-4-07-2-6-0-dfe8c2f9a710",
+        "snapshot_id": 5846,
+        "intent_id": 1359,
+        "published_at": "2026-12-06 12:47:23.486567",
+        "prediction_target_count": 5,
+        "prediction_quota": "{\"A\":3,\"B\":2,\"D\":0}",
+        "publication_target_count": 5,
+        "publication_quota": "{\"A\":3,\"B\":2,\"D\":0}",
+        "active_count": 13,
+        "candidates": "[{\"horse_no\":11,\"band\":\"A\",\"score\":100,\"bonus\":0,\"both_public\":true,\"bonus_proven\":false,\"independent_groups\":2,\"public_proof_hash\":null},{\"horse_no\":5,\"band\":\"A\",\"score\":83.33333333333333,\"bonus\":0,\"both_public\":true,\"bonus_proven\":false,\"independent_groups\":2,\"public_proof_hash\":null},{\"horse_no\":7,\"band\":\"A\",\"score\":66.66666666666667,\"bonus\":0,\"both_public\":true,\"bonus_proven\":false,\"independent_groups\":2,\"public_proof_hash\":null},{\"horse_no\":2,\"band\":\"B\",\"score\":100,\"bonus\":0,\"both_public\":true,\"bonus_proven\":false,\"independent_groups\":2,\"public_proof_hash\":null},{\"horse_no\":12,\"band\":\"B\",\"score\":75,\"bonus\":0,\"both_public\":false,\"bonus_proven\":false,\"independent_groups\":2,\"public_proof_hash\":null}]",
+        "evidence": "{\"shortfalls\":[],\"proof_roles\":[],\"cancelled\":[],\"fill\":[],\"actual_quota\":{\"A\":3,\"B\":2,\"D\":0},\"rank_source\":{\"1st\":{\"A\":\"RESPONSE\",\"B\":\"EXPLICIT_FALLBACK\",\"D\":\"EXPLICIT_FALLBACK\"},\"2nd\":{\"A\":\"EVIDENCE_RANK\",\"B\":\"EVIDENCE_RANK\",\"D\":\"EVIDENCE_RANK\"}},\"rank_fallback\":{\"1st\":[\"B\",\"D\"]},\"rank_notes\":[\"1st：B帯は初回と訂正を統合した評価と順位方式が合わないため、検証済み根拠順位等へ縮退します\",\"1st：D帯は初回と訂正を統合した評価と順位方式が合わないため、検証済み根拠順位等へ縮退します\",\"1st：B帯は明示縮退（独立根拠群数の多い順→馬番昇順）です\",\"1st：D帯は明示縮退（独立根拠群数の多い順→馬番昇順）です\",\"1st：公開リストに指摘があるので原公開候補は採りません\",\"1st：A帯の枠の境目のサーバ判定 E_UNAVAILABLE（枠内最後 7番・次点 9番）\",\"1st：B帯の枠の境目のサーバ判定 TIER_MISMATCH（枠内最後 12番・次点 13番）\",\"1st：D帯の枠の境目のサーバ判定 NO_BOUNDARY\",\"2nd：A帯は初回と訂正を統合した評価と順位方式が合わないため、検証済み根拠順位等へ縮退します\",\"2nd：B帯は初回と訂正を統合した評価と順位方式が合わないため、検証済み根拠順位等へ縮退します\",\"2nd：D帯は初回と訂正を統合した評価と順位方式が合わないため、検証済み根拠順位等へ縮退します\",\"2nd：A帯は根拠順位（evidence_band_ranks）へ切り替えました\",\"2nd：B帯は根拠順位（evidence_band_ranks）へ切り替えました\",\"2nd：D帯は根拠順位（evidence_band_ranks）へ切り替えました\",\"2nd：A帯の枠の境目のサーバ判定 E_UNAVAILABLE（枠内最後 7番・次点 9番）\",\"2nd：B帯の枠の境目のサーバ判定 E_UNAVAILABLE（枠内最後 13番・次点 12番）\",\"2nd：D帯の枠の境目のサーバ判定 NO_BOUNDARY\"],\"role_issues\":[]}",
+        "shortfalls": "[]",
+        "used_state_revision": 0,
+        "used_response_revision": 4,
+        "public_proof_hash": "[]"
+    }
+]

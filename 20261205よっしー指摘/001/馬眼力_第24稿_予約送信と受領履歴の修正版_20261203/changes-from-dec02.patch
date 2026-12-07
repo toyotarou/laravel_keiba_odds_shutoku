@@ -1,0 +1,455 @@
+--- a/app/Http/Controllers/Api/AiController.php
++++ b/app/Http/Controllers/Api/AiController.php
+@@ -1868,7 +1868,7 @@
+         }
+ 
+         try {
+-            [$live, $pub, $roster, $full, $answerCutoff] = \DB::transaction(
++            [$live, $pub, $roster, $full, $answerCutoff, $legacyClock] = \DB::transaction(
+                 static fn() => self::readPublicationState($snap, $now)
+             );
+         } catch (\InvalidArgumentException $invalid) {
+@@ -1914,7 +1914,7 @@
+             $key = 'prediction_answer:v19:' . $snap->id . ':' . $pub->publication_id . ':' . $recordHash
+                  . ':' . (string)($live->state_revision ?? 0) . ':' . (string)($live->response_revision ?? 0)
+                  . ':' . implode('-', $cancelled);
+-            return $this->cachedPredictionAnswer($key, $snap, $pub, $cancelled, $date, $kaisuu, $basho, $day, $race, $full, $answerCutoff);
++            return $this->cachedPredictionAnswer($key, $snap, $pub, $cancelled, $date, $kaisuu, $basho, $day, $race, $full, $answerCutoff, $legacyClock);
+         }
+ 
+         // 公開がまだ：期限の前なら「まだ」、過ぎていれば出せなかった
+@@ -1985,8 +1985,9 @@
+     }
+ 
+     /** Resolve only the publication visible to this read transaction, including rows predating the head column. */
+-    private static function publicationForHead(object $snap, ?object $live, int $readAt): ?object
+-    {
++    private static function publicationForHead(object $snap, ?object $live, int $readAt, ?array &$legacyClock = null): ?object
++    {
++        $legacyClock = null;
+         $publications = \DB::table('baganriki_publications')->where('snapshot_id', $snap->id);
+         $hasHead = $live !== null && property_exists($live, 'latest_publication_id');
+         if ($hasHead) {
+@@ -2043,7 +2044,8 @@
+         }
+         $earliest = $expected
+             ? BaganrikiWorker::dbUs($pub->published_at ?? null)
+-            : BaganrikiPublishedRead::legacyPublicationBound($snap,$pub,$linked);
++            : BaganrikiPublishedRead::legacyPublicationBound($snap,$pub,$linked,$auditedAt);
++        if (!$expected) { $legacyClock = ['through'=>$earliest,'audited'=>$auditedAt]; }
+         if ($earliest !== null && $earliest > $readAt) {
+             throw new \InvalidArgumentException('PUBLICATION_REFERENCE_MISMATCH');
+         }
+@@ -2065,7 +2067,7 @@
+     {
+         $full = null;
+         $live = \DB::table('baganriki_live_states')->where('snapshot_id', $snap->id)->first();
+-        $pub = self::publicationForHead($snap, $live, $now);
++        $pub = self::publicationForHead($snap, $live, $now, $legacyClock);
+         if (BaganrikiWorker::isExpectedSnapshot($snap)) {
+             // A valid number/count pair alone cannot identify a committed candidate or an official withdrawal.
+             $full = \DB::table('baganriki_snapshots')->where('id', $snap->id)->first();
+@@ -2085,12 +2087,12 @@
+         } else {
+             $roster = BaganrikiPublishedRead::legacyReadRoster($snap, $live, $pub, $now);
+         }
+-        return [$live, $pub, $roster, $full, $view['answer_cutoff'] ?? null];
++        return [$live, $pub, $roster, $full, $view['answer_cutoff'] ?? null, $legacyClock];
+     }
+ 
+     private function cachedPredictionAnswer(string $key, object $snap, ?object $pub, array $cancelled,
+                                             $date, $kaisuu, $basho, $day, $race, ?object $full = null,
+-                                            ?int $answerCutoff = null): array
++                                            ?int $answerCutoff = null, ?array $legacyClock = null): array
+     {
+         // W1 metric receipts may be restored without changing the publication or response revision.
+         // Previous cache entries do not contain the receipt fingerprint.
+@@ -2104,7 +2106,7 @@
+         $metricReplies = null;
+         if (is_array($saved)) {
+             if (!isset($saved['w1_metric_hash'])) { return $saved; }
+-            $metricReplies = self::legacyMetricReplies($snap, $pub, (string)$snap->race_id);
++            $metricReplies = self::legacyMetricReplies($snap, $pub, (string)$snap->race_id, $legacyClock);
+             if (hash('sha256', serialize($metricReplies)) === $saved['w1_metric_hash']) { return $saved['answer']; }
+         }
+         @set_time_limit(120);
+@@ -2115,7 +2117,7 @@
+                 'deadlines'=>['ok'=>true, 'reply'=>$answerCutoff]];
+         }
+         try {
+-            $result = $this->predictionPublishedAnswer($snap, $pub, $cancelled, $date, $kaisuu, $basho, $day, $race, $cacheable, $full, $metricReplies);
++            $result = $this->predictionPublishedAnswer($snap, $pub, $cancelled, $date, $kaisuu, $basho, $day, $race, $cacheable, $full, $metricReplies, $legacyClock);
+         } finally {
+             $this->publicationReadWindow = $previousWindow;
+         }
+@@ -2127,27 +2129,30 @@
+     }
+ 
+     /** Inputs actually eligible for this W1 publication's metrics. Used by the renderer and cache check. */
+-    private static function legacyMetricReplies(object $snap, ?object $pub, string $raceId): array
++    private static function legacyMetricReplies(object $snap, ?object $pub, string $raceId, ?array $legacyClock): array
+     {
+         $replies = [];
+-        $publicationTime = BaganrikiPublishedRead::legacyPublicationUs($snap, $pub);
++        $recorded = $legacyClock['audited'] ?? BaganrikiPublishedRead::legacyPublicationUs($snap, $pub);
++        // A receipt at or before even a lower bound was present at commit. A later original
++        // cannot be ruled out from an intent creation time alone.
++        $through = $legacyClock['through'] ?? $recorded;
+         foreach (\DB::table('baganriki_ai_attempts')->where('snapshot_id', $snap->id)->where('role', '1st')
+                     ->where('status', BaganrikiWorker::RECEIVED)->orderBy('attempt_no')
+                     ->get(['snapshot_id','role','status','attempt_no','raw_response','response_hash','received_at','complete']) as $at) {
+             if (isset($at->complete) && !BaganrikiAttemptWindow::isComplete($at->complete)) { continue; }
+             // The earliest original may predate receipt logging. A correction needs evidence
+             // that it had arrived by this particular publication, including the commit microsecond.
+-            $received = BaganrikiWorker::recordedArrival($at, $raceId, hasRecord: $hasArrivalRecord);
++            $received = BaganrikiWorker::recordedArrival($at, $raceId, hasRecord: $hasArrivalRecord, legacyMetrics: true);
+             if (($hasArrivalRecord && $received === null)
+-                || ($received !== null && $publicationTime !== null && $received > $publicationTime)
+-                || ((string)($at->attempt_no ?? '') === (string)BaganrikiWorker::FIX && ($received === null || $publicationTime === null))) {
++                || ($received !== null && $recorded !== null && $received > $through)
++                || ((string)($at->attempt_no ?? '') === (string)BaganrikiWorker::FIX && ($received === null || $through === null || $received > $through))) {
+                 continue;
+             }
+             $raw = $at->raw_response ?? null;
+             $hash = $at->response_hash ?? null;
+             if (!is_string($raw) || $raw === '' || ($hash !== null
+                 && (!is_string($hash) || !hash_equals($hash,hash('sha256',$raw))))) { continue; }
+-            $confirmed = $hash !== null && isset($at->complete) && $publicationTime !== null && $received !== null;
++            $confirmed = $hash !== null && isset($at->complete) && $received !== null && $through !== null && $received <= $through;
+             $replies[] = [(string)($at->attempt_no ?? ''), $raw, $confirmed];
+         }
+         return $replies;
+@@ -2156,7 +2161,7 @@
+     /** 公開済みの予想から、今の画面の形を作ります */
+     private function predictionPublishedAnswer(object $snap, ?object $pub, array $cancelled,
+                                                $date, $kaisuu, $basho, $day, $race, ?bool &$cacheable = null, ?object $full = null,
+-                                               ?array &$metricReplies = null): array
++                                               ?array &$metricReplies = null, ?array $legacyClock = null): array
+     {
+         $full ??= \DB::table('baganriki_snapshots')->where('id', $snap->id)->first([
+             'race_id', 'release_version', 'snapshot_hash', 'common_json', 'input_json_1st', 'input_json_2nd', 'quota_1st',
+@@ -2497,7 +2502,7 @@
+             $selectedConfirmed = false;
+             $identity = ['race_id'=>$raceId, 'ai_role'=>'1st', 'prompt_version'=>$release, 'schema_version'=>BaganrikiPrompt::SCHEMA_VERSION];
+             if (isset($full->snapshot_hash)) { $identity['snapshot_hash'] = $full->snapshot_hash; }
+-            $metricReplies ??= self::legacyMetricReplies($snap, $pub, $raceId);
++            $metricReplies ??= self::legacyMetricReplies($snap, $pub, $raceId, $legacyClock);
+             foreach ($metricReplies as [$slot, $raw, $receiptConfirmed]) {
+                 $metrics = BaganrikiSendConfig::predictionMetricsFromRaw($raw,$identity,$sourceMatches);
+                 if ($slot === (string)BaganrikiWorker::FIRST && $sourceMatches && $receiptConfirmed) {
+@@ -3259,7 +3264,7 @@
+                     $tgList[$target] = true;
+                     continue;
+                 }
+-                $venues = $target === 'ALL' ? ['01','02','03','04','05','06','07','08','09','10']
++                $venues = $target === 'ALL' ? BaganrikiRaceState::ALL_VENUES
+                     : array_map('strval', range(90, 99));
+                 try {
+                     $races = \DB::table('t_horse_odds_finder_races')->where('date', $date)
+@@ -6083,7 +6088,7 @@
+         return $out;
+     }
+ 
+-    private static function savedResponseHashMatches(object $attempt): bool
++    public static function savedResponseHashMatches(object $attempt): bool
+     {
+         return is_string($attempt->raw_response ?? null) && is_string($attempt->response_hash ?? null)
+             && hash_equals($attempt->response_hash,hash('sha256',$attempt->raw_response));
+@@ -6637,6 +6642,8 @@
+                 $slot = \DB::table('baganriki_ai_attempts')->where('token',$token)->where('snapshot_id',$snapshotId)
+                     ->where('role',$role)->where('attempt_no',$attemptNo)->lockForUpdate()->first();
+                 if ($slot === null || $slot->status !== BaganrikiWorker::RESERVED) { return $refused; }
++                $target = self::checkPredictionTarget((string)$snap->race_id);
++                if (!$target['ok']) { return array_replace($refused, ['code'=>$target['code'],'reason'=>$target['reason']]); }
+                 $issue = self::processingPathIssue($snapshotId);
+                 if ($issue !== null) { return array_replace($refused, $issue); }
+                 $saved = $slot->send_proof ?? null;
+@@ -7742,7 +7749,8 @@
+             // @ANCHOR-20261023-NARU-011  訂正の予約が版の変化で取れなかった（枠を使っていない）ときは、
+             //   採否を確定せずに戻ります。次の巡回・Job でもう一度判断します（011再精査2版）
+             if (is_array($out['fix']) && !($out['fix']['sent'] ?? false)
+-                && (in_array($out['fix']['code'] ?? null,['STATE_CHANGED','REPAIR_SOURCE_MISMATCH','CORRECTION_AWAITS_OWNER','PATH_RECORD_INVALID','PATH_OWNED_BY_OTHER'],true)
++                && (in_array($out['fix']['code'] ?? null, ['STATE_CHANGED','REPAIR_SOURCE_MISMATCH','CORRECTION_AWAITS_OWNER',
++                    'PATH_RECORD_INVALID','PATH_OWNED_BY_OTHER','NOT_TARGET','NO_TARGETS','TOO_MANY_TARGETS','ALL_NEEDS_BUDGET'], true)
+                     || self::inspectionSourceUnavailable($out['fix']['code'] ?? null))) {
+                 \Log::error('[PREDICTION-WIRE] 訂正の予約が版の変化で取れなかったので、採否は確定しません', [
+                     'race_id' => $raceId, 'role' => $role,
+--- a/app/Http/Controllers/Api/BaganrikiPublishedRead.php
++++ b/app/Http/Controllers/Api/BaganrikiPublishedRead.php
+@@ -68,12 +68,12 @@
+     }
+ 
+     /** Earliest possible W1 commit, using only records that identify this particular publication. */
+-    public static function legacyPublicationBound(object $snap, ?object $pub, ?object $intent): ?int
+-    {
++    public static function legacyPublicationBound(object $snap, ?object $pub, ?object $intent, ?int &$audited = null): ?int
++    {
++        $audited = null;
+         if ($pub === null) { return null; }
+         $stored = self::legacyPublicationUs($snap,$pub);
+         $intentAt = BaganrikiWorker::dbUs($intent->created_at ?? null);
+-        $audited = null;
+         if (\Schema::hasTable('baganriki_audit_events')) {
+             $events = \DB::table('baganriki_audit_events')->where('snapshot_id',$snap->id)
+                 ->where('race_id',$snap->race_id)->where('kind','PUBLISHED')->get();
+--- a/app/Http/Controllers/Api/BaganrikiRaceState.php
++++ b/app/Http/Controllers/Api/BaganrikiRaceState.php
+@@ -15,6 +15,21 @@
+  */
+ final class BaganrikiRaceState
+ {
++    public const ALL_VENUES = ['01','02','03','04','05','06','07','08','09','10'];
++
++    /** Include the same DB instant for every accepted spelling. Keep unparseable values distinct from a missing time. */
++    private static function receiptVersion(string $base, array $rows, bool $canonical): string
++    {
++        if ($canonical) {
++            foreach ($rows as $i=>$row) {
++                if (!is_string($row[1]) && !($row[1] instanceof \DateTimeInterface)) continue;
++                $us = BaganrikiWorker::dbUs($row[1]);
++                if ($us !== null) $rows[$i][1] = BaganrikiWorker::toDb($us);
++            }
++        }
++        return hash('sha256', $base . "\x1e" . json_encode($rows, JSON_THROW_ON_ERROR));
++    }
++
+     /**
+      * その role の「応答の版」を作ります。
+      *
+@@ -25,53 +40,92 @@
+      * @return string 64文字
+      */
+     public static function roleResponseVersion(int $snapshotId, string $role, ?bool &$receivedCorrection = null,
+-                                               ?string &$legacyVersion = null): string
++                                               ?string &$legacyVersion = null, ?string &$storedVersion = null,
++                                               ?array &$verification = null): string
+     {
+         $parts = [];
++        $received = [];
+         $receiptTimes = [];
+         $receivedCorrection = false;
+-        $rows = \DB::table('baganriki_ai_attempts')
+-                  ->where('snapshot_id', $snapshotId)
+-                  ->where('role', $role)
+-                  ->orderBy('attempt_no')
+-                  ->get(['attempt_no', 'status', 'response_hash', 'complete', 'received_at']);
++        $sourceIssue = null;
++        $verification = ['issue'=>null,'versions'=>[]];
++        $rows = \DB::table('baganriki_ai_attempts')->where('snapshot_id',$snapshotId)->where('role',$role)
++            ->orderBy('attempt_no')->get(['attempt_no','role','status','response_hash','raw_response','complete','received_at']);
+         foreach ($rows as $r) {
+-            if ((int)$r->attempt_no === BaganrikiWorker::FIX && $r->status === BaganrikiWorker::RECEIVED) {
+-                $receivedCorrection = true;
+-            }
++            $slot = (int)$r->attempt_no;
+             if ($r->status === BaganrikiWorker::RECEIVED) {
+-                $receiptTimes[] = [(int)$r->attempt_no, $r->received_at ?? null];
+-            }
+-            $parts[] = implode("\x1f", [
+-                (string) (int) $r->attempt_no,
+-                (string) $r->status,
+-                (string) ($r->response_hash ?? ''),
+-                (string) (int) $r->complete,
+-            ]);
+-        }
+-        if ($parts === []) { $parts[] = 'none'; }
+-        $legacyVersion = hash('sha256', $snapshotId . "\x1e" . $role . "\x1e" . implode("\x1e", $parts));
+-        if ($receiptTimes === []) return $legacyVersion;
+-        $version = hash('sha256', $legacyVersion . "\x1e" . json_encode($receiptTimes, JSON_THROW_ON_ERROR));
+-
+-        // Arrival can be restored from the journal even if the attempt column stays NULL.
+-        // Only events in this snapshot, race, role and received slot can affect this decision.
+-        if (!\Schema::hasTable('baganriki_audit_events')) return $version;
+-        $snap = \DB::table('baganriki_snapshots')->where('id',$snapshotId)->first(['race_id']);
+-        if (!isset($snap->race_id)) return $version;
++                if ($slot === BaganrikiWorker::FIX) $receivedCorrection = true;
++                $received[$role.'#'.$slot] = $r;
++                $receiptTimes[] = [$slot,$r->received_at ?? null];
++                if (!AiController::savedResponseHashMatches($r)) $sourceIssue = 'RESPONSE_HASH_MISMATCH';
++            }
++            $parts[] = implode("\x1f", [(string)$slot,(string)$r->status,(string)($r->response_hash ?? ''),(string)(int)$r->complete]);
++        }
++        if ($parts === []) $parts[] = 'none';
++        $base = hash('sha256',$snapshotId."\x1e".$role."\x1e".implode("\x1e",$parts));
++        $legacyVersion = $storedVersion = $base;
++        if ($received === []) return $base;
++
++        $eventsBySlot = [];
++        if (\Schema::hasTable('baganriki_audit_events')) {
++            $snap = \DB::table('baganriki_snapshots')->where('id',$snapshotId)->first(['race_id']);
++            if (isset($snap->race_id)) {
++                $events = \DB::table('baganriki_audit_events')->where('snapshot_id',$snapshotId)
++                    ->where('race_id',$snap->race_id)->where('kind','QUEUE_RECEIVED')
++                    ->orderBy('id')->get(['related_id','happened_at','diagnostics']);
++                foreach ($events as $event) {
++                    $key = $event->related_id ?? '';
++                    if (isset($received[$key])) $eventsBySlot[$key][] = $event;
++                }
++            }
++        }
++
++        $effectiveTimes = [];
++        $timeVariants = [$receiptTimes];
+         $evidence = [];
+-        foreach ($receiptTimes as [$slot]) {
+-            $events = \DB::table('baganriki_audit_events')->where('snapshot_id',$snapshotId)
+-                ->where('race_id',$snap->race_id)->where('kind','QUEUE_RECEIVED')->where('related_id',$role.'#'.$slot)
+-                ->orderBy('id')->get(['happened_at','diagnostics']);
++        foreach ($received as $key=>$attempt) {
++            $slot = (int)$attempt->attempt_no;
++            $events = $eventsBySlot[$key] ?? [];
++            $arrival = BaganrikiWorker::arrivalFromReceipts($attempt,$events,$receipt);
++            if ($receipt !== null && $arrival !== null && in_array($slot,[BaganrikiWorker::FIRST,BaganrikiWorker::FIX],true)) {
++                // Either source could have existed alone when an older healthy mark was created.
++                // At most two authorized attempts, hence at most four timestamp combinations.
++                $other = isset($attempt->received_at) ? null : BaganrikiWorker::toDb($arrival);
++                $alternates = [];
++                foreach ($timeVariants as $variant) {
++                    $variant[count($effectiveTimes)][1] = $other;
++                    $alternates[] = $variant;
++                }
++                $timeVariants = array_merge($timeVariants,$alternates);
++            }
++            if ($arrival === null && $sourceIssue === null) $sourceIssue = 'RECEIVE_TIME_INVALID';
++            $effectiveTimes[] = [$slot,$arrival === null ? null : BaganrikiWorker::toDb($arrival)];
+             foreach ($events as $event) {
+-                $evidence[] = [$slot, $event->happened_at ?? null, (string)($event->diagnostics ?? '')];
+-            }
+-        }
+-        if ($evidence === []) return $version;
+-        // Old marks do not identify which audit evidence was evaluated.
+-        $legacyVersion = null;
+-        return hash('sha256', $version . "\x1e" . json_encode($evidence, JSON_THROW_ON_ERROR));
++                $evidence[] = [$slot,$event->happened_at ?? null,(string)($event->diagnostics ?? '')];
++            }
++        }
++        $version = self::receiptVersion($base,$effectiveTimes,false);
++        $storedVersion = self::receiptVersion($base,$receiptTimes,false);
++        if ($evidence !== []) {
++            // Previous journal-only marks used the NULL column, with either normalized or original spelling.
++            $legacyVersion = self::receiptVersion(self::receiptVersion($base,$receiptTimes,true),$evidence,true);
++            $storedVersion = self::receiptVersion($storedVersion,$evidence,false);
++            $version = self::receiptVersion($version,$evidence,true);
++            if ($sourceIssue === null) {
++                foreach (array_slice($timeVariants,1) as $variant) {
++                    foreach ([true,false] as $canonical) {
++                        $earlier = self::receiptVersion($base,$variant,$canonical);
++                        $verification['versions'][] = self::receiptVersion($earlier,$evidence,$canonical);
++                    }
++                }
++            }
++        }
++        if ($sourceIssue !== null) {
++            $verification['issue'] = $sourceIssue;
++            $legacyVersion = $storedVersion = null;
++            return hash('sha256',$version."\x1e".$sourceIssue);
++        }
++        return $version;
+     }
+ 
+     /**
+@@ -100,6 +154,7 @@
+             if ($evaluatedVersion !== null && $evaluatedVersion !== $cur['version']) {
+                 return $out + ['code'=>'STATE_CHANGED'];
+             }
++            if (isset($cur['source_issue'])) return $out + ['code'=>$cur['source_issue']];
+             if ($cur['settled']) { $out['already'] = true; return $out; }
+ 
+             $snap = \DB::table('baganriki_snapshots')->where('id', $snapshotId)->first();
+@@ -132,8 +187,10 @@
+             $out['settled'] = true;
+             return $out;
+         }
+-        $ver = self::roleResponseVersion($snapshotId,$role,$receivedCorrection,$legacyVersion);
++        $ver = self::roleResponseVersion($snapshotId,$role,$receivedCorrection,$legacyVersion,$storedVersion,$verification);
+         $out['version'] = $ver;
++        if ($verification['issue'] !== null) return $out + ['source_issue'=>$verification['issue']];
++        $versions = array_merge([$ver,$legacyVersion,$storedVersion],$verification['versions']);
+ 
+         // ══════════════════════════════════════════════════════════════
+         // @ANCHOR-20261021-PREDICTION-NOTHINGTOADOPT  採るものが無い role
+@@ -174,7 +231,7 @@
+         foreach ($rows as $r) {
+             $out['found']++;
+             $d = json_decode((string) $r->diagnostics, true);
+-            if (is_array($d) && is_string($d['version'] ?? null) && in_array($d['version'],[$ver,$legacyVersion],true)
++            if (is_array($d) && is_string($d['version'] ?? null) && in_array($d['version'],$versions,true)
+                 // An earlier writer could stamp a first-only verdict with the subsequently received correction's version.
+                 && !($receivedCorrection && in_array($d['resolve_code'] ?? null,['OK','REPAIRABLE'],true))
+                 && !AiController::inspectionSourceUnavailable($d['inspect_code'] ?? null)) {
+@@ -350,8 +407,8 @@
+             $out['reason'] = 'TARGETS=ALL は BAGANRIKI_PREDICTION_BUDGET_USD_DAY を書いたときだけ使えます（書いていないので1レースも送りません）';
+             return $out;
+         }
+-        if (in_array('ALL', $t, true) && !AiController::isTestRaceId($raceId)
+-            && (explode('-', $raceId)[2] ?? '') !== '89') {
++        $parts = explode('-', $raceId);
++        if (in_array('ALL', $t, true) && count($parts) === 5 && in_array($parts[2], self::ALL_VENUES, true)) {
+             $out['ok'] = true;
+             $out['code'] = 'TARGET';
+             $out['reason'] = $raceId . ' は全レース対象（TARGETS=ALL）に入っています';
+--- a/app/Http/Controllers/Api/BaganrikiWorker.php
++++ b/app/Http/Controllers/Api/BaganrikiWorker.php
+@@ -763,7 +763,7 @@
+     }
+ 
+     /** Bind a stored receipt to its role, slot, bytes, completion flag and arrival time. */
+-    public static function recordedArrival(?object $attempt, string $race, bool $lock = false, ?array &$receipt = null, bool $forSendTime = false, ?bool &$hasRecord = null): ?int
++    public static function recordedArrival(?object $attempt, string $race, bool $lock = false, ?array &$receipt = null, bool $forSendTime = false, ?bool &$hasRecord = null, bool $legacyMetrics = false): ?int
+     {
+         $hasRecord = isset($attempt->received_at);
+         $receipt = null;
+@@ -778,21 +778,37 @@
+         $events = \DB::table('baganriki_audit_events')->where('snapshot_id',$attempt->snapshot_id)->where('race_id',$race)
+             ->where('kind','QUEUE_RECEIVED')->where('related_id',$attempt->role.'#'.$slot);
+         if ($lock) $events->lockForUpdate();
++        return self::arrivalFromReceipts($attempt,$events->get(['diagnostics','happened_at']),$receipt,$forSendTime,$hasRecord,$legacyMetrics);
++    }
++
++    /** Inspect events already scoped to this snapshot, race, role and attempt number. */
++    public static function arrivalFromReceipts(object $attempt, iterable $events, ?array &$receipt = null,
++                                              bool $forSendTime = false, ?bool &$hasRecord = null, bool $legacyMetrics = false): ?int
++    {
++        $receipt = null;
++        $hasRecord = isset($attempt->received_at);
++        $stored = self::dbUs($attempt->received_at ?? null);
++        if ($hasRecord && $stored === null) return null;
++        $slot = (int)$attempt->attempt_no;
+         $arrival = null;
+         $evidence = null;
+-        foreach ($events->get(['diagnostics','happened_at']) as $event) {
++        foreach ($events as $event) {
+             $hasRecord = true;
+-            $raw = $attempt->raw_response ?? null;
+             $hash = $attempt->response_hash ?? null;
+             $complete = $attempt->complete ?? null;
+             $parsed = BaganrikiJson::decode((string)($event->diagnostics ?? ''));
+             $d = $parsed['value'];
+             // A legacy export can carry a different response revision. Only a receipt for these bytes
+             // corroborates or contradicts its completion. Never borrow the SDK time from another revision.
+-            if ($stored !== null && !$forSendTime && $parsed['ok'] && is_array($d)
+-                && isset($d['response_hash']) && $d['response_hash'] !== $hash) continue;
++            if (!$forSendTime && $parsed['ok'] && is_array($d) && isset($d['response_hash']) && $d['response_hash'] !== $hash) {
++                if ($stored !== null) { continue; }
++                // Restored W1 histories may retain receipts for two versions of the same slot.
++                if ($legacyMetrics && AiController::savedResponseHashMatches($attempt)
++                    && ($d['role'] ?? null) === $attempt->role && ($d['attempt_no'] ?? null) === $slot
++                    && is_string($d['response_hash']) && preg_match('/^[0-9a-f]{64}\z/', $d['response_hash'])) { continue; }
++            }
+             if ($arrival !== null || !$parsed['ok'] || !is_array($d) || ($attempt->status ?? null) !== self::RECEIVED
+-                || !is_string($raw) || !is_string($hash) || !hash_equals(hash('sha256',$raw),$hash)
++                || !AiController::savedResponseHashMatches($attempt)
+                 || !in_array($complete,[true,false,0,1,'0','1'],true)
+                 || ($d['role'] ?? null) !== $attempt->role || ($d['attempt_no'] ?? null) !== $slot
+                 || ($d['response_hash'] ?? null) !== $hash
+@@ -1040,6 +1056,10 @@
+             if ($snap === null) {
+                 return self::fin(false, 'NO_SNAPSHOT', '凍結入力がありません');
+             }
++            if (self::targetsEnforced()) {
++                $target = AiController::checkPredictionTarget((string)$snap->race_id);
++                if (!$target['ok']) { return self::fin(false, $target['code'], $target['reason']); }
++            }
+             $issue = self::sendRosterIssue($snap, $live, true);
+             if ($issue !== null) { return $issue; }
+             // @ANCHOR-20261023-NARU-RACELOCK  ロックした実状態の中で、レース正本の発走時刻も FOR UPDATE で読みます（なる 10/23 4通目 4章）

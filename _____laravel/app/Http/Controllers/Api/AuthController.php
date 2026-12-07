@@ -60,6 +60,25 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => 'user_id、email、passwordは必須です'], 400);
         }
 
+        // @ANCHOR-20261204-SIGNUP-REUSE-EXPIRED（豊田さん 12/4）
+        //   メール認証をしないまま期限（24時間）が切れた人は、同じ会員ID・メールアドレスで登録し直せるように、先に消す。
+        //   （期限切れの画面で「もう一度アプリからサインアップしてください」と出しているため。
+        //     消さないと下の重複チェックで 409 になり、登録し直せなかった）
+        //   消すのは「認証していない・期限が切れている・管理者でない」行だけ。7日待たずに消す点以外は keiba:deleteUnverifiedAccounts と同じ条件。
+        $expiredUnverified = DB::table('t_horse_odds_finder_login_users')
+            ->where(function ($q) use ($userId, $email) { $q->where('user_id', $userId)->orWhere('email', $email); })
+            ->where(function ($q) { $q->whereNull('is_verified')->orWhere('is_verified', '<>', 1); })
+            ->whereNotNull('token_expires_at')
+            ->where('token_expires_at', '<', now())
+            ->where(function ($q) { $q->whereNull('is_admin')->orWhere('is_admin', '<>', 1); })
+            ->get(['id', 'user_id', 'email', 'token_expires_at']);
+        foreach ($expiredUnverified as $old) {
+            DB::table('t_horse_odds_finder_login_users')->where('id', $old->id)->delete();
+            \Log::info('[signup] 認証期限切れの登録を消して登録し直し', [
+                'id' => $old->id, 'user_id' => $old->user_id, 'email' => $old->email, 'token_expires_at' => $old->token_expires_at,
+            ]);
+        }
+
         $exists = DB::table('t_horse_odds_finder_login_users')
             ->where('user_id', $userId)
             ->exists();

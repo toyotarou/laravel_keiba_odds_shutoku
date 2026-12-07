@@ -1,0 +1,16 @@
+[
+    {
+        "id": 3783,
+        "snapshot_id": 5832,
+        "cancellations": "[]",
+        "active_count": 12,
+        "live_target_count": 5,
+        "live_quota": "{\"A\":2,\"B\":2,\"D\":1}",
+        "live_close": null,
+        "state_revision": 0,
+        "response_revision": 4,
+        "publication_revision": 1,
+        "latest_publication_id": "pub-20261206-5-09-2-2-0-ae12b8b417a9",
+        "updated_at": "2026-12-06 10:05:49.740702"
+    }
+]

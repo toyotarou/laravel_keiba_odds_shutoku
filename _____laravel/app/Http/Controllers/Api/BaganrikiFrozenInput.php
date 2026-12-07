@@ -195,8 +195,17 @@ final class BaganrikiFrozenInput
     {
         $input=self::boundRole($commonJson,$roleJson,$savedHash,$role);
         $tree=$input['value'];
-        [$oddsBinding,$marketProof]=self::verifyExpected($tree['expected_v01'],BaganrikiJson::mapSub($input['map'],['expected_v01']),$savedExpectedProof);
-        $tree=self::typedValues($input);
+        // [$oddsBinding,$marketProof]=self::verifyExpected($tree['expected_v01'],BaganrikiJson::mapSub($input['map'],['expected_v01']),$savedExpectedProof);
+        // $tree=self::typedValues($input);   // 旧（〜12/6）
+        // @ANCHOR-20261206-R24-YELLOW-INPUT  第24稿（黄色期待値数・強化版）のときだけ、黄色の資料を作り直して照合する。今の版は今までどおり
+        if (BaganrikiCandidateSelection::scoreYellow($tree['prompt_version']??null)) {
+            $tree=self::typedValues($input);
+            [$oddsBinding,$marketProof,$yellowUnusable]=BaganrikiYellowInput::verify($tree,$savedExpectedProof);
+            BaganrikiYellowInput::remember($savedHash,$yellowUnusable);   // 黄色の計算だけが合わない帯は、止めずに「使えない」として覚えておく（枠を決める計算が読む）
+        } else {
+            [$oddsBinding,$marketProof]=self::verifyExpected($tree['expected_v01'],BaganrikiJson::mapSub($input['map'],['expected_v01']),$savedExpectedProof);
+            $tree=self::typedValues($input);
+        }
         $ready=BaganrikiSourceEvidence::input($tree,$input['map']);
         $actualMarket=BaganrikiMarketState::verify($tree);
         if (!hash_equals($oddsBinding,BaganrikiExpectedPacket::bindingForFrozen($tree))) throw new \InvalidArgumentException('EXPECTED_E_ODDS_BINDING');

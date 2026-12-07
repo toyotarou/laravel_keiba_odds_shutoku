@@ -63,7 +63,11 @@ final class BaganrikiDiagnose
     /** @ANCHOR-20261125-E5-SCORE8  いま扱っている版の満点（E5専用版は8項目。それ以外は上の10項目） */
     public static function scoreCap(): array
     {
-        return BaganrikiCandidateSelection::e5Only(BaganrikiCandidateSelection::contextVersion())
+        // return BaganrikiCandidateSelection::e5Only(BaganrikiCandidateSelection::contextVersion())
+        //     ? BaganrikiCandidateSelection::scoreCaps() : self::SCORE_CAP;   // 旧（〜12/6）
+        // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿（7項目86点）も、その版の満点表を使う。E5専用版・それより前の版は今までどおり
+        $version = BaganrikiCandidateSelection::contextVersion();
+        return (BaganrikiCandidateSelection::e5Only($version) || BaganrikiCandidateSelection::scoreYellow($version))
             ? BaganrikiCandidateSelection::scoreCaps() : self::SCORE_CAP;
     }
 
@@ -396,8 +400,12 @@ final class BaganrikiDiagnose
                     }
                     // @ANCHOR-20261125-UNSCORED-WITH-MATERIAL  E5専用版：H4・V5 が null のとき、この馬に使える凍結資料の全体から「完全な組」があるかを見る
                     //   H4＝同じ類似集計の入着率＋正の母数。V5＝その組、または同じ馬・同じ観測枠の複勝最小・最大（BaganrikiScoreMaterials::supports と同じ条件）
+                    // if ($v === null && in_array($k, ['H4', 'V5'], true)
+                    //         && BaganrikiCandidateSelection::e5Only($src['prompt_version'] ?? null)) {   // 旧（〜12/6）
+                    // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿でも同じ見方をする（H4・V5 の決まりは E5専用版と同じ）
                     if ($v === null && in_array($k, ['H4', 'V5'], true)
-                            && BaganrikiCandidateSelection::e5Only($src['prompt_version'] ?? null)) {
+                            && (BaganrikiCandidateSelection::e5Only($src['prompt_version'] ?? null)
+                                || BaganrikiCandidateSelection::scoreYellow($src['prompt_version'] ?? null))) {
                         $w2ScoreCache ??= [];
                         try {
                             $materialExists = BaganrikiScoreMaterials::supports($src, $no, $k,

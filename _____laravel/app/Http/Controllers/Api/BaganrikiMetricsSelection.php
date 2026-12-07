@@ -47,6 +47,42 @@ final class BaganrikiMetricsSelection
         return self::$force ?? in_array($in['prompt_text_revision']??null,self::TEXT_REVISIONS,true);
     }
 
+    /** Label a historical one-horse move only when its saved before/after lists explain this publication. */
+    public static function displayMove(array $in, mixed $move, mixed $candidates, array $ranks): ?array
+    {
+        if (($in['prompt_version'] ?? null) !== BaganrikiCandidateSelection::VERSION
+            || !in_array($in['prompt_text_revision'] ?? null, self::TEXT_REVISIONS, true)
+            || !is_array($move) || ($move['policy'] ?? null) !== self::POLICY || ($move['status'] ?? null) !== 'APPLIED') {
+            return null;
+        }
+        $src = $move['source_band'] ?? null; $dst = $move['target_band'] ?? null;
+        $removed = $move['removed'] ?? null; $added = $move['added'] ?? null;
+        $before = $move['before'] ?? null; $after = $move['after'] ?? null;
+        $owners = BaganrikiHistoryQuota::owners($candidates);
+        if (!is_int($removed) || !is_int($added) || !isset($ranks[$removed], $ranks[$added])
+            || !in_array($dst, ['B','D'], true) || $src === $dst
+            || BaganrikiAllocation::v04Band($ranks[$removed]) !== $src || BaganrikiAllocation::v04Band($ranks[$added]) !== $dst
+            || !is_array($before) || !BaganrikiExpectedPacket::isList($before) || $owners === null || $after !== array_keys($owners)
+            || count($before) !== count($after) || count($before) < self::PARAMS['min_target']) {
+            return null;
+        }
+        $base = ['A'=>[], 'B'=>[], 'D'=>[]];
+        $final = $base;
+        foreach ($before as $no) {
+            if (!is_int($no) || !isset($ranks[$no])) { return null; }
+            $base[BaganrikiAllocation::v04Band($ranks[$no])][] = $no;
+        }
+        foreach ($owners as $no => $band) {
+            if (!isset($ranks[$no]) || BaganrikiAllocation::v04Band($ranks[$no]) !== $band) { return null; }
+            $final[$band][] = $no;
+        }
+        if (in_array($added, $before, true) || isset($owners[$removed]) || end($base[$src]) !== $removed
+            || array_merge(...array_values($base)) !== $before || array_merge(...array_values($final)) !== $after) { return null; }
+        array_pop($base[$src]);
+        $base[$dst][] = $added;
+        return $base === $final ? $move : null;
+    }
+
     public static function paramsSha():string
     {
         return hash('sha256',json_encode([self::POLICY,self::PARAMS],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));

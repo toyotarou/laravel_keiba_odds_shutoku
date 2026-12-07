@@ -24,7 +24,35 @@ namespace App\Services;
  */
 final class MediumCourseSelectionService
 {
-    public const RULE_VERSION = 'MEDIUM_V1_3_3_SERVER_20261201';
+    // public const RULE_VERSION = 'MEDIUM_V1_3_3_SERVER_20261201';   // 旧（20261201 18:10 まで）
+    // 20261201 v1.4.3（黄色期待値数強化版・よっしーさん 12/1 指摘 002）：14〜18頭立ての1〜6番人気は、黄色の比べ合いを強化スコアの順位で行う
+    // public const RULE_VERSION = 'MEDIUM_V1_4_3_SERVER_20261201';   // 旧（20261203 まで）
+    // @ANCHOR-20261203-MEDIUM-HISTORY-LINK  v1.4.5：過去走は同じ馬と確かめられたものだけ（MediumCourseMaterialService）。保存は版ごとなので、過去のレースも計算し直される
+    // public const RULE_VERSION = 'MEDIUM_V1_4_5_SERVER_20261203';   // 旧（12/3 16:00〜夕方。過去走は出馬表の履歴だけ）
+    // @ANCHOR-20261203-MEDIUM-HISTORY-MERGE  過去走を、公式の着順の記録と出馬表の履歴を合わせた直近10実走に
+    // public const RULE_VERSION = 'MEDIUM_V1_4_5_SERVER_20261203B';   // 旧（12/3 18:05〜夜）
+    // @ANCHOR-20261203-MEDIUM-HISTORY-STRICT  過去走の確かめを厳しくした版
+    // public const RULE_VERSION = 'MEDIUM_V1_4_5_SERVER_20261203C';   // 旧（12/3 21:00〜12/4 朝）
+    // 20261204 新馬戦以外で記録が両方空なだけの馬は保留（よっしーさん）
+    // public const RULE_VERSION = 'MEDIUM_V1_4_5_SERVER_20261204';   // 旧（12/4〜12/6）
+    // @ANCHOR-20261206-MEDIUM-NAME-FROM-ENTRIES  開催当日も馬名を出馬表から読めるようにした（MediumCourseMaterialService）。保存は版ごとなので、12/5・12/6 も計算し直される
+    // public const RULE_VERSION = 'MEDIUM_V1_4_5_SERVER_20261206';   // 旧（12/6 18:26〜夜）
+    // @ANCHOR-20261206-RENAME-CALIBRATED  理由の文の「強化スコア」を「馬眼力指数」に変えた。保存は版ごとなので、文も作り直される
+    public const RULE_VERSION = 'MEDIUM_V1_4_5_SERVER_20261206B';
+
+    /**
+     * 強化スコア（CAL_3IN_14_18）の固定表：人気 → [M＝発走6分前の単勝中央値（0.1倍単位の整数）, p の分子, p の分母]。
+     * 係数は2026年9月26・27日、14〜18頭立て25レース・391頭から固定した版（今回のレースで作り直さない）。
+     */
+    private const CALIBRATED_TABLE = [
+        1 => [32, 31, 52],
+        2 => [46, 21, 52],
+        3 => [63, 19, 52],
+        4 => [84, 15, 52],
+        5 => [109, 11, 51],
+        6 => [143, 11, 51],
+    ];
+    private const CALIBRATED_BETA = 1.102903301455;
 
     /** 頭数ごとの枠：[頭数の下限, 上限, A帯の人気の下限, 上限, A帯の頭数, B帯の人気の下限, 上限, B帯の頭数] */
     private const ALLOCATIONS = [
@@ -65,12 +93,13 @@ final class MediumCourseSelectionService
      *   market_only => true … 市場順位だけで選ぶ（実績・前走着差・黄色・複勝の裏付け・復帰実績を使わない）
      *   skip_return => true … 得意条件への復帰実績の比べ合いだけを飛ばす
      *   skip_yellow => true … 黄色期待値数の比べ合いだけを飛ばす
+     *   screen_only => true … 20261201 v1.4.3 の⑤：強化スコアを使わず、全馬を今までの画面の期待数値で比べる
      *
      * @return array{public:array<string,mixed>, trace:array<string,mixed>}
      */
     public static function selectFromMaterial(array $material, array $options = []): array
     {
-        $options += ['market_only' => false, 'skip_return' => false, 'skip_yellow' => false];
+        $options += ['market_only' => false, 'skip_return' => false, 'skip_yellow' => false, 'screen_only' => false];
         $raceId = $material['race_id'] ?? null;
         $public = ['race_id' => $raceId, 'target_count' => null, 'status' => 'unavailable', 'selected' => [], 'note' => null];
         $trace  = ['rule_version' => self::RULE_VERSION, 'num_horses' => null, 'bands' => []];
@@ -90,6 +119,10 @@ final class MediumCourseSelectionService
             $public['note'] = 'レース全体を判定できません：発走6分前の人気順位が 1〜N でそろっていません';
             return ['public' => $public, 'trace' => $trace];
         }
+
+        // 20261201 v1.4.3：各馬の黄色の方式（CAL＝強化スコア／SCREEN＝画面の期待数値／UNAVAILABLE）と強化スコアの順位を付ける
+        $horses = self::attachYellowMethod($horses, $numHorses, (bool) $options['screen_only']);
+        $trace['yellow_method'] = array_map(fn ($h) => $h['yellow_method'], $horses);
 
         $allocation = null;
         foreach (self::ALLOCATIONS as $row) {
@@ -503,6 +536,21 @@ final class MediumCourseSelectionService
      */
     private static function compareYellow(array $incumbent, array $challenger): string
     {
+        // 20261201 v1.4.3：方式が違う組（強化スコアと画面の期待数値）は比べない。強化スコアどうしは6頭の中の順位で比べる
+        $methodI = $incumbent['yellow_method'] ?? 'SCREEN';
+        $methodJ = $challenger['yellow_method'] ?? 'SCREEN';
+        if ($methodI !== $methodJ || $methodI === 'UNAVAILABLE') {
+            return 'none';
+        }
+        if ($methodI === 'CAL') {
+            $ri = $incumbent['yellow_cal_rank_x2'];
+            $rj = $challenger['yellow_cal_rank_x2'];
+            if ($ri === null || $rj === null) {
+                return 'none';
+            }
+            return $rj < $ri ? 'challenger' : ($rj > $ri ? 'incumbent' : 'none');
+        }
+
         $mi = $incumbent['yellow_median_win_odds'];
         $mj = $challenger['yellow_median_win_odds'];
         $oi = $incumbent['win_odds'][6];
@@ -514,6 +562,85 @@ final class MediumCourseSelectionService
         $left  = (int) round($mj * 10) * (int) round($oi * 10);
         $right = (int) round($mi * 10) * (int) round($oj * 10);
         return $left > $right ? 'challenger' : ($left < $right ? 'incumbent' : 'none');
+    }
+
+    /**
+     * 20261201 v1.4.3：各馬に黄色の方式を付ける（よっしーさん 12/1 指摘 002）。
+     *   14〜18頭立ての1〜6番人気 … CAL（強化スコア）。6頭すべてに発走6分前の単勝（1.0倍以上）がそろわなければ6頭とも UNAVAILABLE。
+     *   それ以外（13頭以下の全馬・14〜18頭立ての7番人気以下）… SCREEN（今までの画面の期待数値）。
+     *   $screenOnly（検証の⑤）のときは全馬 SCREEN。
+     * 強化スコア C ＝ 100 × p × k / (1 − p ＋ p × k)、k ＝ (M / O)^β。順位は丸める前の値で決め、同じ順位を占める馬には
+     * yellow_cal_rank_x2 ＝ a ＋ b（a〜b 位を同点で占める）を付ける。同じ p の2頭は M×O の交差積（0.1倍単位の整数）で比べる。
+     */
+    private static function attachYellowMethod(array $horses, int $numHorses, bool $screenOnly): array
+    {
+        foreach ($horses as $no => $h) {
+            $horses[$no]['yellow_method']      = 'SCREEN';
+            $horses[$no]['yellow_cal_score']   = null;
+            $horses[$no]['yellow_cal_rank_x2'] = null;
+        }
+        if ($screenOnly || $numHorses < 14 || $numHorses > 18) {
+            return $horses;
+        }
+
+        $rows = [];
+        foreach ($horses as $no => $h) {
+            if ($h['win_rank'] < 1 || $h['win_rank'] > 6) {
+                continue;
+            }
+            $horses[$no]['yellow_method'] = 'CAL';
+            $odds = $h['win_odds'][6];
+            if ($odds === null || $odds < 1.0) {
+                $rows = null;   // 6頭そろわない
+                continue;
+            }
+            if ($rows === null) {
+                continue;
+            }
+            [$m10, $pNum, $pDen] = self::CALIBRATED_TABLE[$h['win_rank']];
+            $m = $m10 / 10;
+            $p = $pNum / $pDen;
+            $k = ($m / $odds) ** self::CALIBRATED_BETA;
+            $rows[$no] = [
+                'score' => 100 * $p * $k / (1 - $p + $p * $k),
+                'logit' => log($p / (1 - $p)) + self::CALIBRATED_BETA * log($m / $odds),
+                'm10'   => $m10,
+                'o10'   => (int) round($odds * 10),
+                'p'     => $pNum . '/' . $pDen,
+            ];
+        }
+        if ($rows === null || count($rows) !== 6) {
+            foreach ($horses as $no => $h) {
+                if ($h['yellow_method'] === 'CAL') {
+                    $horses[$no]['yellow_method'] = 'UNAVAILABLE';
+                }
+            }
+            return $horses;
+        }
+
+        // 正なら x が上
+        $cmp = function (array $x, array $y): int {
+            if ($x['p'] === $y['p']) {
+                return ($x['m10'] * $y['o10']) <=> ($y['m10'] * $x['o10']);
+            }
+            return $x['logit'] <=> $y['logit'];
+        };
+        $order = array_keys($rows);
+        usort($order, fn ($a, $b) => $cmp($rows[$b], $rows[$a]));
+        $i = 0;
+        while ($i < count($order)) {
+            $j = $i;
+            while ($j + 1 < count($order) && $cmp($rows[$order[$j + 1]], $rows[$order[$i]]) === 0) {
+                $j++;
+            }
+            for ($t = $i; $t <= $j; $t++) {
+                $no = $order[$t];
+                $horses[$no]['yellow_cal_score']   = $rows[$no]['score'];
+                $horses[$no]['yellow_cal_rank_x2'] = ($i + 1) + ($j + 1);
+            }
+            $i = $j + 1;
+        }
+        return $horses;
     }
 
     /** 複勝の裏付け：下限が 12→9→6分前 と続けて短縮した馬が上。両馬とも短縮なら、上限も続けて短縮した馬が上。 */
@@ -639,6 +766,13 @@ final class MediumCourseSelectionService
     /** 「発走6分前の黄色期待値数は8番1.20（中央値12.0÷単勝10.0）、9番1.10（16.5÷15.0）で8番が上」。 */
     private static function yellowText(array $winner, array $loser): string
     {
+        // 20261201 v1.4.3：強化スコアで決めたときは「強化スコアは8番29.12点（6頭中2位）、9番23.82点（3位）で8番が上」
+        if (($winner['yellow_method'] ?? 'SCREEN') === 'CAL') {
+            $cal = fn (array $h) => "{$h['horse_no']}番" . number_format($h['yellow_cal_score'], 2) . '点（6頭中' . intdiv($h['yellow_cal_rank_x2'] + 1, 2) . '位）';
+            // return '発走6分前の強化スコアは' . $cal($winner) . '、' . $cal($loser) . "で{$winner['horse_no']}番が上";   // 旧（〜12/6）
+            // @ANCHOR-20261206-RENAME-CALIBRATED  お客様に見せる文では、強化スコアを「馬眼力指数」と呼ぶ（よっしーさん 12/5）
+            return '発走6分前の馬眼力指数は' . $cal($winner) . '、' . $cal($loser) . "で{$winner['horse_no']}番が上";
+        }
         $one = fn (array $h) => "{$h['horse_no']}番" . number_format($h['yellow_median_win_odds'] / $h['win_odds'][6], 2)
             . '（中央値' . self::odds($h['yellow_median_win_odds']) . '÷単勝' . self::odds($h['win_odds'][6]) . '）';
         return '発走6分前の黄色期待値数は' . $one($winner) . '、' . $one($loser) . "で{$winner['horse_no']}番が上";

@@ -133,6 +133,26 @@ class AdminController extends Controller
     }
 
     /**
+     * @ANCHOR-20261204-PENDING-COURSE-BADGE  期限の入っていない「メールで自分で登録した人」の件数（管理者の画面の赤い印に使う。豊田さん 12/4）
+     *   数えるのは：有効（is_delete=0）・メール認証済み・メールアドレスあり・コースの期限が空・special（昔の eternal）以外。
+     *   メール認証まで済んだ人だけなので、使い捨てのいたずらは数えにくい。無効にするか期限を入れれば数えなくなる。
+     *   件数だけを返す（どの会員かは返さない）ので、管理者の確かめはしない（getPasswordResetRequestCount と同じ）
+     *
+     * @return \Illuminate\Http\JsonResponse  { count }
+     */
+    public function getPendingCourseUserCount()
+    {
+        $count = DB::table('t_horse_odds_finder_login_users')
+            ->where('is_delete', 0)
+            ->where('is_verified', 1)
+            ->whereNotNull('email')->where('email', '<>', '')
+            ->whereNull('course_expires_at')
+            ->where(function ($q) { $q->whereNull('course')->orWhereNotIn('course', ['special', 'eternal']); })
+            ->count();
+        return response()->json(['count' => $count]);
+    }
+
+    /**
      * 発行した会員番号（メールアドレスの無い会員）の一覧
      *
      * status は initial（0000 のまま・期限内）／expired（0000 のまま・期限切れ）／changed（自分のパスワードに変更済み）。
@@ -145,14 +165,17 @@ class AdminController extends Controller
         if ($ng = $this->memberAdminCheck($request)) { return $ng; }
 
         $rows = DB::table('t_horse_odds_finder_login_users')
-            ->where('is_delete', 0)
+            // ->where('is_delete', 0)   // 旧（〜12/3）：無効にした会員番号は出さなかった
+            // @ANCHOR-20261203-MEMBER-SHOW-DELETED  無効にした会員番号も出す（画面で「無効」と出して暗くする。豊田さん 12/3）。無効の人は下に並べる
             ->where(function ($q) { $q->whereNull('email')->orWhere('email', ''); })
+            ->orderBy('is_delete')
             // ->orderByDesc('id')
             // ->get(['user_id', 'password', 'initial_password_issued_at']);   // 旧（20261201 午前）
             // @ANCHOR-20261201-PASSWORD-RESET  「戻してほしい」のお願いがある会員を先に並べる
             ->orderByRaw('password_reset_requested_at IS NULL')
             ->orderByDesc('id')
-            ->get(['user_id', 'password', 'initial_password_issued_at', 'password_reset_requested_at']);
+            // ->get(['user_id', 'password', 'initial_password_issued_at', 'password_reset_requested_at']);   // 旧（〜12/3）
+            ->get(['user_id', 'password', 'initial_password_issued_at', 'password_reset_requested_at', 'is_delete']);
 
         $data = [];
         foreach ($rows as $r) {
@@ -166,6 +189,8 @@ class AdminController extends Controller
                 // @ANCHOR-20261201-PASSWORD-RESET  パスワードを戻してほしいというお願いの日時（無ければ null）
                 'reset_requested_at' => $r->password_reset_requested_at
                     ? \Carbon\Carbon::parse((string) $r->password_reset_requested_at)->format('Y-m-d H:i') : null,
+                // @ANCHOR-20261203-MEMBER-SHOW-DELETED  無効にした会員番号か
+                'is_delete'  => (int) $r->is_delete === 1,
             ];
         }
         return response()->json(['success' => true, 'data' => $data]);
@@ -196,7 +221,7 @@ class AdminController extends Controller
     public function changeAdmin(Request $request)
     {
         // @ANCHOR-20261201-ADMIN-GUARD  管理者の user_id とパスワードをサーバで確かめる（豊田さん 12/1）
-        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・eternal にできてしまうため
+        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・special にできてしまうため
         if ($error = $this->memberAdminCheck($request)) {
             return $error;
         }
@@ -223,7 +248,7 @@ class AdminController extends Controller
     public function changeDelete(Request $request)
     {
         // @ANCHOR-20261201-ADMIN-GUARD  管理者の user_id とパスワードをサーバで確かめる（豊田さん 12/1）
-        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・eternal にできてしまうため
+        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・special にできてしまうため
         if ($error = $this->memberAdminCheck($request)) {
             return $error;
         }
@@ -241,11 +266,11 @@ class AdminController extends Controller
     /**
      * @ANCHOR-20261201-COURSE-CHANGE  ユーザーのコース（3分け）を変更する（管理画面用・利用者リスト）
      *
-     * course は standard / medium / premium / eternal のどれか。それ以外は変えずに success=false を返す。
-     * eternal（20261201 豊田さん）：premium と同じものが見られ、期限に関係なくずっと見られる（豊田さん・よっしーさん・2人が認めた人）。
-     *   朝に足した is_lifetime_premium の列は、この eternal に置き換えたので使わない。
+     * course は standard / medium / premium / special のどれか。それ以外は変えずに success=false を返す。
+     * special（20261201 豊田さん）：premium と同じものが見られ、期限に関係なくずっと見られる（豊田さん・よっしーさん・2人が認めた人）。
+     *   朝に足した is_lifetime_premium の列は、この special に置き換えたので使わない。
      * 有効期限（20261201 豊田さん）：course_expires_at に日付（YYYY-MM-DD）を渡すと、その日の 23:59:59 まで見られる期限にする。
-     *   空を渡すと期限なし（＝まだ払っていない）にする。eternal のときは期限に関係なく見られるので、期限の列は触らない。
+     *   空を渡すと期限なし（＝まだ払っていない）にする。special のときは期限に関係なく見られるので、期限の列は触らない。
      *   形がおかしい日付は、何も変えずに success=false を返す。画面の出し分けはまだしない。
      *
      * @param  Request $request  id, course, course_expires_at（YYYY-MM-DD または空）
@@ -254,7 +279,7 @@ class AdminController extends Controller
     public function changeCourse(Request $request)
     {
         // @ANCHOR-20261201-ADMIN-GUARD  管理者の user_id とパスワードをサーバで確かめる（豊田さん 12/1）
-        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・eternal にできてしまうため
+        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・special にできてしまうため
         if ($error = $this->memberAdminCheck($request)) {
             return $error;
         }
@@ -262,7 +287,8 @@ class AdminController extends Controller
         $id     = (int) $request->input('id');
         $course = (string) $request->input('course');
 
-        if (!in_array($course, ['standard', 'medium', 'premium', 'eternal'], true)) {
+        // @ANCHOR-20261203-COURSE-SPECIAL  premium の上のコースの名前を eternal から special に変えた（豊田さん 12/3）。新しく入れられるのはこの4つだけ
+        if (!in_array($course, ['standard', 'medium', 'premium', 'special'], true)) {
             return response()->json(['success' => false, 'message' => 'invalid_course']);
         }
 
@@ -273,7 +299,7 @@ class AdminController extends Controller
 
         $update = ['course' => $course];
 
-        if ($course !== 'eternal') {
+        if ($course !== 'special') {
             $expiresDate = trim((string) $request->input('course_expires_at', ''));
             if ($expiresDate === '') {
                 $update['course_expires_at'] = null;
@@ -320,7 +346,7 @@ class AdminController extends Controller
     public function changePushNotifierUserDelete(Request $request)
     {
         // @ANCHOR-20261201-ADMIN-GUARD  管理者の user_id とパスワードをサーバで確かめる（豊田さん 12/1）
-        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・eternal にできてしまうため
+        //   これが無いと、登録しただけの人がアプリを通さずに直接送って、自分を管理者・special にできてしまうため
         if ($error = $this->memberAdminCheck($request)) {
             return $error;
         }
@@ -512,6 +538,16 @@ class AdminController extends Controller
             'H'                                  => '',       // ── セパレータ（ここから翌日0時台。アプリ側で前日の列に表示する） ──
             'SummaryMakeBaganrikiBrain'           => '0:00',    // 20261030 23:50 → 0:00
             'ImportHorsePedigree'                 => '0:10',    // 20261030 追加
+            'MakeRaceReplayList'                  => '0:20',    // 20261203 追加（crontab.txt に合わせた）
+        ];
+        // @ANCHOR-20261203-CRON-SYNC  crontab.txt（12/3）に合わせた。20261201 に止めた5つ（SummaryForecastFromLastRace・SummaryPopularityHorseCheck・
+        //   SummaryOddsPhasePatternRecoveryRate・SummaryOpiRecoveryRate・UpdateMlResultLabels）は、止める前の送信ログが画面に残るので時刻は消さず、説明の先頭に「停止」と付ける
+        $stopped = [
+            'SummaryForecastFromLastRace'         => '20261201',
+            'SummaryPopularityHorseCheck'         => '20261201',
+            'SummaryOddsPhasePatternRecoveryRate' => '20261201',
+            'SummaryOpiRecoveryRate'              => '20261201',
+            'UpdateMlResultLabels'                => '20261201',
         ];
 
         $description = [
@@ -549,7 +585,11 @@ class AdminController extends Controller
             'ImportKeibaPayoutRaceCondition'      => '払戻金テーブルのクラス条件テキスト（race_condition）が未設定のレコードをスクレイピングで補完するバッチ。今後分のみが対象で、改良期待数値（E3/E5）の計算に使われる。',
             'SummaryExpectedScore'                => '改良期待数値（E3/E5）を計算してexpected_scoreテーブルへ保存するバッチ。非公開・比較用で、画面やAI予想には使わない。',
             'ImportHorsePedigree'                 => 'JBIS-サーチから馬の父・母を取得してhorse_scoresテーブルに保存するバッチ。未取得の馬だけが対象で、二重起動はMySQLのGET_LOCKで防いでいる。',
+            'MakeRaceReplayList'                  => 'レース展開リプレイ（個人の Flutter アプリ）で再生できる成立レース・馬の一覧を public/race_replay に書き出すバッチ。DBは読むだけで、日付を使わない。',
         ];
+        foreach ($stopped as $kindKey => $stoppedDay) {
+            $description[$kindKey] = "【{$stoppedDay} 停止】" . ($description[$kindKey] ?? '');
+        }
 
         $SQL = " select * from t_horse_odds_finder_push_send_logs where title = 'develop' and body not like '%時刻修正%' order by body, sent_at; ";
         $result = DB::select($SQL);

@@ -28,9 +28,9 @@ class MediumCourseController extends Controller
 {
     /**
      * medium の候補を見られるコース。
-     *   20261201 豊田さん決定 A：medium の人だけ。premium・eternal の人には、今まで通り AI予想だけを見せる。
+     *   20261201 豊田さん決定 A：medium の人だけ。premium・special の人には、今まで通り AI予想だけを見せる。
      */
-    // private const COURSES_ALLOWED = ['medium', 'premium', 'eternal'];   // 旧（20261201 仮の形）
+    // private const COURSES_ALLOWED = ['medium', 'premium', 'special'];   // 旧（20261201 仮の形）
     private const COURSES_ALLOWED = ['medium'];
 
     /**
@@ -63,10 +63,16 @@ class MediumCourseController extends Controller
         if ($user === null) {
             return response()->json(['success' => false, 'message' => 'user_not_found']);
         }
-        $course = ($user->course === null || $user->course === '') ? 'standard' : (string) $user->course;
-        // 20261201 管理者で eternal の人（豊田さん・よっしーさん）も、管理メニューから medium の候補を見られる（豊田さん）
-        $isEternalAdmin = ($course === 'eternal' && (int) $user->is_admin === 1);
-        if (!in_array($course, self::COURSES_ALLOWED, true) && !$isEternalAdmin) {
+        // $course = ($user->course === null || $user->course === '') ? 'standard' : (string) $user->course;   // 旧（20261203 まで）
+        // @ANCHOR-20261203-COURSE-SPECIAL  premium の上のコースの名前を eternal から special に変えた（豊田さん 12/3）。
+        //   決まった4つ以外の文字が入っていても困らないよう読み替える：昔の名前 eternal は special、空・知らない文字は standard。
+        $rawCourse = (string) ($user->course ?? '');
+        $course = in_array($rawCourse, ['standard', 'medium', 'premium', 'special'], true)
+            ? $rawCourse
+            : ($rawCourse === 'eternal' ? 'special' : 'standard');
+        // 20261201 管理者で special の人（豊田さん・よっしーさん）も、管理メニューから medium の候補を見られる（豊田さん）
+        $isSpecialAdmin = ($course === 'special' && (int) $user->is_admin === 1);
+        if (!in_array($course, self::COURSES_ALLOWED, true) && !$isSpecialAdmin) {
             return response()->json(['success' => false, 'message' => 'course_not_allowed']);
         }
 

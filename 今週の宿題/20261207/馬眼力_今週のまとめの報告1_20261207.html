@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>馬眼力 今週のまとめの報告①（12/7）</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: -apple-system, "Hiragino Sans", sans-serif; font-size: 15px; line-height: 1.7; color: #222; background: #f6f6f4; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .date { color: #777; font-size: 13px; margin-bottom: 16px; }
+  section { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  h2 { font-size: 16px; margin: 0 0 8px; padding-left: 8px; border-left: 4px solid #c9a227; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  th, td { border-bottom: 1px solid #eee; padding: 6px 4px; text-align: left; }
+  th { color: #666; font-weight: normal; }
+  .note { color: #777; font-size: 13px; }
+  .todo { background: #fff6d6; border-radius: 6px; padding: 2px 6px; }
+</style>
+</head>
+<body>
+<h1>馬眼力 今週のまとめの報告①</h1>
+<div class="date">2026年12月7日（月）／豊田</div>
+
+<section>
+<h2>1. premium・special の AI予想を第24稿に切り替えました</h2>
+<p>12月7日（月）に切り替えを済ませました。12月12日（土）の予想から、第24稿（黄色期待値数・強化版）で動きます。</p>
+<ul>
+  <li>採点は7項目・100点満点に換算（OPI を外し、実力・オッズの動き・似たレースの成績に振り替え）</li>
+  <li>人気帯ごとの「枠の最後の1頭」は、点数9割＋黄色の数字の順位1割で比べます</li>
+  <li>黄色の数字は、14〜18頭立ての1〜6番人気は馬眼力指数、それ以外は期待数値です</li>
+</ul>
+<p><b>こちらで決めたこと</b></p>
+<ul>
+  <li>似たレースの成績は「発走6分前の人気」で数え直した表を新しく作りました（頭数は 8頭以下／9〜13頭／14頭以上）</li>
+  <li>同条件（芝ダ・距離）・2勝クラス以上だけの専用の集計は、今回は作っていません</li>
+  <li>下位進入度・大穴進入度は、複勝オッズの動きから出しています</li>
+  <li>最後の1枠の比べ方（基礎90％＋黄色10％）は、仕様書の式のとおりです</li>
+  <li>過去走を AI に送る数は5走のままです（返事を3分以内に収めるため）</li>
+  <li>アプリの説明では、採点を100点満点に換算して書いています（AI の採点そのものは仕様書どおり）</li>
+  <li>1st AI（Claude）が点数を空欄で返しがちだった点は、1st の指示文に「採点の書き方」「支持ありの読み方」を足しました（2nd は変えていません）。12/5 の試しで、空欄にするレースが 31中約13 → 9中0 になり、候補になれる馬も増えました</li>
+</ul>
+</section>
+
+<section>
+<h2>2. 切り替えの前に試した結果（12/6 の31レース）</h2>
+<table>
+  <tr><th></th><th>今の版</th><th>第24稿</th></tr>
+  <tr><td>予想を出せたレース</td><td>31</td><td>30</td></tr>
+  <tr><td>A帯の候補で1着</td><td>90頭中 13頭</td><td>86頭中 17頭</td></tr>
+  <tr><td>A帯の候補で3着以内</td><td>38頭</td><td>41頭</td></tr>
+  <tr><td>B帯の候補で3着以内</td><td>65頭中 13頭</td><td>70頭中 10頭</td></tr>
+</table>
+<ul>
+  <li>AI の返事は、一番長いレースでも3分以内でした</li>
+  <li>出せなかった1レースは、2つの AI が両方ともうまく答えられなかったもの（今の版でも同じ形で起きることがあります）</li>
+</ul>
+<p class="note">1日分なので参考の数字です。</p>
+</section>
+
+<section>
+<h2>3. 当日の備え</h2>
+<ul>
+  <li>何かあっても、1回の操作ですぐ今の版に戻せるようにしてあります</li>
+  <li>レース中は、各レースの予想が出たかを見張ります</li>
+</ul>
+</section>
+
+<section>
+<h2>4. アプリの画面・説明</h2>
+<ul>
+  <li>「AI予想について」「2nd AI について」「期待数値について」の説明を、第24稿の中身に合わせて書き直しました</li>
+  <li>予想総括の2列目は馬眼力指数です（12/6 から）</li>
+  <li><b>アプリ内の説明書5画面を、仕組みを細かく出さない書き方に直しました</b>（「詳しく書きすぎ」とのご指摘を受けて、こちらで書き直しました）。対象：「AI予想について」「候補馬について（medium）」「2nd AI について」「期待数値について」「過去データからの分析について」</li>
+  <li>出さなくしたもの：項目ごとの配点・人気帯の範囲と枠の表・計算式・似たレースの探し方（類似度の基準など）・材料を固める時刻・AIへの指示の抜粋。残したもの：考え方（回収率重視）・AIが見ている材料の種類・100点満点で採点すること・画面の印や数字の読み方・ご注意</li>
+  <li>前の詳しい文はプログラムの中に残してあるので、すぐ戻せます</li>
+</ul>
+</section>
+
+<section>
+<h2>5. サーバを軽くしました</h2>
+<ul>
+  <li>終わったレースの予想を、発走30分後に先に作って保存するようにしました。その日の最初に過去レースを開いたときの待ち時間（約23秒）がなくなります</li>
+  <li>レース後に混み合っていた時間帯に備えて、サーバが同時に受け付けられる数を 8 → 12 に増やしました</li>
+</ul>
+</section>
+
+<section>
+<h2>6. 来週やること</h2>
+<ul>
+  <li>サーバが AI の返事を組み直したときに、AI の順位が使われなくなる件（なるさんに相談中）</li>
+  <li>プログラムの中の分かりにくい名前（E3・E5 など）を、意味の分かる名前に直します</li>
+</ul>
+</section>
+</body>
+</html>

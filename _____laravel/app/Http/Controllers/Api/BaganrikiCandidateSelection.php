@@ -24,6 +24,51 @@ final class BaganrikiCandidateSelection
     public const VERSION_E5='baganriki-v041-r12-2-w2-e5-r15-score8-e5-r5-20261125';
     public const SCHEMA_E5='baganriki-v041-r12-2-w2-e5-r15-score8-e5-r5';
     public const SCHEMAS=[self::VERSION=>self::SCHEMA,self::VERSION_E5=>self::SCHEMA_E5];
+    /**
+     * @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿（プレミア 黄色期待値数・強化版。7項目86点・最後の1枠は基礎90％＋黄色10％）
+     *   ・E5・旧馬眼力指数・補正OPI を使わない。採点は7項目（V1 を外し、H1=26・H2=17・H4=11 に振り替え）。
+     *   ・枠の境目は yellow_expected_v2（BaganrikiYellowRouted）の順位で比べる。14〜18頭のA帯は強化スコア（画面での呼び名は馬眼力指数）。
+     *   ・【まだ作りかけ】SCORE7_YELLOW_READY が false のあいだは、版の一覧（schemas()）に入らない。
+     *     contract.json やレースの凍結入力にこの版の名前が書かれても「知らない版」として今までどおり弾かれるので、本番では動かない。
+     *     入力・検査・統合・公開の読み出しがそろい、受け入れ試験が通ってから true にする。
+     */
+    public const VERSION_SCORE7_YELLOW='baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24';
+    public const SCHEMA_SCORE7_YELLOW='baganriki-v041-r12-2-w2-score7-yellow-v2';
+    // public const TEXT_REVISION_SCORE7_YELLOW='SCORE7_YELLOW_V2_20261201_24';   // 旧（〜12/7 午前）
+    // @ANCHOR-20261207-R24-TEXT-25  1st の本文に「採点の書き方」1段落を足した版（2nd は同じ）。_24 は過去の本文版として残す
+    // public const TEXT_REVISION_SCORE7_YELLOW='SCORE7_YELLOW_V2_20261207_25';   // 12/7 午前の版
+    // @ANCHOR-20261207-R24-TEXT-26  1st の本文に「後ろの馬まで同じ深さで」「支持ありの読み方」を足した版（2nd は同じ）
+    public const TEXT_REVISION_SCORE7_YELLOW='SCORE7_YELLOW_V2_20261207_26';
+    /** 第24稿の本文版の一覧（本文の中に送信形式の付録を持っている版） */
+    // public const TEXT_REVISIONS_SCORE7_YELLOW=['SCORE7_YELLOW_V2_20261201_24','SCORE7_YELLOW_V2_20261207_25'];   // 12/7 午前の版
+    public const TEXT_REVISIONS_SCORE7_YELLOW=['SCORE7_YELLOW_V2_20261201_24','SCORE7_YELLOW_V2_20261207_25','SCORE7_YELLOW_V2_20261207_26'];
+    public const SCORE_CAPS_SCORE7_YELLOW=['H1'=>26,'H2'=>17,'H3'=>12,'H4'=>11,'H5'=>6,'V2'=>10,'V5'=>4];
+    // public const SCORE7_YELLOW_READY=false;
+    // 20261207 先に true にする。true でも contract.json が今の版のあいだは第24稿は動かない（木曜の切り替えを contract.json だけにするため）
+    public const SCORE7_YELLOW_READY=true;
+    /** 試験のときだけ true にして、作りかけの版を通す（本番は null のまま） */
+    public static ?bool $allowUnfinishedVersions=null;
+    /** E5専用版（8項目）の満点。contract.json が次の版に替わったあとも、E5専用版で凍結したレースを検査・再現できるように残す */
+    public const SCORE_CAPS_E5=['H1'=>18,'H2'=>15,'H3'=>12,'H4'=>9,'H5'=>6,'V1'=>12,'V2'=>10,'V5'=>4];
+    /** いま扱える版の一覧（版の名前 → 回答の形の名前） */
+    public static function schemas():array
+    {
+        return (self::SCORE7_YELLOW_READY || self::$allowUnfinishedVersions===true)
+            ? self::SCHEMAS+[self::VERSION_SCORE7_YELLOW=>self::SCHEMA_SCORE7_YELLOW]
+            : self::SCHEMAS;
+    }
+    /** 第24稿（7項目・黄色）の版か */
+    public static function scoreYellow(mixed $version):bool { return $version===self::VERSION_SCORE7_YELLOW && isset(self::schemas()[$version]); }
+    /** 凍結入力の中で、枠の境目に使う資料を入れる項目の名前（第24稿は yellow_expected_v2、それより前は expected_v01）。圧縮せずにそのまま送る項目 */
+    public static function packetKey(mixed $version):string
+    {
+        return self::scoreYellow($version) ? 'yellow_expected_v2' : 'expected_v01';
+    }
+    /** AI の返事の中で、枠の境目の判定を入れる項目の名前（第24稿は yellow_reviews、それより前は expected_reviews） */
+    public static function reviewKey(mixed $version=null):string
+    {
+        return self::scoreYellow($version??self::contextVersion()) ? 'yellow_reviews' : 'expected_reviews';
+    }
     /** E3・E5版（10項目）の満点。contract.json の score_caps は、いま本番の版（8項目）のものになったので、旧版の分はここに残す */
     public const SCORE_CAPS_E35=['H1'=>18,'H2'=>15,'H3'=>12,'H4'=>9,'H5'=>6,'V1'=>12,'V2'=>10,'V3'=>8,'V4'=>6,'V5'=>4];
     /** いま扱っている凍結入力の版（1プロセスの中で、入力を確かめるたびに入れ直す） */
@@ -32,12 +77,14 @@ final class BaganrikiCandidateSelection
     /** 予想の版（E3・E5版か、E5専用版）か */
     public static function isExpected(mixed $version):bool
     {
-        return is_string($version) && isset(self::SCHEMAS[$version]);
+        // return is_string($version) && isset(self::SCHEMAS[$version]);   // 旧（〜12/6）
+        return is_string($version) && isset(self::schemas()[$version]);
     }
     /** prompt_version と schema_version の組が、同じ版のものか */
     public static function versionPair(mixed $version,mixed $schema):bool
     {
-        return self::isExpected($version) && self::SCHEMAS[$version]===$schema;
+        // return self::isExpected($version) && self::SCHEMAS[$version]===$schema;   // 旧（〜12/6）
+        return self::isExpected($version) && self::schemas()[$version]===$schema;
     }
     public static function e5Only(mixed $version):bool { return $version===self::VERSION_E5; }
     /** これから扱う凍結入力の版を覚える（満点・回答の形・境目の比べ方を、その版のものにするため） */
@@ -48,7 +95,8 @@ final class BaganrikiCandidateSelection
     public static function contextVersion():string { return self::$contextVersion ?? self::activeVersion(); }
     /** いま本番で新しく凍結する版（contract.json の prompt_version） */
     public static function activeVersion():string { return self::contract()['prompt_version']; }
-    public static function activeSchema():string { return self::SCHEMAS[self::activeVersion()]; }
+    // public static function activeSchema():string { return self::SCHEMAS[self::activeVersion()]; }   // 旧（〜12/6）
+    public static function activeSchema():string { return self::schemas()[self::activeVersion()]; }
     /** 枠の境目の決まりの名前（凍結入力の expected_v01.policy_id） */
     public static function boundaryPolicy(mixed $version):string
     {
@@ -204,7 +252,13 @@ final class BaganrikiCandidateSelection
     /** @ANCHOR-20261125-E5-SCORE8  いま扱っている版の満点（E5専用版＝contract.json の8項目、E3・E5版＝10項目） */
     public static function scoreCaps():array
     {
-        return self::e5Only(self::contextVersion()) ? self::contract()['score_caps'] : self::SCORE_CAPS_E35;
+        // return self::e5Only(self::contextVersion()) ? self::contract()['score_caps'] : self::SCORE_CAPS_E35;   // 旧（〜12/6）
+        // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿は7項目。E5専用版は、contract.json が E5専用版のあいだは今までどおりそこから読む
+        $version=self::contextVersion();
+        if (self::scoreYellow($version)) return self::SCORE_CAPS_SCORE7_YELLOW;
+        if (!self::e5Only($version)) return self::SCORE_CAPS_E35;
+        $contract=self::contract();
+        return self::e5Only($contract['prompt_version']??null) ? $contract['score_caps'] : self::SCORE_CAPS_E5;
     }
 
     /** Used on all model or recovered rows, including a horse that has no public rank. */
@@ -226,6 +280,11 @@ final class BaganrikiCandidateSelection
 
     private static function checkPacket(array $in, array $nos): array
     {
+        // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿は E5 の資料（expected_v01）を持たない。黄色の資料（yellow_expected_v2）を確かめる
+        if (self::scoreYellow($in['prompt_version']??null)) {
+            self::useVersion($in['prompt_version']);
+            return self::checkYellowPacket($in,$nos);
+        }
         $p=$in['expected_v01']??[];
         self::useVersion($in['prompt_version']??null);
         self::need(self::versionPair($in['prompt_version']??null,$in['schema_version']??null)
@@ -294,6 +353,69 @@ final class BaganrikiCandidateSelection
         }
         self::need(self::setEq(array_keys($by),$nos) && (count($ranks)===0 || count($ranks)===count($nos)),'EXPECTED_ROSTER_MISMATCH');
         return $by;
+    }
+
+    /**
+     * @ANCHOR-20261206-R24-SCORE7-YELLOW  yellow_expected_v2 の形と順位のつじつまを確かめ、馬ごとの行を返す（第24稿）。
+     *   返す行：['status'=>'READY'|'UNAVAILABLE', 'rank_x2'=>?int, 'n'=>その帯の READY の頭数, 'band_ok'=>その帯の黄色を使ってよいか]
+     *   ・資料そのものが無い・版やレースや時刻が違う・どの帯の行か決められない → 全部の帯で使わない（band_ok=false）
+     *   ・方式・件数・順位のつじつまが特定の帯だけ合わない → その帯だけ使わない
+     *   ・使えない帯は「YELLOW_UNAVAILABLE」になるだけで、基礎の順位での選出は続ける（例外にしない）
+     *   もとの値（6分前単勝・中央値）から順位を作り直して突き合わせる検査は、凍結のとき・読み戻しのときに BaganrikiYellowRouted::unusableBands で行う。
+     */
+    private static function checkYellowPacket(array $in,array $nos):array
+    {
+        $bandOf=[];$rankOf=[];
+        foreach ($in['runners'] as $h) { $bandOf[$h['horse_no']]=$h['band'];$rankOf[$h['horse_no']]=$h['win_rank']; }
+        $rows=[];
+        foreach ($nos as $no) $rows[$no]=['status'=>'UNAVAILABLE','rank_x2'=>null,'n'=>0,'band_ok'=>false];
+        $p=$in['yellow_expected_v2']??null;
+        $whole=is_array($p) && ($p['basis']??null)===BaganrikiYellowRouted::BASIS && ($p['race_id']??null)===$in['race_id']
+            && is_array($p['rows']??null) && BaganrikiExpectedPacket::isList($p['rows']) && count($p['rows'])===count($nos)
+            && is_array($p['method_by_band']??null) && is_array($p['valid_counts']??null);
+        if ($whole) {
+            try { $whole=BaganrikiExpectedPacket::instant($p['input_freeze_at']??null)==BaganrikiExpectedPacket::instant($in['input_freeze_at']); }
+            catch (\Throwable $unreadable) { $whole=false; }
+        }
+        $given=[];
+        if ($whole) foreach ($p['rows'] as $row) {
+            $no=is_array($row)?($row['horse_no']??null):null;
+            if (!is_int($no) || !isset($rows[$no]) || isset($given[$no])) { $whole=false;break; }
+            $given[$no]=$row;
+        }
+        if (!$whole) return $rows;
+        $recalcFailed=BaganrikiYellowInput::unusableFor($in['snapshot_hash']??null);   // 読み戻しのときの作り直しで合わなかった帯
+        foreach (self::BANDS as $b) {
+            $members=array_keys($bandOf,$b,true);$ok=true;$ready=[];
+            if (in_array($b,$recalcFailed,true)) $ok=false;
+            $method=BaganrikiYellowRouted::methodFor(count($nos),$b);
+            if (($p['method_by_band'][$b]??null)!==$method) $ok=false;
+            foreach ($members as $no) {
+                $row=$given[$no];
+                $status=$row['status']??null;$x2=$row['rank_x2']??null;
+                if (count($row)!==4 || ($row['win_rank']??null)!==$rankOf[$no] || !in_array($status,['READY','UNAVAILABLE'],true)
+                    || ($status==='READY')!==is_int($x2)) { $ok=false;continue; }
+                if ($status==='READY') $ready[$no]=$x2;
+            }
+            $n=count($ready);
+            if (($p['valid_counts'][$b]??null)!==$n) $ok=false;
+            // 強化スコアのA帯は、全頭 READY か、全頭使えないかのどちらか
+            if ($method===BaganrikiYellowRouted::METHOD_CALIBRATED && $n!==0 && $n!==count($members)) $ok=false;
+            // 同じ値で a〜b 位を占める馬は rank_x2＝a＋b。並べ直して、その形になっているかを確かめる
+            if ($ok && $n>0) {
+                $sorted=array_values($ready);sort($sorted,SORT_NUMERIC);$at=0;
+                while ($at<$n) {
+                    $same=1;
+                    while ($at+$same<$n && $sorted[$at+$same]===$sorted[$at]) ++$same;
+                    if ($sorted[$at]!==($at+1)+($at+$same)) { $ok=false;break; }
+                    $at+=$same;
+                }
+            }
+            foreach ($members as $no) {
+                $rows[$no]=['status'=>$ok && isset($ready[$no])?'READY':'UNAVAILABLE','rank_x2'=>$ok?($ready[$no]??null):null,'n'=>$ok?$n:0,'band_ok'=>$ok];
+            }
+        }
+        return $rows;
     }
 
     private static function roleScores(array $in,array $roster): array
@@ -374,6 +496,13 @@ final class BaganrikiCandidateSelection
         else {
             $i=$list[$q-1]; $j=$list[$q]; $a=$scores[$i]; $c=$scores[$j];
             if ($members[$i]['tier']!==$members[$j]['tier']) $code='TIER_MISMATCH';
+            // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿：根拠順位の帯は比べない → 黄色が使えなければそのまま → 基礎90％＋黄色10％（整数 J で比べる）
+            elseif (self::scoreYellow(self::contextVersion())) {
+                if ($ordered===null) $code='EVIDENCE_BASIS';
+                elseif (!$a['band_ok'] || !$c['band_ok'] || $a['status']!=='READY' || $c['status']!=='READY') $code='YELLOW_UNAVAILABLE';
+                else $code=BaganrikiYellowRouted::boundaryDecision($a['n'],$members[$i]['total_score'],$a['rank_x2'],$members[$j]['total_score'],$c['rank_x2']);
+                if ($code==='SWAP') [$list[$q-1],$list[$q]]=[$j,$i];
+            }
             elseif ($a['status']!=='COMPARISON_READY'||$c['status']!=='COMPARISON_READY') $code='E_UNAVAILABLE';
             elseif ($a['basis']!==$c['basis']) $code='BASIS_MISMATCH';
             else {
@@ -419,7 +548,8 @@ final class BaganrikiCandidateSelection
         foreach (self::BANDS as $band) {
             if (($reply['selection_ranks'][$band]??null)!==$projected['selection_ranks'][$band])
                 $add('public_candidates','public_candidates','EXPECTED_SELECTION_RANKS',$band.'帯のE適用後順位を基礎順位から再計算してください');
-            if (!self::sameMap($reply['expected_reviews'][$band]??null,$projected['expected_reviews'][$band]))
+            // if (!self::sameMap($reply['expected_reviews'][$band]??null,$projected['expected_reviews'][$band]))   // 旧（〜12/6）
+            if (!self::sameMap($reply[self::reviewKey()][$band]??null,$projected['expected_reviews'][$band]))
                 $add('public_candidates','public_candidates','EXPECTED_EXPECTED_REVIEW',$band.'帯のE比較記録が計算結果と違います');
         }
         $expected=$projected['public_candidates'];$reported=$reply['public_candidates'];
@@ -466,7 +596,8 @@ final class BaganrikiCandidateSelection
             }
             ++$checked;
             if (($res['selection_ranks'][$b]??null)!==$order) $add('public_candidates','public_candidates','EXPECTED_SELECTION_RANKS',$b.'帯のE適用後順位が違います');
-            if (!self::sameMap($res['expected_reviews'][$b]??null,$review)) $add('public_candidates','public_candidates','EXPECTED_EXPECTED_REVIEW',$b.'帯の境界判断が違います');
+            // if (!self::sameMap($res['expected_reviews'][$b]??null,$review)) …   // 旧（〜12/6：項目名が expected_reviews だけ）
+            if (!self::sameMap($res[self::reviewKey()][$b]??null,$review)) $add('public_candidates','public_candidates','EXPECTED_EXPECTED_REVIEW',$b.'帯の境界判断が違います');
             $picks=array_slice($order,0,$q);array_push($final,...$picks);
             $actual=array_values(array_filter($pc,static fn($n)=>is_int($n) && ($roster[$n]??null)===$b));
             if ($actual!==$picks) $add('public_candidates','public_candidates','EXPECTED_PUBLIC_ORDER',$b.'帯の公開馬番・順序を照合してください');
@@ -552,7 +683,9 @@ final class BaganrikiCandidateSelection
         self::need(self::validShortfalls($in,$counts,$reply['shortfalls']??null),'EXPECTED_REPLY_SHORTFALLS');
         foreach (['selection_ranks','expected_reviews'] as $k) {
             foreach (self::BANDS as $b) {
-                $actual=$reply[$k][$b]??null; $expected=$result[$k][$b];
+                // $actual=$reply[$k][$b]??null; $expected=$result[$k][$b];   // 旧（〜12/6）
+                // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿の返事では、判定の項目名が yellow_reviews（中で持つ名前は今までどおり expected_reviews）
+                $actual=$reply[$k==='expected_reviews'?self::reviewKey():$k][$b]??null; $expected=$result[$k][$b];
                 if ($k==='expected_reviews' && is_array($actual)) { ksort($actual); ksort($expected); }
                 self::need($actual===$expected,'EXPECTED_REPLY_'.$k.'_'.$b);
             }
@@ -751,7 +884,8 @@ final class BaganrikiCandidateSelection
                 foreach ($rank['rank_notes']??[] as $note) $notes[]=$role.'：'.$note;
                 // @ANCHOR-20261125-SERVER-BOUNDARY-NOTE  E5専用版：枠の境目のサーバ判定を、公開の記録（rank_notes）に残す（なる 11/25：サーバ側の判定記録）
                 //   AIが返事に書いた判定（expected_reviews）は公開に使っていない。ここに残すのは、サーバが検査済みの順位から計算し直した判定
-                if (self::e5Only($input['prompt_version']??null)) foreach (self::BANDS as $band) {
+                // if (self::e5Only($input['prompt_version']??null)) foreach (self::BANDS as $band) {   // 旧（〜12/6）
+                if (self::e5Only($input['prompt_version']??null) || self::scoreYellow($input['prompt_version']??null)) foreach (self::BANDS as $band) {
                     $serverReview=$projected['expected_reviews'][$band];
                     $notes[]=$role.'：'.$band.'帯の枠の境目のサーバ判定 '.$serverReview['decision']
                         .($serverReview['incumbent']===null?'':'（枠内最後 '.$serverReview['incumbent'].'番・次点 '.$serverReview['challenger'].'番）');
@@ -788,10 +922,41 @@ final class BaganrikiCandidateSelection
         }
         $rows=[];
         foreach ($selection['public_candidates'] as $n) $rows[]=$detail[$n];
+        $zeroEvidence = [];
+        if ($rows === [] && $roles !== [] && $active !== []) {
+            $byRole = [];
+            $union = [];
+            $complete = true;
+            foreach ($roles as $roleResult) {
+                $role = $roleResult['ai_role'];
+                $eligible = array_merge(...array_values($roleResult['selection_ranks']));
+                sort($eligible, SORT_NUMERIC);
+                $byRole[$role] = $eligible;
+                foreach ($eligible as $no) { $union[$no] = true; }
+                foreach ($roleHorses[$role] as $horse) {
+                    if (!in_array($horse['eligibility'], ['ELIGIBLE', 'NO_EVIDENCE'], true)) { $complete = false; }
+                }
+            }
+            $eligible = array_keys($union);
+            sort($eligible, SORT_NUMERIC);
+            $withdrawn = array_values(array_diff($eligible, $active));
+            $remaining = array_values(array_intersect($eligible, $active));
+            $category = 'ZERO_CANDIDATE_REASON_UNCONFIRMED';
+            if ($complete && $remaining === []) {
+                $category = $eligible === [] ? 'EVALUATED_NO_ELIGIBLE' : 'ALL_ELIGIBLE_WITHDRAWN_BEFORE_PUBLICATION';
+            }
+            $zeroEvidence['zero_candidate_evidence'] = [
+                'category' => $category, 'complete' => $complete, 'eligible_by_role' => $byRole,
+                'eligible_nos' => $eligible, 'withdrawn_eligible_nos' => $withdrawn, 'active_eligible_nos' => $remaining,
+                'eligible_count' => $complete ? count($eligible) : null,
+                'withdrawn_eligible_count' => $complete ? count($withdrawn) : null,
+                'active_eligible_count' => $complete ? count($remaining) : null,
+            ];
+        }
         return (BaganrikiRaceMetrics::enabled($seed)?['race_metrics'=>$metrics??BaganrikiRaceMetrics::unknown($seed)]:[]) + ['candidates'=>$rows,'quota'=>$quota,'prediction_quota'=>$seed['quota'],
             'shortfalls'=>$selection['shortfalls'],'fill'=>$selection['fill'],'actual_quota'=>$selection['actual_quota'],
             'proof'=>array_keys($proof),'rank_source'=>$sources,'rank_fallback'=>$fallback,'rank_notes'=>$notes,'role_issues'=>$issues]
-            + ($metricsSelection!==null ? ['metrics_selection'=>$metricsSelection] : []);   // @ANCHOR-20261116-METRICS-SELECTION
+            + ($metricsSelection!==null ? ['metrics_selection'=>$metricsSelection] : []) + $zeroEvidence;
     }
 
     /**
@@ -839,7 +1004,10 @@ final class BaganrikiCandidateSelection
                     self::need($decision==='NO_BOUNDARY' && $review['incumbent']===null &&
                         $review['challenger']===null,'EXPECTED_MERGE_REVIEW');
                 } else {
-                    self::need(in_array($decision,['KEEP','SWAP','TIER_MISMATCH','E_UNAVAILABLE','BASIS_MISMATCH'],true),'EXPECTED_MERGE_REVIEW');
+                    // self::need(in_array($decision,['KEEP','SWAP','TIER_MISMATCH','E_UNAVAILABLE','BASIS_MISMATCH'],true),'EXPECTED_MERGE_REVIEW');   // 旧（〜12/6）
+                    self::need(in_array($decision,self::scoreYellow($in['prompt_version']??null)
+                        ? ['KEEP','SWAP','TIER_MISMATCH','EVIDENCE_BASIS','YELLOW_UNAVAILABLE']
+                        : ['KEEP','SWAP','TIER_MISMATCH','E_UNAVAILABLE','BASIS_MISMATCH'],true),'EXPECTED_MERGE_REVIEW');
                     $swap=$decision==='SWAP';
                     self::need($review['incumbent']===$rankList[$swap?$q:$q-1] &&
                         $review['challenger']===$rankList[$swap?$q-1:$q],'EXPECTED_MERGE_REVIEW');
