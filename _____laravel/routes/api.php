@@ -227,8 +227,11 @@ Route::post('changeMyPushReceive', [WebPushController::class, 'changeMyPushRecei
 ////////////////////////////////////////////////////////////////////////////////////
 // TreasureHuntController — お宝探し（Flutter＋Rust の勉強用アプリ flutter_course_distance_stats）
 //   getHorseOddsFinderTreasureHuntRaceData : 指定した年のレース結果（払戻し・人気順・着順）
+//   getHorseOddsFinderTreasureHuntRanking  : API版のお宝探し（4年分の全通りの回収率ランキング・かかった時間）
 //   ※ 馬眼力の画面からは使わない。読むだけ
 ////////////////////////////////////////////////////////////////////////////////////
 
 // 20261210 指定した年のレース結果を返す（year で絞り込み）
 Route::get('getHorseOddsFinderTreasureHuntRaceData', [TreasureHuntController::class, 'getHorseOddsFinderTreasureHuntRaceData']);
+// 20261210 API版のお宝探し（min_bets・min_hits・limit で絞り込み）
+Route::get('getHorseOddsFinderTreasureHuntRanking', [TreasureHuntController::class, 'getHorseOddsFinderTreasureHuntRanking']);
