@@ -757,10 +757,163 @@ class AnalysisController extends Controller
     
 
 
+    // 20261209 旧（1レースごとにDBへ問い合わせていた版。下の新しい版に書き換え）
+    // /**
+    //  * コース・距離別の過去成績統計を計算する（内部共通処理）
+    //  *
+    //  * getHorseOddsFinderCourseDistStats と _getAiAnalysisPrompt の両方から使用する。
+    //  *
+    //  * @param  string $course  コース種別 例: 芝, ダート
+    //  * @param  int    $dist    距離(m)   例: 1600
+    //  * @return array|null  集計結果、データなしの場合は null
+    //  */
+    // private function _calcCourseDistStats(string $course, int $dist): ?array
+    // {
+    //     $payouts = DB::table('t_horse_odds_finder_race_result_payout')
+    //         ->where('course', $course)
+    //         ->where('dist',   $dist)
+    //         ->get();
+    //
+    //     if ($payouts->isEmpty()) return null;
+    //
+    //     $raceCount       = 0;
+    //     $popularityStats = [];
+    //
+    //     foreach ($payouts as $payout) {
+    //         $histories = DB::table('t_horse_odds_finder_race_result_history')
+    //             ->where('date',       $payout->date)
+    //             ->where('kaisuu',     $payout->kaisuu)
+    //             ->where('basho_code', $payout->basho_code)
+    //             ->where('day',        $payout->day)
+    //             ->where('race',       $payout->race)
+    //             ->get();
+    //
+    //         if ($histories->isEmpty()) continue;
+    //
+    //         // 20261209 払戻しが入っていないレース（tan・fuku が空。全13,409レース中41レース）は、
+    //         //   当たり馬がいても払戻し0円として数えてしまうので、集計に入れない
+    //         if (empty($payout->tan) || empty($payout->fuku)) continue;
+    //
+    //         $raceCount++;
+    //         // 20261209 同着（tan が「6|360/14|300」のように2頭分ある。17レース）で、
+    //         //   2頭目の勝ち馬にも1頭目の配当が付いていたので、複勝と同じく「馬番 → 配当」の表にして引く
+    //         // $tanPayout = floatval(explode('|', $payout->tan)[1] ?? 0);
+    //         $tanMap = [];
+    //         foreach (explode('/', $payout->tan) as $entry) {
+    //             $parts = explode('|', $entry);
+    //
+    //             if (count($parts) === 2) {$tanMap[(int)$parts[0]] = floatval($parts[1]);}
+    //         }
+    //
+    //         $fukuMap = [];
+    //         foreach (explode('/', $payout->fuku ?? '') as $entry) {
+    //             $parts = explode('|', $entry);
+    //
+    //             if (count($parts) === 2) {$fukuMap[(int)$parts[0]] = floatval($parts[1]);}
+    //         }
+    //
+    //         foreach ($histories as $h) {
+    //             if (is_null($h->finishing_position)) continue;
+    //             if (is_null($h->popularity_rank))    continue;
+    //             // 20261209 着順 -1（取消・除外・中止など。約1,500頭）は「-1 <= 3」で3着内に数えられていたので外す
+    //             //   取消・除外は馬券が返ってくるので、買った数（total）にも入れない
+    //             if ((int) $h->finishing_position <= 0) continue;
+    //
+    //             $pop = (int) $h->popularity_rank;
+    //             if (!isset($popularityStats[$pop])) {
+    //                 $popularityStats[$pop] = [
+    //                     'total'       => 0,
+    //                     'top3'        => 0,
+    //                     'tan_payout'  => 0.0,
+    //                     'fuku_payout' => 0.0,
+    //                 ];
+    //             }
+    //
+    //             $popularityStats[$pop]['total']++;
+    //             if ($h->finishing_position <= 3) {
+    //                 $popularityStats[$pop]['top3']++;
+    //
+    //                 if (isset($fukuMap[$h->num])) {$popularityStats[$pop]['fuku_payout'] += $fukuMap[$h->num];}
+    //             }
+    //
+    //             // 20261209 同着対応で、勝ち馬ごとの単勝配当を表から引く
+    //             // if ($h->finishing_position === 1) {$popularityStats[$pop]['tan_payout'] += $tanPayout;}
+    //             if ((int) $h->finishing_position === 1 && isset($tanMap[(int) $h->num])) {$popularityStats[$pop]['tan_payout'] += $tanMap[(int) $h->num];}
+    //
+    //         }
+    //     }
+    //
+    //     if ($raceCount === 0) return null;
+    //
+    //     ksort($popularityStats);
+    //
+    //     $MIN_TOTAL    = 800;
+    //     $byPopularity = [];
+    //     foreach ($popularityStats as $pop => $s) {
+    //         $byPopularity[] = [
+    //             'popularity_rank'    => $pop,
+    //             'total'              => $s['total'],
+    //             'top3'               => $s['top3'],
+    //             'top3_rate'          => round($s['top3']        / $s['total'] * 100, 1),
+    //             'tan_recovery_rate'  => round($s['tan_payout']  / ($s['total'] * 100) * 100, 1),
+    //             'fuku_recovery_rate' => round($s['fuku_payout'] / ($s['total'] * 100) * 100, 1),
+    //         ];
+    //     }
+    //
+    //     // 単勝回収率ランキング
+    //     $tanSorted = collect($byPopularity)
+    //         ->filter(fn($item) => $item['total'] >= $MIN_TOTAL)
+    //         ->sortByDesc('tan_recovery_rate')
+    //         ->values()->take(3);
+    //
+    //     $tanRanking = [];
+    //     foreach ($tanSorted as $i => $item) {
+    //         $tanRanking[] = [
+    //             'rank'              => $i + 1,
+    //             'popularity_rank'   => $item['popularity_rank'],
+    //             'total'             => $item['total'],
+    //             'tan_recovery_rate' => $item['tan_recovery_rate'],
+    //         ];
+    //     }
+    //
+    //     // 複勝回収率ランキング
+    //     $fukuSorted = collect($byPopularity)
+    //         ->filter(fn($item) => $item['total'] >= $MIN_TOTAL)
+    //         ->sortByDesc('fuku_recovery_rate')
+    //         ->values()->take(3);
+    //
+    //     $fukuRanking = [];
+    //     foreach ($fukuSorted as $i => $item) {
+    //         $fukuRanking[] = [
+    //             'rank'               => $i + 1,
+    //             'popularity_rank'    => $item['popularity_rank'],
+    //             'total'              => $item['total'],
+    //             'fuku_recovery_rate' => $item['fuku_recovery_rate'],
+    //         ];
+    //     }
+    //
+    //     return [
+    //         'course'        => $course,
+    //         'dist'          => $dist,
+    //         'race_count'    => $raceCount,
+    //         'by_popularity' => $byPopularity,
+    //         'tan_ranking'   => $tanRanking,
+    //         'fuku_ranking'  => $fukuRanking,
+    //     ];
+    // }
+
     /**
      * コース・距離別の過去成績統計を計算する（内部共通処理）
      *
-     * getHorseOddsFinderCourseDistStats と _getAiAnalysisPrompt の両方から使用する。
+     * 人気順ごとに「頭数・3着内数・3着内率・単勝回収率・複勝回収率」を出し、
+     * 単勝・複勝の回収率が高い人気順の上位3つも返す。
+     *
+     * 20261209 書き換え（豊田さん）：
+     *   ・払戻しと各馬の結果を1回の JOIN でまとめて取る（以前は1レースごとに問い合わせていた）
+     *   ・着順 -1（取消・除外・中止など）は外す（以前は「-1 <= 3」で3着内に数えられていた）
+     *   ・同着の単勝（例「6|360/14|300」）は馬番ごとに配当を引く（以前は2頭目にも1頭目の配当が付いていた）
+     *   ・払戻しが空のレースは外す（以前は勝ち馬も0円の外れとして数えていた）
+     *   ・馬券の買い方は「各馬に100円ずつ」として回収率を出す
      *
      * @param  string $course  コース種別 例: 芝, ダート
      * @param  int    $dist    距離(m)   例: 1600
@@ -768,64 +921,80 @@ class AnalysisController extends Controller
      */
     private function _calcCourseDistStats(string $course, int $dist): ?array
     {
-        $payouts = DB::table('t_horse_odds_finder_race_result_payout')
-            ->where('course', $course)
-            ->where('dist',   $dist)
+        // 払戻しと各馬の結果を、1回の問い合わせでまとめて取る
+        $rows = DB::table('t_horse_odds_finder_race_result_payout as p')
+            ->join('t_horse_odds_finder_race_result_history as h', function ($join) {
+                $join->on('h.date', '=', 'p.date')
+                    ->on('h.kaisuu', '=', 'p.kaisuu')
+                    ->on('h.basho_code', '=', 'p.basho_code')
+                    ->on('h.day', '=', 'p.day')
+                    ->on('h.race', '=', 'p.race');
+            })
+            ->where('p.course', $course)
+            ->where('p.dist', $dist)
+            // 払戻しが空のレース（全13,409レース中41レース）は集計に入れない
+            ->whereNotNull('p.tan')
+            ->where('p.tan', '<>', '')
+            ->whereNotNull('p.fuku')
+            ->where('p.fuku', '<>', '')
+            // 着順 -1（取消・除外・中止など）と、人気順のない馬は外す
+            ->where('h.finishing_position', '>', 0)
+            ->whereNotNull('h.popularity_rank')
+            ->select(
+                'p.id as payout_id',
+                'p.tan',
+                'p.fuku',
+                'h.num',
+                'h.popularity_rank',
+                'h.finishing_position'
+            )
+            ->orderBy('p.id')
             ->get();
 
-        if ($payouts->isEmpty()) return null;
+        if ($rows->isEmpty()) return null;
 
-        $raceCount       = 0;
-        $popularityStats = [];
+        // レースごとの「馬番 => 配当」の表（同じレースの払戻し文字列を何度も分解しないように取っておく）
+        $payoutMapsByRace = [];
+        $popularityStats  = [];
 
-        foreach ($payouts as $payout) {
-            $histories = DB::table('t_horse_odds_finder_race_result_history')
-                ->where('date',       $payout->date)
-                ->where('kaisuu',     $payout->kaisuu)
-                ->where('basho_code', $payout->basho_code)
-                ->where('day',        $payout->day)
-                ->where('race',       $payout->race)
-                ->get();
+        foreach ($rows as $row) {
+            $payoutId = (int) $row->payout_id;
 
-            if ($histories->isEmpty()) continue;
-
-            $raceCount++;
-            $tanPayout = floatval(explode('|', $payout->tan)[1] ?? 0);
-
-            $fukuMap = [];
-            foreach (explode('/', $payout->fuku ?? '') as $entry) {
-                $parts = explode('|', $entry);
-
-                if (count($parts) === 2) {$fukuMap[(int)$parts[0]] = floatval($parts[1]);}
+            if (!isset($payoutMapsByRace[$payoutId])) {
+                $payoutMapsByRace[$payoutId] = [
+                    'tan'  => $this->_parsePayoutMap($row->tan),
+                    'fuku' => $this->_parsePayoutMap($row->fuku),
+                ];
             }
 
-            foreach ($histories as $h) {
-                if (is_null($h->finishing_position)) continue;
-                if (is_null($h->popularity_rank))    continue;
+            $tanMap  = $payoutMapsByRace[$payoutId]['tan'];
+            $fukuMap = $payoutMapsByRace[$payoutId]['fuku'];
 
-                $pop = (int) $h->popularity_rank;
-                if (!isset($popularityStats[$pop])) {
-                    $popularityStats[$pop] = [
-                        'total'       => 0,
-                        'top3'        => 0,
-                        'tan_payout'  => 0.0,
-                        'fuku_payout' => 0.0,
-                    ];
-                }
+            $num      = (int) $row->num;
+            $pop      = (int) $row->popularity_rank;
+            $position = (int) $row->finishing_position;
 
-                $popularityStats[$pop]['total']++;
-                if ($h->finishing_position <= 3) {
-                    $popularityStats[$pop]['top3']++;
-
-                    if (isset($fukuMap[$h->num])) {$popularityStats[$pop]['fuku_payout'] += $fukuMap[$h->num];}
-                }
-
-                if ($h->finishing_position === 1) {$popularityStats[$pop]['tan_payout'] += $tanPayout;}
-
+            if (!isset($popularityStats[$pop])) {
+                $popularityStats[$pop] = [
+                    'total'       => 0,
+                    'top3'        => 0,
+                    'tan_payout'  => 0.0,
+                    'fuku_payout' => 0.0,
+                ];
             }
+
+            $popularityStats[$pop]['total']++;
+
+            if ($position <= 3) {
+                $popularityStats[$pop]['top3']++;
+
+                if (isset($fukuMap[$num])) {$popularityStats[$pop]['fuku_payout'] += $fukuMap[$num];}
+            }
+
+            if ($position === 1 && isset($tanMap[$num])) {$popularityStats[$pop]['tan_payout'] += $tanMap[$num];}
         }
 
-        if ($raceCount === 0) return null;
+        $raceCount = count($payoutMapsByRace);
 
         ksort($popularityStats);
 
@@ -842,7 +1011,7 @@ class AnalysisController extends Controller
             ];
         }
 
-        // 単勝回収率ランキング
+        // 単勝回収率ランキング（頭数が MIN_TOTAL 以上の人気順だけ）
         $tanSorted = collect($byPopularity)
             ->filter(fn($item) => $item['total'] >= $MIN_TOTAL)
             ->sortByDesc('tan_recovery_rate')
@@ -858,7 +1027,7 @@ class AnalysisController extends Controller
             ];
         }
 
-        // 複勝回収率ランキング
+        // 複勝回収率ランキング（頭数が MIN_TOTAL 以上の人気順だけ）
         $fukuSorted = collect($byPopularity)
             ->filter(fn($item) => $item['total'] >= $MIN_TOTAL)
             ->sortByDesc('fuku_recovery_rate')
@@ -882,6 +1051,28 @@ class AnalysisController extends Controller
             'tan_ranking'   => $tanRanking,
             'fuku_ranking'  => $fukuRanking,
         ];
+    }
+
+    /**
+     * 払戻しの文字列を「馬番 => 配当（円）」の表にする（20261209 追加）
+     *
+     * 例) 「6|360/14|300」 → [6 => 360.0, 14 => 300.0]
+     *     空や null のときは空の表を返す
+     *
+     * @param  string|null $payoutText  払戻しの文字列（tan・fuku など）
+     * @return array<int, float>
+     */
+    private function _parsePayoutMap(?string $payoutText): array
+    {
+        $map = [];
+
+        foreach (explode('/', $payoutText ?? '') as $entry) {
+            $parts = explode('|', $entry);
+
+            if (count($parts) === 2) {$map[(int) $parts[0]] = floatval($parts[1]);}
+        }
+
+        return $map;
     }
     // ⚠️ Flutter未使用 - コメントアウト
 

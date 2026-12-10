@@ -539,6 +539,7 @@ class AdminController extends Controller
             'SummaryMakeBaganrikiBrain'           => '0:00',    // 20261030 23:50 → 0:00
             'ImportHorsePedigree'                 => '0:10',    // 20261030 追加
             'MakeRaceReplayList'                  => '0:20',    // 20261203 追加（crontab.txt に合わせた）
+            'DeleteUnverifiedAccounts'            => '0:30',    // 20261207 追加（@ANCHOR-20261207-DELETE-UNVERIFIED-PUSH。火〜金の0:30＝月〜木の夜）
         ];
         // @ANCHOR-20261203-CRON-SYNC  crontab.txt（12/3）に合わせた。20261201 に止めた5つ（SummaryForecastFromLastRace・SummaryPopularityHorseCheck・
         //   SummaryOddsPhasePatternRecoveryRate・SummaryOpiRecoveryRate・UpdateMlResultLabels）は、止める前の送信ログが画面に残るので時刻は消さず、説明の先頭に「停止」と付ける
@@ -586,6 +587,7 @@ class AdminController extends Controller
             'SummaryExpectedScore'                => '改良期待数値（E3/E5）を計算してexpected_scoreテーブルへ保存するバッチ。非公開・比較用で、画面やAI予想には使わない。',
             'ImportHorsePedigree'                 => 'JBIS-サーチから馬の父・母を取得してhorse_scoresテーブルに保存するバッチ。未取得の馬だけが対象で、二重起動はMySQLのGET_LOCKで防いでいる。',
             'MakeRaceReplayList'                  => 'レース展開リプレイ（個人の Flutter アプリ）で再生できる成立レース・馬の一覧を public/race_replay に書き出すバッチ。DBは読むだけで、日付を使わない。',
+            'DeleteUnverifiedAccounts'            => 'メール認証をしないまま、認証リンクの期限が切れて7日たったアカウント（いたずら登録を含む）を行ごと消すバッチ。火〜金の0:30（月〜木の夜）に動く。消した人は laravel.log に残る。',
         ];
         foreach ($stopped as $kindKey => $stoppedDay) {
             $description[$kindKey] = "【{$stoppedDay} 停止】" . ($description[$kindKey] ?? '');

@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\AiController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\WebPushController;
 use App\Http\Controllers\Api\MediumCourseController;   // 20261201 medium の公開候補
+use App\Http\Controllers\Api\TreasureHuntController;   // 20261210 お宝探し（Flutter＋Rust の勉強用アプリ）
 
 ////////////////////////////////////////////////////////////////////////////////////
 // AuthController — 認証
@@ -222,3 +223,12 @@ Route::post('web-push/subscribe', [WebPushController::class, 'subscribe']);
 Route::get('getMyPushReceive', [WebPushController::class, 'getMyPushReceive']);
 // 20261101: ホーム画面の「通知」スイッチ — ユーザーの全端末の push 受信/非受信を切り替える
 Route::post('changeMyPushReceive', [WebPushController::class, 'changeMyPushReceive']);
+
+////////////////////////////////////////////////////////////////////////////////////
+// TreasureHuntController — お宝探し（Flutter＋Rust の勉強用アプリ flutter_course_distance_stats）
+//   getHorseOddsFinderTreasureHuntRaceData : 指定した年のレース結果（払戻し・人気順・着順）
+//   ※ 馬眼力の画面からは使わない。読むだけ
+////////////////////////////////////////////////////////////////////////////////////
+
+// 20261210 指定した年のレース結果を返す（year で絞り込み）
+Route::get('getHorseOddsFinderTreasureHuntRaceData', [TreasureHuntController::class, 'getHorseOddsFinderTreasureHuntRaceData']);

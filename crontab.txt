@@ -69,6 +69,11 @@
 # * 9-17 * * * /usr/bin/flock -n /tmp/keiba_r122Sweep2nd.lock sudo -u apache php -d memory_limit=1024M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-sweep --prediction-sweep-role=2nd --prediction-sweep-watch=55 --prediction-sweep-interval=5 >> /var/www/horse_odds_finder/storage/logs/r122Sweep2nd.log 2>&1
 * 9-17 * * * /usr/bin/flock -w 20 /tmp/keiba_r122Sweep2nd.lock sudo -u apache php -d memory_limit=1024M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-sweep --prediction-sweep-role=2nd --prediction-sweep-watch=50 --prediction-sweep-interval=3 >> /var/www/horse_odds_finder/storage/logs/r122Sweep2nd.log 2>&1
 
+# 20261207 追加：毎日10:00〜17:55 5分おき・発走から30分たったレースの予想の答えを先に作って保存しておく（その日最初に過去レースを開いたときの約23秒の待ちをなくす。AIへは送らない・DBは読むだけ・1回に最大12レース）
+#   開発者向けのお知らせ（WebPush）は出さない。結果は predictionAnswerWarm.log だけ
+#   ※sudo -u apache 必須
+*/5 10-17 * * * /usr/bin/flock -n /tmp/keiba_predictionAnswerWarm.lock sudo -u apache php -d memory_limit=512M /var/www/horse_odds_finder/artisan keiba:ai-analysis-compensate --prediction-answer-warm >> /var/www/horse_odds_finder/storage/logs/predictionAnswerWarm.log 2>&1
+
 
 # ════════════════════════════════════════════════════════════════════
 # 夜の処理（20:10〜翌0:20、10分刻み）
@@ -165,4 +170,5 @@
 # 20261204 追加：火〜金の0:30（＝月〜木の夜）メール認証をしないまま期限が切れて7日たったアカウント（いたずら登録を含む）を行ごと消す（日付を使わない）
 #   消した人は laravel.log に残る。開催のない平日の夜に動かす（月曜開催の日も、0:30 ならレースは終わっている）
 #   ※sudo -u apache：laravel.log に書くので、centos の持ち物のログを作ってアプリが書けなくなるのを防ぐ
+#   20261207：終わったら開発者向けのお知らせ（消した人数）を送る。管理メニューの developer news minutes の 0:30 に出る（月〜木の列）
 30 0 * * 2-5 /usr/bin/flock -n /tmp/keiba_deleteUnverifiedAccounts.lock sudo -u apache php /var/www/horse_odds_finder/artisan keiba:deleteUnverifiedAccounts >> /var/www/horse_odds_finder/storage/logs/deleteUnverifiedAccounts.log 2>&1

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Services\WebPushService;
 
 /**
  * DeleteUnverifiedAccounts
@@ -57,6 +58,7 @@ class DeleteUnverifiedAccounts extends Command
 
         if ($targets->isEmpty()) {
             $this->info('片付ける人はいません');
+            $this->notifyDeveloper(0, $dryRun);   // @ANCHOR-20261207-DELETE-UNVERIFIED-PUSH
             return self::SUCCESS;
         }
 
@@ -82,7 +84,22 @@ class DeleteUnverifiedAccounts extends Command
         }
 
         $this->info("消した人：{$deleted} 人");
+        $this->notifyDeveloper($deleted, $dryRun);   // @ANCHOR-20261207-DELETE-UNVERIFIED-PUSH
         return self::SUCCESS;
+    }
+
+    /**
+     * @ANCHOR-20261207-DELETE-UNVERIFIED-PUSH  開発者向けのお知らせ（管理メニューの developer news minutes に出す。豊田さん 12/7）
+     *   本文の「DeleteUnverifiedAccounts::」が画面の種類名になる。--dry-run のときは送らない
+     */
+    private function notifyDeveloper(int $deleted, bool $dryRun): void
+    {
+        if ($dryRun) { return; }
+        try {
+            (new WebPushService())->sendPushNotifierDeveloperNews('develop', "DeleteUnverifiedAccounts::handle\n消した人：{$deleted} 人");
+        } catch (\Throwable $e) {
+            Log::warning('[deleteUnverifiedAccounts] お知らせを送れませんでした', ['message' => $e->getMessage()]);
+        }
     }
 
     /** 片付ける人の条件 */
