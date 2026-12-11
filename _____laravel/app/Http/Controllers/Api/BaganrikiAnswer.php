@@ -264,7 +264,8 @@ final class BaganrikiAnswer
                 foreach ($byBand as $band => $source) {
                     if (!in_array($band, ['A','B','D'], true)) { return $unknown; }
                     if ($source === 'NONE') { continue; }
-                    if (!in_array($source, ['RESPONSE','PREVIOUS','PREVIOUS_KEPT','EVIDENCE_RANK','EXPLICIT_FALLBACK'], true)) {
+                    // @ANCHOR-20261211-RANK-SERVER-ADJUST  SERVER_ADJUSTED（サーバー補正）を足した
+                    if (!in_array($source, ['RESPONSE','PREVIOUS','PREVIOUS_KEPT','EVIDENCE_RANK','EXPLICIT_FALLBACK','SERVER_ADJUSTED'], true)) {
                         return $unknown;
                     }
                     $ranked = true;

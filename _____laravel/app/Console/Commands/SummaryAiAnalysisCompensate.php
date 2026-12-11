@@ -190,6 +190,8 @@ class SummaryAiAnalysisCompensate extends Command
                            . ' {--prediction-answer-warm : 今日のレースのうち、発走から30分たったレースの予想の答えを先に作って保存しておく（お客様が最初に開いたときに待たせないため。AIへは送らない・DBは読むだけ。cron で5分おきに動かす）}'
                            . ' {--prediction-answer-warm-date= : 試験用。--prediction-answer-warm を、今日の代わりに指定した日（例 2026-12-06）のレースで動かす}'
                            // @ANCHOR-20261207-R24-ANSWER-CHECK
+                           . ' {--prediction-score-gap-check= : 指定した日（例 2026-12-06）の第24稿の保存済みの答え（世代900）で、7項目ごとの採点漏れを「入力に資料がない／資料があるのにAIが採点していない／AIは採点したがサーバの検査で無効」に分けて数える（0円・DBは読むだけ・保存しない）}'
+                           . ' {--prediction-server-adjust-check= : 指定した日（例 2026-12-06）の第24稿の保存済みの答え（世代900）で、サーバー補正（なる12/10 質問1＝A）の前と後の順位の出どころ・最終候補・黄色の比べを数える（0円・DBは読むだけ・保存しない）}'
                            . ' {--prediction-yellow-answer-check= : 指定した日（例 2026-12-06）の第24稿の公開記録（世代900）を、お客様に返すのと同じ組み立てで読んでみる（0円・DBは読むだけ・保存しない）}'
                            // @ANCHOR-20261207-R24-SWITCH-FILES
                            . ' {--prediction-yellow-switch-files : 第24稿への切り替え用（to24）と、今の版への戻す用（back）のファイル一式を、本番の置き場から作って storage/app/baganriki/switch/<日時>/ に保存する（本番のファイルは変えない・AIへは送らない）}'
@@ -328,6 +330,16 @@ class SummaryAiAnalysisCompensate extends Command
             return;
         }
         // @ANCHOR-20261207-R24-ANSWER-CHECK
+        // @ANCHOR-20261211-SCORE-GAP-CHECK
+        if ((string) ($this->option('prediction-score-gap-check') ?? '') !== '') {
+            $this->runPredictionScoreGapCheck((string) $this->option('prediction-score-gap-check'));
+            return;
+        }
+        // @ANCHOR-20261211-RANK-SERVER-ADJUST
+        if ((string) ($this->option('prediction-server-adjust-check') ?? '') !== '') {
+            $this->runPredictionServerAdjustCheck((string) $this->option('prediction-server-adjust-check'));
+            return;
+        }
         if ((string) ($this->option('prediction-yellow-answer-check') ?? '') !== '') {
             $this->runPredictionYellowAnswerCheck((string) $this->option('prediction-yellow-answer-check'));
             return;

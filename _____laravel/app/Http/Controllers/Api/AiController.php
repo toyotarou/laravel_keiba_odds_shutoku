@@ -438,6 +438,21 @@ class AiController extends Controller
 
     // @ANCHOR-20261110-PREDICTION-ANSWER-TESTGEN  試験の世代（900）で、画面に返す中身を確かめるときだけ入れます（本番は null のまま。対象レースの見張りも本番どおり）
     public static ?int $answerTestGeneration = null;
+    /**
+     * @ANCHOR-20261211-RANK-SERVER-ADJUST  なる 12/10 質問1＝A「AIの順位をできるだけ残す（サーバー補正）」
+     *   この日付（レースの日）以降の第24稿のスナップショットだけで使う。前に公開した記録を読み直したときに、順位の出どころが変わらないようにするため。
+     *   止めるときは、ここを遠い先の日付にする
+     */
+    public const SERVER_ADJUST_FROM = '20261212';
+    /** 試験用：日付に関係なく、サーバー補正を使う（12/6 の保存済みの答えを読み直すときだけ） */
+    public static bool $serverAdjustTest = false;
+    /**
+     * 試験用（12/11 案・まだ本番では使わない）：AIの根拠順位に、AI自身が適格でないとした馬（NO_EVIDENCE など）が入っているとき、
+     *   その馬を先に抜いてからサーバー補正を考える。1st は帯の全頭に順位を付けて返すことが多く、そのままでは「説明できない欠落」で使えないため
+     */
+    public static bool $serverAdjustDropAiIneligible = false;
+    /** 試験用：サーバー補正を使わなかった帯と、その理由（$serverAdjustTest のときだけためる） */
+    public static array $serverAdjustTrace = [];
 
     /**
      * @ANCHOR-20261020-PREDICTION-SALVAGE  採点まわりだけの指摘コード
@@ -2442,6 +2457,7 @@ class AiController extends Controller
                     'PREVIOUS', 'PREVIOUS_KEPT' => $role . 'の検証済み初回順位',
                     'EVIDENCE_RANK' => $role . 'の検証済み根拠順位',
                     'EXPLICIT_FALLBACK' => '検証済みの代替順位',
+                    'SERVER_ADJUSTED' => $role . 'の検証済み根拠順位（サーバー補正）',   // @ANCHOR-20261211-RANK-SERVER-ADJUST
                     default => null,
                 };
                 if ($label === null) { continue; }
@@ -5338,6 +5354,32 @@ class AiController extends Controller
                 $o['rank_source'][$b] = 'PREVIOUS';
                 $o['rank_notes'][]    = $b . '帯は訂正の順位を使えないので初回の順位を保持しました';
                 continue;
+            }
+            // ②の2 サーバー補正（@ANCHOR-20261211-RANK-SERVER-ADJUST・なる 12/10 質問1＝A）
+            //   根拠で決める帯（EVIDENCE）で、AIの根拠順位のずれが「サーバーの根拠の再検査で適格馬が増えた・減った」だけで説明できるときだけ、
+            //   外れた馬を抜いてAIの並びを残し、新しく適格になった馬を末尾に足す（独立した根拠の系統数の多い順 → 馬番の小さい順）。
+            //   重複・別の帯の混入・説明できない欠落・残す馬の順位理由が無いときは使わず、下の従来の手順（③・④）に進む。
+            //   AIの原順位とは分けて記録する（rank_source＝SERVER_ADJUSTED・rank_notes に原順位と補正後）。
+            //   補正した帯は、加点の証明（両AIの一致）にも、黄色の入替（SCORE の帯だけ）にも使われない
+            $adjustWhy = null;
+            if ($current && $useNo === BaganrikiWorker::FIRST && !$wholeFix && in_array($b, $mergedBad, true)
+                && (self::$serverAdjustTest || strcmp(substr((string) $snap->race_id, 0, 8), self::SERVER_ADJUST_FROM) >= 0)) {
+                $adjusted = self::serverAdjustedBandRank($b, $evBands[$b] ?? null, (array) ($useRes['horses'] ?? []),
+                    $merged, $bandMembers[$b], $frozenBand, (array) ($rankInput['source_registry'] ?? []), $adjustWhy);
+                if ($adjusted !== null) {
+                    $o['band_ranks'][$b]  = $adjusted['ranks'];
+                    $o['rank_source'][$b] = 'SERVER_ADJUSTED';
+                    $o['rank_notes'][]    = $b . '帯はサーバー補正です（AIの原順位 ' . json_encode($adjusted['original'])
+                                          . ' → 補正後 ' . json_encode($adjusted['ranks'])
+                                          . '・外した馬 ' . json_encode($adjusted['dropped']) . '・足した馬 ' . json_encode($adjusted['added']) . '）';
+                    continue;
+                }
+            } elseif ($current) {
+                $adjustWhy = $useNo !== BaganrikiWorker::FIRST ? 'NOT_FIRST_REPLY' : ($wholeFix ? 'WHOLE_FIX'
+                    : (!in_array($b, $mergedBad, true) ? (in_array($b, $badBands, true) ? 'AI_RANK_INVALID_ITSELF' : 'NOT_MERGED_BAD') : 'DATE_GATE'));
+            }
+            if (self::$serverAdjustTest && $adjustWhy !== null) {
+                self::$serverAdjustTrace[] = ['snapshot' => $snapshotId, 'role' => $role, 'band' => $b, 'why' => $adjustWhy];
             }
             // ③検証済みの予備根拠順位
             if ($usable($evBands[$b] ?? null, $bandMembers[$b])) {
@@ -8932,6 +8974,81 @@ class AiController extends Controller
     }
 
     /** BaganrikiInput::invalidBandsOf の窓口（中身は BaganrikiInput） */
+    /**
+     * @ANCHOR-20261211-RANK-SERVER-ADJUST  サーバー補正の順位を作る（なる 12/10 質問1＝A）。使えないときは null（従来の手順へ）
+     *   $original  AIの根拠順位（evidence_band_ranks）
+     *   $aiRows    AIの返事の馬の行（AIが適格とした馬を知るため）
+     *   $merged    サーバーが根拠を再検査した後の馬の行
+     *   $members   再検査後に、この帯で適格の馬（馬番の小さい順）
+     */
+    private static function serverAdjustedBandRank(string $band, $original, array $aiRows, array $merged, array $members,
+                                                   array $frozenBand, array $registry, ?string &$why = null): ?array
+    {
+        $why = 'NO_LIST';
+        if (!is_array($original) || !array_is_list($original) || $original === [] || $members === []) { return null; }
+        foreach ($original as $n) { if (!is_int($n)) { return null; } }
+        $why = 'DUPLICATE';
+        if (count(array_unique($original)) !== count($original)) { return null; }          // 重複
+        $why = 'OTHER_BAND';
+        foreach ($original as $n) { if (($frozenBand[$n] ?? null) !== $band) { return null; } }   // 別の帯の混入
+        $why = 'SCORE_MODE';
+        // 根拠で決める帯だけ（全頭の採点がそろった帯は、サーバーが点数から順位を作る）
+        $evidenceMode = false;
+        foreach ($members as $n) {
+            if (($merged[$n]['score_status'] ?? null) !== 'complete') { $evidenceMode = true; break; }
+        }
+        if (!$evidenceMode) { return null; }
+        $why = 'AI_ROWS';
+        // AIが適格とした馬が、AIの順位にちょうど1回ずつ入っていること（説明できない欠落が無い）
+        $aiEligible = [];
+        foreach ($aiRows as $row) {
+            if (!is_array($row) || !is_int($row['horse_no'] ?? null)) { return null; }
+            if (($row['band'] ?? null) === $band && ($row['eligibility'] ?? null) === 'ELIGIBLE') { $aiEligible[] = $row['horse_no']; }
+        }
+        if (self::$serverAdjustDropAiIneligible) {
+            // AI自身が適格でないとした、同じ帯の馬だけを抜く（別の帯・行の無い馬は抜かない＝下で使えなくなる）
+            $aiBand = [];
+            foreach ($aiRows as $row) { if (($row['band'] ?? null) === $band) { $aiBand[$row['horse_no']] = $row['eligibility'] ?? null; } }
+            $original = array_values(array_filter($original, static fn($n) => !isset($aiBand[$n]) || $aiBand[$n] === 'ELIGIBLE'));
+            if ($original === []) { $why = 'NO_LIST'; return null; }
+        }
+        $a = $original; sort($a); sort($aiEligible);
+        $why = 'UNEXPLAINED_MISSING';
+        if ($a !== $aiEligible) { return null; }
+        $kept    = array_values(array_intersect($original, $members));
+        $dropped = array_values(array_diff($original, $members));
+        $added   = array_values(array_diff($members, $original));
+        $why = 'NOT_ELIGIBILITY_CHANGE';
+        if ($dropped === [] && $added === []) { return null; }   // ずれが適格馬の増減ではない
+        $why = 'NOTHING_KEPT';
+        if ($kept === []) { return null; }                       // 残すAIの並びが無い
+        $why = 'KEPT_REASON_LOST';
+        // 残す馬の順位理由が、再検査後も残っていること
+        foreach ($kept as $n) {
+            $h = $merged[$n] ?? null;
+            if (!is_array($h) || ($h['eligibility'] ?? null) !== 'ELIGIBLE' || ($h['rank_basis'] ?? null) !== 'EVIDENCE'
+                || !is_array($h['evidence_rank_evidence_ids'] ?? null) || $h['evidence_rank_evidence_ids'] === []) { return null; }
+        }
+        // 足す馬：独立した根拠の系統数の多い順 → 馬番の小さい順
+        $why = 'ADDED_GROUPS';
+        $cache = []; $rows = [];
+        foreach ($added as $n) {
+            $h = $merged[$n] ?? null;
+            if (!is_array($h) || !is_array($h['evidence'] ?? null)) { return null; }
+            try { $groups = BaganrikiSourceEvidence::acceptedGroupCount($registry, $h['evidence'], $cache); }
+            catch (\Throwable $e) { return null; }
+            $rows[] = ['no' => $n, 'groups' => $groups];
+        }
+        usort($rows, static fn($x, $y) => ($y['groups'] <=> $x['groups']) ?: ($x['no'] <=> $y['no']));
+        $ranks = array_merge($kept, array_column($rows, 'no'));
+        // 補正後：この帯の適格馬が全頭、1回ずつ
+        $chk = $ranks; sort($chk);
+        $why = 'FINAL_CHECK';
+        if ($chk !== $members || count(array_unique($ranks)) !== count($ranks)) { return null; }
+        $why = null;
+        return ['ranks' => $ranks, 'original' => $original, 'dropped' => $dropped, 'added' => array_column($rows, 'no')];
+    }
+
     public static function invalidBandsOf($scope): array
     {
         return BaganrikiInput::invalidBandsOf($scope);

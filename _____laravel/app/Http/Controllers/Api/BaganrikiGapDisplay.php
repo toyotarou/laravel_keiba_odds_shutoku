@@ -12,7 +12,8 @@ final class BaganrikiGapDisplay
         if (!is_array($publication)) { return false; }
         if (isset($publication['rank_source'])) {
             return in_array($publication['rank_source'][$role][$band] ?? null,
-                ['RESPONSE', 'PREVIOUS', 'PREVIOUS_KEPT', 'EVIDENCE_RANK', 'EXPLICIT_FALLBACK'], true);
+                // @ANCHOR-20261211-RANK-SERVER-ADJUST  SERVER_ADJUSTED（サーバー補正）を足した
+                ['RESPONSE', 'PREVIOUS', 'PREVIOUS_KEPT', 'EVIDENCE_RANK', 'EXPLICIT_FALLBACK', 'SERVER_ADJUSTED'], true);
         }
         $proved = $publication['proof_roles'] ?? [];
         return is_array($proved) && in_array($role, $proved, true);

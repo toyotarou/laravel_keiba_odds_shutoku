@@ -148,6 +148,13 @@ class DeleteKeibaTableRecords extends Command
             '/var/www/horse_odds_finder/storage/logs/importHorsePedigree.log',
             '/var/www/horse_odds_finder/storage/logs/importPayoutRaceCondition.log',
             '/var/www/horse_odds_finder/storage/logs/summaryExpectedScore.log',
+
+            // @ANCHOR-20261212-WEEKLY-LOGS  毎週消していなかったログを足した（豊田さん 12/12）。r122Sweep の2つは1週で約30MBずつ増える
+            '/var/www/horse_odds_finder/storage/logs/r122Sweep.log',
+            '/var/www/horse_odds_finder/storage/logs/r122Sweep2nd.log',
+            '/var/www/horse_odds_finder/storage/logs/predictionAnswerWarm.log',
+            '/var/www/horse_odds_finder/storage/logs/makeRaceReplayList.log',
+            '/var/www/horse_odds_finder/storage/logs/deleteUnverifiedAccounts.log',
             
             '/var/www/horse_odds_finder/scripts/keibaOddsGetJraRaceResult.log',
             '/var/www/horse_odds_finder/scripts/keibaOddsGetSchedule.log',

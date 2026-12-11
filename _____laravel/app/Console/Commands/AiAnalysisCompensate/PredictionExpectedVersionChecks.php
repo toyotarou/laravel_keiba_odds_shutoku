@@ -1727,6 +1727,216 @@ trait PredictionExpectedVersionChecks
      *   prediction_timing.log には「live」の行が1レース1行入る（害はない）。
      *   使い方：--prediction-yellow-answer-check=2026-12-06
      */
+    /**
+     * @ANCHOR-20261211-SCORE-GAP-CHECK  なる 12/11【2】B の調べ：7項目ごとの採点漏れを3つに分けて数えます（0円・DBは読むだけ・保存しない）。
+     *   ① 入力に資料がない（その項目に使う参照がその馬の入力に1つも無い。参照の名前で見分ける目安）
+     *   ② 資料があるのに、AIが採点していない（AIの返事で null）
+     *   ③ AIは採点したが、サーバの検査で無効（AIの返事では数字、検査後の行で null）
+     *   対象：AIが ELIGIBLE とした馬。役（1st／2nd）・帯（A／B／D）ごと。あわせて「帯の適格馬が全頭 complete（＝SCORE の帯）」の数も出します
+     */
+    private function runPredictionScoreGapCheck(string $date): void
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) { $this->error('日付は 2026-12-06 の形で指定してください'); return; }
+        $c = app(\App\Http\Controllers\Api\AiController::class);
+        $ids = \DB::table('t_horse_odds_finder_snapshots')->where('generation', 900)
+            ->where('race_id', 'like', str_replace('-', '', $date) . '-%')
+            ->where('release_version', 'like', '%score7-yellow%')
+            ->selectRaw('max(id) id')->groupBy('race_id')->pluck('id')->all();
+        sort($ids);
+        $items = ['H1', 'H2', 'H3', 'H4', 'H5', 'V2', 'V5'];
+        // その項目に使う参照（名前の目安）。{n} は馬番
+        $needs = [
+            'H1' => ['/^h{n}_past_/'],
+            'H2' => ['/^h{n}_win_odds_/', '/^h{n}_place_/'],
+            'H3' => ['/^g/'],
+            'H4' => ['/^similar_/'],
+            'H5' => ['/^h{n}_place_/'],
+            'V2' => ['/^h{n}_past_/'],
+            'V5' => ['/^h{n}_place_/'],
+        ];
+        $t = []; $bands = []; $partialNoNull = []; $reasons = []; $issueCount = [];
+        foreach ($ids as $id) {
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $id)->first();
+            foreach (['1st', '2nd'] as $role) {
+                $types = null;
+                try { $in = \App\Http\Controllers\Api\BaganrikiFrozenInput::forInspection($snap, $role, $types); } catch (\Throwable $e) { continue; }
+                $att = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $id)->where('role', $role)
+                    ->where('attempt_no', 0)->where('status', 'RECEIVED')->first();
+                if ($att === null) { continue; }
+                $raw = (string) $att->raw_response;
+                if (preg_match('/<<<BAGANRIKI_V041_R8_BEGIN>>>(.*)<<<BAGANRIKI_V041_R8_END>>>/s', $raw, $m)) { $raw = $m[1]; }
+                $reply = json_decode(trim($raw), true);
+                if (!is_array($reply) || !is_array($reply['horses'] ?? null)) { $reasons[$role]['返事が読めない'] = ($reasons[$role]['返事が読めない'] ?? 0) + 1; continue; }
+                // 検査がどこで引っかかったか（AIの返事の行そのものを、サーバの検査にかけた結果の種類）
+                $parsedOrig = null;
+                try { $parsedOrig = \App\Http\Controllers\Api\BaganrikiCandidateSelection::parseOriginal((string) $att->raw_response, (string) $att->response_hash); } catch (\Throwable $e) { $parsedOrig = null; }
+                if (is_array($parsedOrig) && is_array($parsedOrig['json']['horses'] ?? null)) {
+                    $icache = [];
+                    foreach ($parsedOrig['json']['horses'] as $i => $row) {
+                        if (!is_array($row) || ($row['eligibility'] ?? null) !== 'ELIGIBLE' || !is_int($row['horse_no'] ?? null)) { continue; }
+                        try { $codes = \App\Http\Controllers\Api\BaganrikiSourceEvidence::inspectIssues($in, $row, (int) $i, (array) $types, (array) $parsedOrig['map'], $icache, []); }
+                        catch (\Throwable $e) { $codes = ['（検査が例外）' . mb_substr($e->getMessage(), 0, 40)]; }
+                        if ($codes === []) { $codes = ['（指摘なし）']; }
+                        foreach ($codes as $code) { $issueCount[$role][$code] = ($issueCount[$role][$code] ?? 0) + 1; }
+                    }
+                }
+                $merged = [];
+                try { $acc = $c->acceptedHorsesOf((int) $id, $role); $merged = is_array($acc['merged'] ?? null) ? $acc['merged'] : []; } catch (\Throwable $e) { $merged = []; }
+                $complete = [];
+                foreach ($reply['horses'] as $h) {
+                    if (!is_array($h) || ($h['eligibility'] ?? null) !== 'ELIGIBLE' || !is_int($h['horse_no'] ?? null)) { continue; }
+                    $n = $h['horse_no']; $b = (string) ($h['band'] ?? '?');
+                    $refs = \App\Http\Controllers\Api\BaganrikiSourceEvidence::availableRefs($in, $n);
+                    $anyNull = false;
+                    foreach ($items as $k) {
+                        $ai = $h['scores'][$k] ?? null;
+                        $mg = $merged[$n]['scores'][$k] ?? null;
+                        $has = false;
+                        foreach ($needs[$k] as $pat) {
+                            $re = str_replace('{n}', (string) $n, $pat);
+                            foreach ($refs as $r) { if (preg_match($re, $r) === 1) { $has = true; break 2; } }
+                        }
+                        if ($ai === null) { $anyNull = true; $kind = $has ? '②AI未採点' : '①資料なし'; }
+                        elseif (isset($merged[$n]) && $mg === null) { $kind = '③検査で無効'; }
+                        elseif (!isset($merged[$n])) { $kind = '（検査後の行なし）'; }
+                        else { $kind = '採点あり'; }
+                        $t[$role][$b][$k][$kind] = ($t[$role][$b][$k][$kind] ?? 0) + 1;
+                    }
+                    if (($h['score_status'] ?? null) !== 'complete' && !$anyNull) { $partialNoNull[$role] = ($partialNoNull[$role] ?? 0) + 1; }
+                    $mgComplete = isset($merged[$n]) && ($merged[$n]['score_status'] ?? null) === 'complete';
+                    $complete[$b][] = $mgComplete;
+                }
+                foreach ($complete as $b => $list) {
+                    $key = in_array(false, $list, true) ? 'EVIDENCE（採点がそろわない）' : 'SCORE（全頭そろう）';
+                    $bands[$role][$b][$key] = ($bands[$role][$b][$key] ?? 0) + 1;
+                }
+            }
+        }
+        $this->line('==== ' . $date . ' 第24稿の保存済みの答え ' . count($ids) . 'レース：AIが ELIGIBLE とした馬の、7項目ごとの採点（0円・保存しない）');
+        foreach (['1st', '2nd'] as $role) foreach (['A', 'B', 'D'] as $b) {
+            if (!isset($t[$role][$b])) { continue; }
+            $parts = [];
+            foreach ($items as $k) {
+                $x = $t[$role][$b][$k] ?? [];
+                $parts[] = sprintf('%s 採点%d・①%d・②%d・③%d', $k, $x['採点あり'] ?? 0, $x['①資料なし'] ?? 0, $x['②AI未採点'] ?? 0, $x['③検査で無効'] ?? 0)
+                         . (isset($x['（検査後の行なし）']) ? '・行なし' . $x['（検査後の行なし）'] : '');
+            }
+            $this->line(sprintf('==== %s %s帯：%s', $role, $b, implode(' ／ ', $parts)));
+        }
+        $this->line('==== 帯の順位の決め方（検査後）：' . json_encode($bands, JSON_UNESCAPED_UNICODE));
+        $this->line('==== AIが complete と書かず、でも null の項目も無い馬：' . json_encode($partialNoNull, JSON_UNESCAPED_UNICODE));
+        foreach ($issueCount as $role => $list) { arsort($list); $this->line('==== ' . $role . ' のAIが ELIGIBLE とした馬の行の検査の指摘（種類＝頭数）：' . json_encode($list, JSON_UNESCAPED_UNICODE)); }
+        if ($reasons) { $this->line('==== 読めなかった返事：' . json_encode($reasons, JSON_UNESCAPED_UNICODE)); }
+    }
+
+    /**
+     * @ANCHOR-20261211-RANK-SERVER-ADJUST  サーバー補正（なる 12/10 質問1＝A）の前と後を、保存済みの答えで比べます（0円・DBは読むだけ・保存しない）。
+     *   対象：指定した日の第24稿の世代900（同じレースが何件もあれば一番新しいもの）。取消は見ず、凍結した全頭を出走扱いにします（前と後で同じ条件）。
+     *   数えるもの：役（1st／2nd）・帯ごとの順位の出どころ、根拠順位で決めた帯の数、黄色の比べ（比べた・入れ替わった・比べられなかった理由）、最終候補が変わったレース
+     */
+    private function runPredictionServerAdjustCheck(string $date): void
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) { $this->error('日付は 2026-12-06 の形で指定してください'); return; }
+        $A = \App\Http\Controllers\Api\AiController::class;
+        $S = \App\Http\Controllers\Api\BaganrikiCandidateSelection::class;
+        $c = app($A);
+        $ids = \DB::table('t_horse_odds_finder_snapshots')->where('generation', 900)
+            ->where('race_id', 'like', str_replace('-', '', $date) . '-%')
+            ->where('release_version', 'like', '%score7-yellow%')
+            ->selectRaw('max(id) id')->groupBy('race_id')->pluck('id')->all();
+        sort($ids);
+        $this->line('==== ' . $date . ' 第24稿の保存済みの答え ' . count($ids) . 'レースで、サーバー補正の前と後を比べます（0円・保存しない）');
+        $run = function (object $snap, bool $on, bool $wide = false) use ($A, $S, $c): array {
+            $A::$serverAdjustTest = $on;
+            $A::$serverAdjustDropAiIneligible = $wide;
+            $ranks = [];
+            try {
+                $active = json_decode((string) $snap->frozen_nums, true) ?: [];
+                $sel = $S::submittedPublication($snap, $active, function ($role) use ($c, $snap, &$ranks) {
+                    $acc = $c->acceptedHorsesOf((int) $snap->id, $role);
+                    $rk = (($acc['ok'] ?? false) && ($acc['complete'] ?? false) === true) ? $c->markResponseUsed((int) $snap->id, $role, $acc) : null;
+                    $ranks[$role] = $rk;
+                    return [$acc, $rk];
+                });
+                return ['ok' => true, 'cands' => $sel['candidates'] ?? null, 'ranks' => $ranks,
+                        'notes' => (array) ($sel['rank_notes'] ?? []), 'issues' => $S::$lastRoleIssues['issues'] ?? []];
+            } catch (\Throwable $e) {
+                return ['ok' => false, 'error' => $e->getMessage(), 'ranks' => $ranks, 'issues' => $S::$lastRoleIssues['issues'] ?? []];
+            } finally {
+                $A::$serverAdjustTest = false;
+                $A::$serverAdjustDropAiIneligible = false;
+            }
+        };
+        $wideSrc = []; $wideLost = 0; $wideAdj = 0; $wideAdjRaces = 0; $wideChanged = 0; $wideFail = 0; $wideYellow = [];
+        $A::$serverAdjustTrace = [];
+        $src = ['before' => [], 'after' => []]; $yellow = []; $changed = 0; $adjBands = 0; $adjRaces = 0; $firstLost = ['before' => 0, 'after' => 0]; $fail = ['before' => 0, 'after' => 0];
+        foreach ($ids as $id) {
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $id)->first();
+            $b = $run($snap, false); $a = $run($snap, true);
+            foreach (['before' => $b, 'after' => $a] as $k => $r) {
+                if (!$r['ok']) { $fail[$k]++; }
+                $lost = false;
+                foreach (['1st', '2nd'] as $role) foreach (['A', 'B', 'D'] as $band) {
+                    $s = $r['ranks'][$role]['rank_source'][$band] ?? '（役なし）';
+                    $src[$k][$role][$band][$s] = ($src[$k][$role][$band][$s] ?? 0) + 1;
+                    if ($role === '1st' && !in_array($s, ['RESPONSE', 'NONE', '（役なし）'], true)) { $lost = true; }
+                }
+                if ($lost) { $firstLost[$k]++; }
+            }
+            $adj = [];
+            foreach (['1st', '2nd'] as $role) foreach (['A', 'B', 'D'] as $band) {
+                if (($a['ranks'][$role]['rank_source'][$band] ?? null) === 'SERVER_ADJUSTED') { $adj[] = $role . $band; }
+            }
+            $adjBands += count($adj); if ($adj) { $adjRaces++; }
+            foreach ((array) ($a['notes'] ?? []) as $note) {
+                if (preg_match('/^(1st|2nd)：([ABD])帯の枠の境目のサーバ判定 (\S+?)(（|$)/u', $note, $m)) {
+                    $yellow[$m[1]][$m[2]][$m[3]] = ($yellow[$m[1]][$m[2]][$m[3]] ?? 0) + 1;
+                }
+            }
+            // 12/11 案（AI自身が適格でないとした馬を先に抜く）でも組み立ててみる
+            $traceKeep = $A::$serverAdjustTrace;
+            $w = $run($snap, true, true);
+            $A::$serverAdjustTrace = $traceKeep;
+            if (!$w['ok']) { $wideFail++; }
+            $wl = false; $wa = 0;
+            foreach (['1st', '2nd'] as $role) foreach (['A', 'B', 'D'] as $band) {
+                $ws = $w['ranks'][$role]['rank_source'][$band] ?? '（役なし）';
+                $wideSrc[$role][$band][$ws] = ($wideSrc[$role][$band][$ws] ?? 0) + 1;
+                if ($role === '1st' && !in_array($ws, ['RESPONSE', 'NONE', '（役なし）'], true) && $ws !== 'SERVER_ADJUSTED') { $wl = true; }
+                if ($ws === 'SERVER_ADJUSTED') { $wa++; }
+            }
+            if ($wl) { $wideLost++; } $wideAdj += $wa; if ($wa) { $wideAdjRaces++; }
+            if (json_encode($b['cands'] ?? null) !== json_encode($w['cands'] ?? null)) { $wideChanged++; }
+            foreach ((array) ($w['notes'] ?? []) as $note) {
+                if (preg_match('/^(1st|2nd)：([ABD])帯の枠の境目のサーバ判定 (\S+?)(（|$)/u', $note, $m)) {
+                    $wideYellow[$m[1]][$m[2]][$m[3]] = ($wideYellow[$m[1]][$m[2]][$m[3]] ?? 0) + 1;
+                }
+            }
+            $diff = json_encode($b['cands'] ?? null) !== json_encode($a['cands'] ?? null);
+            if ($diff) { $changed++; }
+            $this->line(sprintf('%-20s snapshot=%d 前=%s 後=%s 補正した帯=%s 最終候補=%s%s',
+                (string) $snap->race_id, (int) $id, $b['ok'] ? 'OK' : 'NG(' . ($b['error'] ?? '') . ')', $a['ok'] ? 'OK' : 'NG(' . ($a['error'] ?? '') . ')',
+                $adj ? implode('・', $adj) : 'なし', $diff ? '変わった' : '同じ',
+                $diff ? ' 前' . json_encode(array_column((array) ($b['cands'] ?? []), 'horse_no') ?: $b['cands'] ?? null) . ' 後' . json_encode(array_column((array) ($a['cands'] ?? []), 'horse_no') ?: $a['cands'] ?? null) : ''));
+            foreach ((array) ($a['issues'] ?? []) as $role => $issue) { $this->line('    後の ' . $role . ' の問題: ' . mb_substr((string) $issue, 0, 160)); }
+        }
+        $this->line('==== 順位の出どころ（前）：' . json_encode($src['before'], JSON_UNESCAPED_UNICODE));
+        $this->line('==== 順位の出どころ（後）：' . json_encode($src['after'], JSON_UNESCAPED_UNICODE));
+        $this->line(sprintf('==== 1st の順位がどこかの帯で使われなかったレース：前 %d ／ 後 %d（全 %d）', $firstLost['before'], $firstLost['after'], count($ids)));
+        $this->line(sprintf('==== サーバー補正した帯 %d（%dレース）／ 最終候補が変わったレース %d ／ 組み立てに失敗 前 %d・後 %d', $adjBands, $adjRaces, $changed, $fail['before'], $fail['after']));
+        // サーバー補正を使わなかった帯の理由（後の組み立てでたまった分。前の組み立ては $serverAdjustTest=false なのでためない）
+        $why = [];
+        foreach ($A::$serverAdjustTrace as $t) { $k = $t['role'] . $t['band'] . ':' . $t['why']; $why[$k] = ($why[$k] ?? 0) + 1; }
+        ksort($why);
+        $this->line('==== サーバー補正を使わなかった帯の理由（役・帯：理由＝帯の数）：' . json_encode($why, JSON_UNESCAPED_UNICODE));
+        $this->line('==== 【12/11 案】AI自身が適格でないとした馬を先に抜く場合の順位の出どころ：' . json_encode($wideSrc, JSON_UNESCAPED_UNICODE));
+        $this->line(sprintf('==== 【12/11 案】1st の順位が（補正でも）使われなかったレース %d ／ サーバー補正した帯 %d（%dレース）／ 最終候補が前と変わったレース %d ／ 組み立てに失敗 %d',
+            $wideLost, $wideAdj, $wideAdjRaces, $wideChanged, $wideFail));
+        $this->line('==== 【12/11 案】枠の境目の判定：' . json_encode($wideYellow, JSON_UNESCAPED_UNICODE));
+        $this->line('==== 枠の境目の判定（後・役・帯ごと。KEEP／SWAP＝黄色で比べた、SWAP＝入れ替わった、EVIDENCE_BASIS＝根拠順位の帯なので比べない、YELLOW_UNAVAILABLE＝黄色が無い、TIER_MISMATCH＝根拠の区分が違う、NO_BOUNDARY＝境目が無い）：'
+            . json_encode($yellow, JSON_UNESCAPED_UNICODE));
+    }
+
     private function runPredictionYellowAnswerCheck(string $date): void
     {
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) { $this->error('日付は 2026-12-06 の形で指定してください'); return; }

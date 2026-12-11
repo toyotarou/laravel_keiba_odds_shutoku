@@ -1,6 +1,0 @@
-{"arrival_sources":"duplicate notice","observed":[1794101457797569,true,true,null,"REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"arrival_sources":"missing column","observed":[1794101457797569,false,false,"STATE_CHANGED","REPAIRABLE",13,true,true,2,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"arrival_sources":"both missing","observed":[null,false,false,"STATE_CHANGED","RECEIVE_TIME_INVALID",0,false,null,2,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"arrival_sources":"journal restored","observed":[1794101457797569,false,false,"STATE_CHANGED","REPAIRABLE",13,true,true,2,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"arrival_sources":"bad bytes","observed":[null,false,false,"STATE_CHANGED","RESPONSE_HASH_MISMATCH",0,true,true,2,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"arrival_sources":"column restored","observed":[1794101457797569,true,true,null,"REPAIRABLE",13,true,true,2,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
