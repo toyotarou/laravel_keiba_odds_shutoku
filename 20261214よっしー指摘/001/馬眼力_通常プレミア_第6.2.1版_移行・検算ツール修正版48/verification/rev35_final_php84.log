@@ -1,0 +1,7 @@
+check_frozen34
+両役の圧縮出典 {"正常":36,"SET":18,"VALUE":54,"FIELD":9,"HORSES":18,"SLOT":9,"TIME":36,"DEPENDENCY":9,"PARENTS":9,"META":54} 合計 252 不一致 0 []
+check_flow34
+通常・復旧の理由、根拠、識別欄 {"checkYellowInput_accept":18,"checkYellowInput_reject":18,"checkReply_accept":126,"checkReply_reject":1872,"checkRecovery_accept":126,"checkRecovery_reject":1620} 合計 3780件、不一致 0件
+check_evidence34
+圧縮出典の指標・断層・固定人気 {"input_accept":6,"input_reject":126,"source_accept":8,"source_reject":8,"market_accept":240,"market_reject":600,"last_reject":28,"last_accept":28,"gap_accept":64,"gap_reject":416} 合計 1524
+不一致 0 []

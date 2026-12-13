@@ -1,0 +1,6 @@
+control {'normal': 24, 'blocked': 180, 'recovery': 12}
+tier {'normal': 24, 'blocked': 180, 'recovery': 12}
+reason {'normal': 24, 'blocked': 180, 'recovery': 12}
+flag {'normal': 24, 'blocked': 180, 'recovery': 12}
+joint {'normal': 24, 'blocked': 180, 'recovery': 12}
+合計 {'normal': 120, 'blocked': 900, 'recovery': 60}

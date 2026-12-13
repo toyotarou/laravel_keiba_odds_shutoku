@@ -1,0 +1,43 @@
+SHA-256 一致 436 ファイル
+Python 3.12.16 jsonschema 4.26.0 mpmath 1.3.0 PHP CLI 8.4.28
+構文確認　Python 182 本、PHP 41 本
+試験 check_state32.py 終了値 0 (1/9)
+正式判定・状態・識別子 {'回答正常': 96, '回答異常': 108, '設定正常': 60, '設定異常': 72} 合計 336 不一致 0 {}
+試験 check_pointer32.py 終了値 0 (2/9)
+文書内の定義参照・原本保持 {'正常': 72, '異常': 48} 合計 120 不一致 0 {}
+試験 check_pair32.py 終了値 0 (3/9)
+共通頭数・位置別馬番と必須の依存条件 {'原本保持': 168, '両方停止': 84, '正常移行': 84} 不一致 0 {}
+試験 check_math32.py 終了値 0 (4/9)
+0〜18頭・全結合順 | 一致 1296 / 1296 不一致 0
+0〜18頭・全結合順 |= 一致 1296 / 1296 不一致 0
+0〜18頭・全結合順 update 一致 1296 / 1296 不一致 0
+結合元を保持 一致 162 / 162 不一致 0
+REFだけの順位を拒否 一致 54 / 54 不一致 0
+1〜6頭・空帯を含む末席比較 | 一致 408 / 408 不一致 0
+1〜6頭・空帯を含む末席比較 |= 一致 408 / 408 不一致 0
+1〜6頭・空帯を含む末席比較 update 一致 408 / 408 不一致 0
+欠測のままなら有効 一致 1025 / 1025 不一致 0
+欠測した帯の順位は未確定 一致 1025 / 1025 不一致 0
+欠測の上書きを拒否 一致 2050 / 2050 不一致 0
+連続更新による欠測の消失を拒否 一致 410 / 410 不一致 0
+馬番と同値の真偽値・小数キーを拒否 一致 660 / 660 不一致 0
+異なる凍結単勝の上書きを拒否 一致 615 / 615 不一致 0
+同じ値を戻す操作は有効 一致 205 / 205 不一致 0
+削除した帯を空帯と誤認しない 一致 74 / 74 不一致 0
+合計 11392 不一致 0
+試験 check_flow32.php 終了値 0 (5/9)
+凍結・回答・復旧・取消後の統合 {"checkFrozenPair_accept":9,"checkYellowInput_accept":18,"checkReply_accept":18,"checkRecovery_accept":18,"checkFrozenPair_reject":144,"checkYellowInput_reject":216,"checkReply_reject":180,"checkRecovery_reject":306,"checkMerge_accept":168,"checkMerge_reject":1008} 合計 2085件、不一致 0件
+試験 check_sources32.php 終了値 0 (6/9)
+圧縮出典の送信前・回答検査 {"checkYellowInput_accept":138,"checkReply_accept":39,"checkRecovery_accept":39,"checkYellowInput_reject":237,"checkReply_reject":336,"checkRecovery_reject":336} 合計 1125 不一致 0 []
+試験 check_evidence32.php 終了値 0 (7/9)
+試験件数 {"source_accept":90,"source_reject":360,"missing_reject":180,"missing_accept":564,"facts_reject":840,"market_accept":990,"times_accept":180,"times_reject":900,"market_reject":2160} 合計 6264
+不一致 0 []
+試験 check_contract32.py 終了値 0 (8/9)
+全馬の一意性と実頭数・末席Tier・復旧 {'正常': 138, '参考馬の重複': 12, '帯の実頭数': 48, '馬番重複': 42, '復旧の頭数': 30, '復旧の購入欄': 18, '復旧の公開フラグ': 18, '復旧の非選出理由': 18, '復旧の時刻': 18, '同じTierで相違申告': 36, 'Tier相違の見落とし': 36} 計 414
+不一致 {} 計 0
+試験 check_joint30.py 終了値 0 (9/9)
+保存単勝15レース・207頭、両役、全欄付き通常と復旧 {'設定ペア': 6, '設定正常': 240, '設定拒否': 240, 'PHP正常': 240, 'PHP拒否': 240, '両役': 60}
+通常の帯別判定 {'KEEP': 69, 'SWAP': 83, 'NO_BOUNDARY': 58, 'EVIDENCE_BASIS': 30, 'YELLOW_UNAVAILABLE': 30, 'SELECTION_DISABLED': 90}
+別途合成した頭数境界の初出走例。通常・復旧の設定とPHPを照合 {'能力資料なし': 12, 'Tier相違': 22, '不足帯': 28, '全頭非適格': 12}
+成功 9 / 9 起動単位（試験条件の重複を含む）
+修正版32の指定試験に合格。運用中の設定・実回答・配信は対象外です。

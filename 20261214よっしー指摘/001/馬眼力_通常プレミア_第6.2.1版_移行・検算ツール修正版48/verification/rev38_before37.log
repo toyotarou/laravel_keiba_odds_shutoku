@@ -1,0 +1,107 @@
+--- missing_tied_odds.php ---
+OK 同値の間が昇順 1st 期待=受理 実際=受理
+OK 同値の間が昇順 2nd 期待=受理 実際=受理
+OK 同値の間が昇順 pair 期待=受理 実際=受理
+OK 異値の間に③を置ける 1st 期待=受理 実際=受理
+OK 異値の間に③を置ける 2nd 期待=受理 実際=受理
+OK 異値の間に③を置ける pair 期待=受理 実際=受理
+OK 同値の間が降順・全頭値あり 1st 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK 同値の間が降順・全頭値あり 2nd 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK 同値の間が降順・全頭値あり pair 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+NG 同値の間が降順・③欠測 1st 期待=拒否 実際=受理
+NG 同値の間が降順・③欠測 2nd 期待=拒否 実際=受理
+NG 同値の間が降順・③欠測 pair 期待=拒否 実際=受理
+NG １倍の前に③を置けない 1st 期待=拒否 実際=受理
+NG １倍の前に③を置けない 2nd 期待=拒否 実際=受理
+NG １倍の前に③を置けない pair 期待=拒否 実際=受理
+不一致 6/15
+終了値 1
+--- missing_ties_grid.php ---
+欠測頭数	判定数	成立可能	成立不能	誤受理	誤拒否
+0	57624	12672	44952	0	0
+1	32928	12704	20224	2656	0
+2	7056	4532	2524	940	0
+3	672	617	55	55	0
+4	24	24	0	0	0
+通算 98304 判定、誤受理 3651、誤拒否 0
+終了値 1
+--- band_overlay.py ---
+missing ⑧の実際の読出値 None
+missing direct REJECT
+missing update ('SWAP', [8, 7, 9], (2520, 2692))
+missing ior ('SWAP', [8, 7, 9], (2520, 2692))
+missing or ('SWAP', [8, 7, 9], (2520, 2692))
+missing items ('SWAP', [8, 7, 9], (2520, 2692))
+missing proxy ('SWAP', [8, 7, 9], (2520, 2692))
+zero ⑧の実際の読出値 0
+zero direct REJECT
+zero update ('SWAP', [8, 7, 9], (2520, 2692))
+zero ior ('SWAP', [8, 7, 9], (2520, 2692))
+zero or ('SWAP', [8, 7, 9], (2520, 2692))
+zero items ('SWAP', [8, 7, 9], (2520, 2692))
+zero proxy ('SWAP', [8, 7, 9], (2520, 2692))
+期待する拒否と不一致 10 / 12
+終了値 1
+--- check_schema37.py ---
+http://json-schema.org/draft-07/schema# 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 方針ID 作成期待 False 作成実績 True 通常・復旧の回答受理 (True, False)
+http://json-schema.org/draft-07/schema# 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 既知点 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+http://json-schema.org/draft-07/schema# 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 部分欠測 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+http://json-schema.org/draft-07/schema# 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 方針ID 作成期待 False 作成実績 True 通常・復旧の回答受理 (True, False)
+http://json-schema.org/draft-07/schema# 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 既知点 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+http://json-schema.org/draft-07/schema# 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 部分欠測 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 方針ID 作成期待 False 作成実績 True 通常・復旧の回答受理 (True, False)
+https://json-schema.org/draft/2019-09/schema 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 既知点 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 部分欠測 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 方針ID 作成期待 False 作成実績 True 通常・復旧の回答受理 (True, False)
+https://json-schema.org/draft/2019-09/schema 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 既知点 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 部分欠測 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 方針ID 作成期待 False 作成実績 True 通常・復旧の回答受理 (True, False)
+https://json-schema.org/draft/2020-12/schema 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 既知点 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 部分欠測 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 方針ID 作成期待 False 作成実績 True 通常・復旧の回答受理 (True, False)
+https://json-schema.org/draft/2020-12/schema 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 既知点 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 部分欠測 作成期待 False 作成実績 True 通常・復旧の回答受理 (False, True)
+全組数 36 不一致 18 {('方針ID', True, True): 6, ('方針ID', False, True): 6, ('既知点', True, True): 6, ('既知点', False, True): 6, ('部分欠測', True, True): 6, ('部分欠測', False, True): 6}
+終了値 1
+--- regression.php ---
+complete 1st 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+complete 2nd 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+H2_GENUINE 1st 期待=受理 B帯候補=7,8,9 checkReply=受理 checkRecovery=受理
+H2_GENUINE 2nd 期待=受理 B帯候補=7,8,9 checkReply=受理 checkRecovery=受理
+H4 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H4 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+V2 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+V2 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H2 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H2 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H3 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H3 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H5 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H5 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+ACCEL_RAW 1st 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+ACCEL_RAW 2nd 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+ACCEL_WRONG_SLOT 1st 期待=拒否 B帯候補=7,8,10 checkReply=BANDS621_MARKET_TIMES checkRecovery=BANDS621_MARKET_TIMES
+ACCEL_WRONG_SLOT 2nd 期待=拒否 B帯候補=7,8,10 checkReply=BANDS621_MARKET_TIMES checkRecovery=BANDS621_MARKET_TIMES
+ACCEL_DERIVED 1st 期待=拒否 B帯候補=7,8,10 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+ACCEL_DERIVED 2nd 期待=拒否 B帯候補=7,8,10 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+通常・復旧の判定 40 件、期待と異なる判定 24 件
+終了値 1
+要確認 ['missing_tied_odds.php', 'missing_ties_grid.php', 'band_overlay.py', 'check_schema37.py', 'regression.php']

@@ -1,0 +1,163 @@
+試験 regression.php
+complete 1st 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+complete 2nd 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+H2_GENUINE 1st 期待=受理 B帯候補=7,8,9 checkReply=受理 checkRecovery=受理
+H2_GENUINE 2nd 期待=受理 B帯候補=7,8,9 checkReply=受理 checkRecovery=受理
+H4 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H4 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+V2 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+V2 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H2 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H2 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H3 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H3 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H5 1st 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+H5 2nd 期待=拒否 B帯候補=7,8,9 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+ACCEL_RAW 1st 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+ACCEL_RAW 2nd 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+ACCEL_WRONG_SLOT 1st 期待=拒否 B帯候補=7,8,10 checkReply=BANDS621_MARKET_TIMES checkRecovery=BANDS621_MARKET_TIMES
+ACCEL_WRONG_SLOT 2nd 期待=拒否 B帯候補=7,8,10 checkReply=BANDS621_MARKET_TIMES checkRecovery=BANDS621_MARKET_TIMES
+ACCEL_DERIVED 1st 期待=拒否 B帯候補=7,8,10 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+ACCEL_DERIVED 2nd 期待=拒否 B帯候補=7,8,10 checkReply=受理【不一致】 checkRecovery=受理【不一致】
+通常・復旧の判定 40 件、期待と異なる判定 24 件
+終了値 1
+試験 missing_extra.php
+誤欠測 H1 1st checkReply 期待=BANDS621_FALSE_MISSING_H1 実際=受理
+誤欠測 H1 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H1 実際=受理
+誤欠測 H1 2nd checkReply 期待=BANDS621_FALSE_MISSING_H1 実際=受理
+誤欠測 H1 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H1 実際=受理
+誤欠測 H2 1st checkReply 期待=BANDS621_FALSE_MISSING_H2 実際=受理
+誤欠測 H2 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H2 実際=受理
+誤欠測 H2 2nd checkReply 期待=BANDS621_FALSE_MISSING_H2 実際=受理
+誤欠測 H2 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H2 実際=受理
+誤欠測 H3 1st checkReply 期待=BANDS621_FALSE_MISSING_H3 実際=受理
+誤欠測 H3 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H3 実際=受理
+誤欠測 H3 2nd checkReply 期待=BANDS621_FALSE_MISSING_H3 実際=受理
+誤欠測 H3 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H3 実際=受理
+誤欠測 H4 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+誤欠測 H4 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+誤欠測 H4 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+誤欠測 H4 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+誤欠測 H5 1st checkReply 期待=BANDS621_FALSE_MISSING_H5 実際=受理
+誤欠測 H5 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H5 実際=受理
+誤欠測 H5 2nd checkReply 期待=BANDS621_FALSE_MISSING_H5 実際=受理
+誤欠測 H5 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H5 実際=受理
+誤欠測 V2 1st checkReply 期待=BANDS621_FALSE_MISSING_V2 実際=受理
+誤欠測 V2 1st checkRecovery 期待=BANDS621_FALSE_MISSING_V2 実際=受理
+誤欠測 V2 2nd checkReply 期待=BANDS621_FALSE_MISSING_V2 実際=受理
+誤欠測 V2 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_V2 実際=受理
+誤欠測 V5 1st checkReply 期待=BANDS621_FALSE_MISSING_V5 実際=受理
+誤欠測 V5 1st checkRecovery 期待=BANDS621_FALSE_MISSING_V5 実際=受理
+誤欠測 V5 2nd checkReply 期待=BANDS621_FALSE_MISSING_V5 実際=受理
+誤欠測 V5 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_V5 実際=受理
+参考馬の欠測と引用 {"誤欠測":28,"正当欠測":28} 不一致 28
+終了値 1
+試験 statistics38.php
+prefix 1st checkReply 実際=受理
+prefix 1st checkRecovery 実際=受理
+prefix 1st checkReply 実際=受理
+prefix 1st checkRecovery 実際=受理
+prefix 2nd checkReply 実際=受理
+prefix 2nd checkRecovery 実際=受理
+prefix 2nd checkReply 実際=受理
+prefix 2nd checkRecovery 実際=受理
+default 1st checkReply 実際=受理
+default 1st checkRecovery 実際=受理
+default 1st checkReply 実際=受理
+default 1st checkRecovery 実際=受理
+default 2nd checkReply 実際=受理
+default 2nd checkRecovery 実際=受理
+default 2nd checkReply 実際=受理
+default 2nd checkRecovery 実際=受理
+base 1st checkReply 実際=受理
+base 1st checkRecovery 実際=受理
+base 1st checkReply 実際=受理
+base 1st checkRecovery 実際=受理
+base 2nd checkReply 実際=受理
+base 2nd checkRecovery 実際=受理
+base 2nd checkReply 実際=受理
+base 2nd checkRecovery 実際=受理
+percent 1st checkReply 実際=受理
+percent 1st checkRecovery 実際=受理
+percent 1st checkReply 実際=受理
+percent 1st checkRecovery 実際=受理
+percent 2nd checkReply 実際=受理
+percent 2nd checkRecovery 実際=受理
+percent 2nd checkReply 実際=受理
+percent 2nd checkRecovery 実際=受理
+cohort 1st checkReply 実際=受理
+cohort 1st checkRecovery 実際=受理
+cohort 1st checkReply 実際=受理
+cohort 1st checkRecovery 実際=受理
+cohort 2nd checkReply 実際=受理
+cohort 2nd checkRecovery 実際=受理
+cohort 2nd checkReply 実際=受理
+cohort 2nd checkRecovery 実際=受理
+tz 1st checkReply 実際=受理
+tz 1st checkRecovery 実際=受理
+tz 1st checkReply 実際=受理
+tz 1st checkRecovery 実際=受理
+tz 2nd checkReply 実際=受理
+tz 2nd checkRecovery 実際=受理
+tz 2nd checkReply 実際=受理
+tz 2nd checkRecovery 実際=受理
+derived 1st checkReply 実際=受理
+derived 1st checkRecovery 実際=受理
+derived 1st checkReply 実際=受理
+derived 1st checkRecovery 実際=受理
+derived 2nd checkReply 実際=受理
+derived 2nd checkRecovery 実際=受理
+derived 2nd checkReply 実際=受理
+derived 2nd checkRecovery 実際=受理
+集計と母数の照合 128 件、不一致 56 件
+終了値 1
+試験 acceleration_extra.php
+支持加速の元オッズ {"accept":48,"reject":228} 合計 276 不一致 156
+[["1st","checkReply","win_odds","項目既定が派生","受理"],["1st","checkRecovery","win_odds","項目既定が派生","受理"],["1st","checkReply","win_odds","m9 派生","受理"],["1st","checkRecovery","win_odds","m9 派生","受理"],["1st","checkReply","win_odds","m9 親なしの派生","受理"],["1st","checkRecovery","win_odds","m9 親なしの派生","受理"],["1st","checkReply","win_odds","m9 RAWだが親あり","受理"],["1st","checkRecovery","win_odds","m9 RAWだが親あり","受理"],["1st","checkReply","win_odds","m9 独自名の混在","受理"],["1st","checkRecovery","win_odds","m9 独自名の混在","受理"],["1st","checkReply","win_odds","m6 派生","受理"],["1st","checkRecovery","win_odds","m6 派生","受理"],["1st","checkReply","win_odds","m6 親なしの派生","受理"],["1st","checkRecovery","win_odds","m6 親なしの派生","受理"],["1st","checkReply","win_odds","m6 RAWだが親あり","受理"],["1st","checkRecovery","win_odds","m6 RAWだが親あり","受理"],["1st","checkReply","win_odds","m6 独自名の混在","受理"],["1st","checkRecovery","win_odds","m6 独自名の混在","受理"],["1st","checkReply","win_odds","m12 派生","受理"],["1st","checkRecovery","win_odds","m12 派生","受理"],["1st","checkReply","win_odds","m12 親なしの派生","受理"],["1st","checkRecovery","win_odds","m12 親なしの派生","受理"],["1st","checkReply","win_odds","m12 RAWだが親あり","受理"],["1st","checkRecovery","win_odds","m12 RAWだが親あり","受理"],["1st","checkReply","win_odds","m12 独自名の混在","受理"],["1st","checkRecovery","win_odds","m12 独自名の混在","受理"],["1st","checkReply","place_min","項目既定が派生","受理"],["1st","checkRecovery","place_min","項目既定が派生","受理"],["1st","checkReply","place_min","m9 派生","受理"],["1st","checkRecovery","place_min","m9 派生","受理"],["1st","checkReply","place_min","m9 親なしの派生","受理"],["1st","checkRecovery","place_min","m9 親なしの派生","受理"],["1st","checkReply","place_min","m9 RAWだが親あり","受理"],["1st","checkRecovery","place_min","m9 RAWだが親あり","受理"],["1st","checkReply","place_min","m9 独自名の混在","受理"],["1st","checkRecovery","place_min","m9 独自名の混在","受理"],["1st","checkReply","place_min","m6 派生","受理"],["1st","checkRecovery","place_min","m6 派生","受理"],["1st","checkReply","place_min","m6 親なしの派生","受理"],["1st","checkRecovery","place_min","m6 親なしの派生","受理"],["1st","checkReply","place_min","m6 RAWだが親あり","受理"],["1st","checkRecovery","place_min","m6 RAWだが親あり","受理"],["1st","checkReply","place_min","m6 独自名の混在","受理"],["1st","checkRecovery","place_min","m6 独自名の混在","受理"],["1st","checkReply","place_min","m12 派生","受理"],["1st","checkRecovery","place_min","m12 派生","受理"],["1st","checkReply","place_min","m12 親なしの派生","受理"],["1st","checkRecovery","place_min","m12 親なしの派生","受理"],["1st","checkReply","place_min","m12 RAWだが親あり","受理"],["1st","checkRecovery","place_min","m12 RAWだが親あり","受理"],["1st","checkReply","place_min","m12 独自名の混在","受理"],["1st","checkRecovery","place_min","m12 独自名の混在","受理"],["1st","checkReply","place_max","項目既定が派生","受理"],["1st","checkRecovery","place_max","項目既定が派生","受理"],["1st","checkReply","place_max","m9 派生","受理"],["1st","checkRecovery","place_max","m9 派生","受理"],["1st","checkReply","place_max","m9 親なしの派生","受理"],["1st","checkRecovery","place_max","m9 親なしの派生","受理"],["1st","checkReply","place_max","m9 RAWだが親あり","受理"],["1st","checkRecovery","place_max","m9 RAWだが親あり","受理"],["1st","checkReply","place_max","m9 独自名の混在","受理"],["1st","checkRecovery","place_max","m9 独自名の混在","受理"],["1st","checkReply","place_max","m6 派生","受理"],["1st","checkRecovery","place_max","m6 派生","受理"],["1st","checkReply","place_max","m6 親なしの派生","受理"],["1st","checkRecovery","place_max","m6 親なしの派生","受理"],["1st","checkReply","place_max","m6 RAWだが親あり","受理"],["1st","checkRecovery","place_max","m6 RAWだが親あり","受理"],["1st","checkReply","place_max","m6 独自名の混在","受理"],["1st","checkRecovery","place_max","m6 独自名の混在","受理"],["1st","checkReply","place_max","m12 派生","受理"],["1st","checkRecovery","place_max","m12 派生","受理"],["1st","checkReply","place_max","m12 親なしの派生","受理"],["1st","checkRecovery","place_max","m12 親なしの派生","受理"],["1st","checkReply","place_max","m12 RAWだが親あり","受理"],["1st","checkRecovery","place_max","m12 RAWだが親あり","受理"],["1st","checkReply","place_max","m12 独自名の混在","受理"],["1st","checkRecovery","place_max","m12 独自名の混在","受理"],["2nd","checkReply","win_odds","項目既定が派生","受理"],["2nd","checkRecovery","win_odds","項目既定が派生","受理"],["2nd","checkReply","win_odds","m9 派生","受理"],["2nd","checkRecovery","win_odds","m9 派生","受理"],["2nd","checkReply","win_odds","m9 親なしの派生","受理"],["2nd","checkRecovery","win_odds","m9 親なしの派生","受理"],["2nd","checkReply","win_odds","m9 RAWだが親あり","受理"],["2nd","checkRecovery","win_odds","m9 RAWだが親あり","受理"],["2nd","checkReply","win_odds","m9 独自名の混在","受理"],["2nd","checkRecovery","win_odds","m9 独自名の混在","受理"],["2nd","checkReply","win_odds","m6 派生","受理"],["2nd","checkRecovery","win_odds","m6 派生","受理"],["2nd","checkReply","win_odds","m6 親なしの派生","受理"],["2nd","checkRecovery","win_odds","m6 親なしの派生","受理"],["2nd","checkReply","win_odds","m6 RAWだが親あり","受理"],["2nd","checkRecovery","win_odds","m6 RAWだが親あり","受理"],["2nd","checkReply","win_odds","m6 独自名の混在","受理"],["2nd","checkRecovery","win_odds","m6 独自名の混在","受理"],["2nd","checkReply","win_odds","m12 派生","受理"],["2nd","checkRecovery","win_odds","m12 派生","受理"],["2nd","checkReply","win_odds","m12 親なしの派生","受理"],["2nd","checkRecovery","win_odds","m12 親なしの派生","受理"],["2nd","checkReply","win_odds","m12 RAWだが親あり","受理"],["2nd","checkRecovery","win_odds","m12 RAWだが親あり","受理"],["2nd","checkReply","win_odds","m12 独自名の混在","受理"],["2nd","checkRecovery","win_odds","m12 独自名の混在","受理"],["2nd","checkReply","place_min","項目既定が派生","受理"],["2nd","checkRecovery","place_min","項目既定が派生","受理"],["2nd","checkReply","place_min","m9 派生","受理"],["2nd","checkRecovery","place_min","m9 派生","受理"],["2nd","checkReply","place_min","m9 親なしの派生","受理"],["2nd","checkRecovery","place_min","m9 親なしの派生","受理"],["2nd","checkReply","place_min","m9 RAWだが親あり","受理"],["2nd","checkRecovery","place_min","m9 RAWだが親あり","受理"],["2nd","checkReply","place_min","m9 独自名の混在","受理"],["2nd","checkRecovery","place_min","m9 独自名の混在","受理"],["2nd","checkReply","place_min","m6 派生","受理"],["2nd","checkRecovery","place_min","m6 派生","受理"],["2nd","checkReply","place_min","m6 親なしの派生","受理"],["2nd","checkRecovery","place_min","m6 親なしの派生","受理"],["2nd","checkReply","place_min","m6 RAWだが親あり","受理"],["2nd","checkRecovery","place_min","m6 RAWだが親あり","受理"],["2nd","checkReply","place_min","m6 独自名の混在","受理"],["2nd","checkRecovery","place_min","m6 独自名の混在","受理"],["2nd","checkReply","place_min","m12 派生","受理"],["2nd","checkRecovery","place_min","m12 派生","受理"],["2nd","checkReply","place_min","m12 親なしの派生","受理"],["2nd","checkRecovery","place_min","m12 親なしの派生","受理"],["2nd","checkReply","place_min","m12 RAWだが親あり","受理"],["2nd","checkRecovery","place_min","m12 RAWだが親あり","受理"],["2nd","checkReply","place_min","m12 独自名の混在","受理"],["2nd","checkRecovery","place_min","m12 独自名の混在","受理"],["2nd","checkReply","place_max","項目既定が派生","受理"],["2nd","checkRecovery","place_max","項目既定が派生","受理"],["2nd","checkReply","place_max","m9 派生","受理"],["2nd","checkRecovery","place_max","m9 派生","受理"],["2nd","checkReply","place_max","m9 親なしの派生","受理"],["2nd","checkRecovery","place_max","m9 親なしの派生","受理"],["2nd","checkReply","place_max","m9 RAWだが親あり","受理"],["2nd","checkRecovery","place_max","m9 RAWだが親あり","受理"],["2nd","checkReply","place_max","m9 独自名の混在","受理"],["2nd","checkRecovery","place_max","m9 独自名の混在","受理"],["2nd","checkReply","place_max","m6 派生","受理"],["2nd","checkRecovery","place_max","m6 派生","受理"],["2nd","checkReply","place_max","m6 親なしの派生","受理"],["2nd","checkRecovery","place_max","m6 親なしの派生","受理"],["2nd","checkReply","place_max","m6 RAWだが親あり","受理"],["2nd","checkRecovery","place_max","m6 RAWだが親あり","受理"],["2nd","checkReply","place_max","m6 独自名の混在","受理"],["2nd","checkRecovery","place_max","m6 独自名の混在","受理"],["2nd","checkReply","place_max","m12 派生","受理"],["2nd","checkRecovery","place_max","m12 派生","受理"],["2nd","checkReply","place_max","m12 親なしの派生","受理"],["2nd","checkRecovery","place_max","m12 親なしの派生","受理"],["2nd","checkReply","place_max","m12 RAWだが親あり","受理"],["2nd","checkRecovery","place_max","m12 RAWだが親あり","受理"],["2nd","checkReply","place_max","m12 独自名の混在","受理"],["2nd","checkRecovery","place_max","m12 独自名の混在","受理"]]
+終了値 1
+試験 market_source38.php
+1st checkReply H2 absent 実際=受理
+1st checkRecovery H2 absent 実際=受理
+1st checkReply H5 prior 実際=受理
+1st checkRecovery H5 prior 実際=受理
+1st checkReply H5 absent 実際=受理
+1st checkRecovery H5 absent 実際=受理
+1st checkReply V2 prior 実際=受理
+1st checkRecovery V2 prior 実際=受理
+1st checkReply V2 absent 実際=受理
+1st checkRecovery V2 absent 実際=受理
+1st checkReply V5 prior 実際=受理
+1st checkRecovery V5 prior 実際=受理
+1st checkReply V5 absent 実際=受理
+1st checkRecovery V5 absent 実際=受理
+1st checkReply H3 prior 実際=受理
+1st checkRecovery H3 prior 実際=受理
+1st checkReply H3 absent 実際=受理
+1st checkRecovery H3 absent 実際=受理
+2nd checkReply H2 absent 実際=受理
+2nd checkRecovery H2 absent 実際=受理
+2nd checkReply H5 prior 実際=受理
+2nd checkRecovery H5 prior 実際=受理
+2nd checkReply H5 absent 実際=受理
+2nd checkRecovery H5 absent 実際=受理
+2nd checkReply V2 prior 実際=受理
+2nd checkRecovery V2 prior 実際=受理
+2nd checkReply V2 absent 実際=受理
+2nd checkRecovery V2 absent 実際=受理
+2nd checkReply V5 prior 実際=受理
+2nd checkRecovery V5 prior 実際=受理
+2nd checkReply V5 absent 実際=受理
+2nd checkRecovery V5 absent 実際=受理
+2nd checkReply H3 prior 実際=受理
+2nd checkRecovery H3 prior 実際=受理
+2nd checkReply H3 absent 実際=受理
+2nd checkRecovery H3 absent 実際=受理
+市場の元資料と派生値 80 件、不一致 36 件
+終了値 1
+試験 market_extra.php
+
+Fatal error: Uncaught RuntimeException: 固定人気の判定不一致 未収録の間で馬番降順 in checks38/market_extra.php:48
+Stack trace:
+#0 {main}
+  thrown in checks38/market_extra.php on line 48
+終了値 255

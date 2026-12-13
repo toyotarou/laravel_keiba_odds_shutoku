@@ -1,0 +1,53 @@
+馬眼力　通常プレミア 第6.2.1版　修正版42
+2026年12月14日（日本時間）　検算記録の読み方
+
+■ 基準
+修正版41の元ZIP　SHA-256
+aa315b7816a4a8da8b2e5941342e0fe960169c94a762c7270f289f9518017125
+
+変更した実装4本　SHA-256
+bc35a045581acab516ab7cad846f93c4d241e759e170c2169109ea55175f3e79  php/Bands621.php
+c5150337409318f143300b9298905755222ee0aa08f676ca31042cfbd4f3ed0d  schema/patch_ref.py
+f22a17b393651b82b572f4a38fc6656baaa4f1744df5da522f5992cbd5b1907e  yellow_621.py
+507a761883cb7bfa186a30f1ba90c446caa4be446ff5217fb987bc3468b55e75  quota_checks.py
+
+修正版41と同じ本文、仕様書、保存単勝　SHA-256
+9708c2ed5122525fc4d12e444eeeb6176dc82a4e3ba9ee0e7eede71c9ec0adde  premium_1st_6.2.1.txt
+528ea65ca76abe02051541860faa17a004f371410fcacb33c63eaf43ebb3a5ec  premium_2nd_6.2.1.txt
+37f63114c26e34699ab352a606f7399bf6c096de7867f98c97f103a663a67952  馬眼力_通常予想用_新人気帯と全頭計算_第6.2.1版.txt
+696fd26c9fd8dbf55737bab77fec2c16ed714b2e240f35d38786665d757134b0  odds_15.json
+
+■ 検算の区分
+試験名と各終了値は rev42_tests.tsv に記録。従来の試験はPHP 8.4.28で実行し、PHP 8.0.30の未実施欄は空欄にしました。PythonはCPython 3.12.16です。
+
+rev42_legacy84.log　従来226本
+  python3 -B verify_41.py --integrity --full --jobs 8
+rev42_new84.log と rev42_new80.log　追加18本
+  python3 -B verify_42.py --integrity --new-only --jobs 4
+  同じ引数で --php にPHP CLI 8.0.30を指定した試験も実行しました。
+
+従来の試験と追加試験は別々の起動です。計244本の試験名は verify_42.py --full の対象と一致します。検査した実装4本は両方とも同一です。各ログの冒頭の照合数は試験時点のものです。試験の追加・説明書・記録の収録後、配布物のSHA256SUMSを改めて作成しています。配布物を再検査するコマンドは以下です。
+  python3 -B verify_42.py --integrity --full --jobs 8
+
+■ 個別の検算
+rev42_before41.log と rev42_audit.log
+  python3 -B checks42/run_audit.py 展開先 --php php
+  前回の試験をそのまま使用。修正版41の再点検記録と、修正版42での結果です。13本は追加18本に含みます。設定の矛盾で作成中止を期待する行には、診断と終了値2が記録されています。期待との一致はOK欄と最終行の集計で確認します。
+rev42_php41.log と rev42_php.log
+  python3 -B checks42/check_php.py 展開先 PHP8.0のパス PHP8.4のパス
+  直接判定8本の同じ544判定です。PHPの版の間での出力比較とは別に、各判定の不一致数を照合しました。
+rev42_registry.log
+  python3 -B verification/registry42.py . php
+  両役・通常と復旧、出典の一覧と辞書、正順と逆順で圧縮時と照合。PHP 8.4.28と8.0.30で別々に実行しました。
+rev42_safe.log
+  python3 -B verification/safe_inputs42.py .
+  単層と複数層、dictとUserDictを含む表について、結合前の材料を順に渡す組込み方法を検査しました。
+rev42_values.log と rev42_comparison.log
+  python3 -B verification/rev41_values.py .
+  python3 -B verification/rev39_comparison.py .
+  修正版41に収録された rev41_values41.log と rev41_comparison.log にそれぞれバイト単位で一致。保存した馬番・6分前単勝以外の採点や回答は合成です。
+rev42_cancellations.log
+  python3 -B verification/rev39_cancellations.py
+  取消・残存の全組合せを3モードで独立した配分計算と照合しました。rev41_cancellations.log と一致します。
+
+検算結果.txt に修正内容と適用時の注意点を記載しました。rev41以前のファイルは当時の記録です。

@@ -1,0 +1,206 @@
+再確認 check_clean19.py 終了値 0
+PHP 1～18頭・両役・5状態の通常と復旧 180 組受理
+http://json-schema.org/draft-07/schema# r24 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+http://json-schema.org/draft-07/schema# 6.2 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+http://json-schema.org/draft-07/schema# 6.2.1 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2019-09/schema r24 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2019-09/schema 6.2 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2019-09/schema 6.2.1 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2020-12/schema r24 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2020-12/schema 6.2 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2020-12/schema 6.2.1 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+TOTAL {'old_ok': 36, 'pairs': 9, 'normal_ok': 1620, 'missing_issue_rejected': 1620, 'recovery_ok': 1620} 
+再確認 verify_all.py 計算・統合 終了値 0
+両本文・7項目・版・固定表の照合、意図的な変更7件の検出　合格
+単勝・馬番・人気順・重複キー等の異常入力27件を拒否　合格
+明示した0頭の単独・混在を受理。未確認の空入力・状態矛盾・重複等14件を拒否　合格
+配分表・2nd枠 54条件、取消なしと単独取消 567条件、帯別残数・二重通知 6,381条件（条件に重複あり） 合格
+合成例の両役・片役統合、取消順位、適格馬不足、補充、REF・重複の排除 合格
+全18係数・0〜18頭・同値・近接値・上位6頭の境界・整数比較24,795通り　合格
+保存単勝15レース・207頭の照合と再計算　合格　A90頭 B82頭 D31頭 参考4頭
+欠測207件・取消203件でリストとイテレータ、再通知が一致。不正馬番の入力48件を拒否　合格
+取消後の統合枠・モード・D帯の母数・参考馬混入の追加検査　合格
+順位表・役割・取消人気の異常入力49件を拒否。正しい空配列での補充と取消再通知　合格
+取消・欠測の辞書、単勝順・同値順の逆転、素点の形式不正を拒否。リストとタプルの比較結果が一致　合格
+固定人気順の辞書・ビュー・集合7件、凍結表・強化値の不整合38件を拒否　合格
+取消・欠測・取消人気の辞書ビュー45件を拒否　合格
+保存単勝と仮の採点10,824通りで全頭計算・直接比較・分数判定が一致（KEEP 8,634、SWAP 2,190） 合格
+全頭欠測と空帯を含む45帯で元データ・コピーを照合。所属不明、母数変更、参考馬混入を拒否　合格
+7判定の優先順・両馬番・部分欠測・訂正後の再比較・両役の末席・統合例　合格
+第6.2.1版の独立検算に合格。サーバーへの組込み、実際の予想・配信・成績は対象外です。
+150組、取消と残数6,969組、適格性と欠員105,840組 一致 
+再確認 check_equivalent19.py 終了値 0
+PHP 90組の通常・復旧を受理。検査用の合成回答。旧版・移行後のスキーマ検査には定義対象欄を投影。
+control {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+both_lengths {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+active_length {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+active_min {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+empty_union {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+control_cap {'old_ok': 18, 'stopped': 3}
+bool_cap {'old_ok': 18, 'stopped': 3}
+control_names {'old_ok': 18, 'stopped': 3}
+bool_names {'old_ok': 18, 'stopped': 3}
+要確認 [] 
+再確認 check_joint_roles19.py 終了値 0
+集計 {'reply_ok': 108, 'wrong_role_cap': 108, 'merge_ok': 3474, 'cancelled_agreement_bonus': 3420, 'cancelled_public_proof_hashes': 3420, 'wrong_role_quota': 30, 'ref_bonus': 924}
+統合の照合 3474 件。取消馬の順位を詰めてしまうと上位順または集合が変わる帯 1715 件を含む。
+合成した1〜18頭、3配分、両役で全件一致。全馬適格、独立根拠数同一、一致加点0の設定。 
+再確認 check_math19.py 終了値 0
+close-1 順位の2倍 {1: 2, 3: 4, 2: 6}
+close1 順位の2倍 {1: 2, 2: 4, 3: 6}
+{'cases': 54, 'horses': 573, 'tie_at_6': 1, 'KEEP': 8422, 'SWAP': 3108, 'reference': 12, 'missing': 573}
+Cの絶対誤差の最大値 2.11027e-158
+照合結果は全件一致。保存15レースと合成条件の検算。 
+再確認 weighted19.py 終了値 0
+OK 27840 {'KEEP': 27037, 'SWAP': 749, 'tie_keep': 54} 
+再確認 check_calculation.py 終了値 0
+OK {'cases': 360, 'values': 3420, 'allocation': 2160, 'KEEP': 2960, 'SWAP': 340} 
+再確認 check_integration20.py 終了値 0
+15レース×両役×5条件で通常・復旧を照合、150組合格
+固定後の取消・残数の照合、6969通り合格
+適格頭数別の補充・欠員と配分を照合、105840通り合格 
+再確認 check_migration.py 終了値 0
+移行前の版 baganriki-v041-r12-2-w2-score7-yellow-v2-bands62-20261213
+PHP 90組の通常・復旧を受理。検査用の合成回答。旧版・移行後のスキーマ検査には定義対象欄を投影。
+OK control_plain {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+OK control_direct_cap {'old_ok': 18, 'stop_before_output': 3}
+OK control_stop {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+OK allOf_joint_cap {'old_ok': 18, 'stop_before_output': 3}
+OK root_joint_cap {'old_ok': 18, 'stop_before_output': 3}
+OK active_cap {'old_ok': 18, 'stop_before_output': 3}
+OK empty_candidates_version {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+OK empty_shortfalls_issues {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+OK both_sides_version {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+要確認 [] 
+再確認 check_migration.py --r24 終了値 0
+移行前の版 baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24
+PHP 90組の通常・復旧を受理。検査用の合成回答。旧版・移行後のスキーマ検査には定義対象欄を投影。
+OK control_plain {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+OK control_direct_cap {'old_ok': 18, 'stop_before_output': 3}
+OK control_stop {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+OK allOf_joint_cap {'old_ok': 18, 'stop_before_output': 3}
+OK root_joint_cap {'old_ok': 18, 'stop_before_output': 3}
+OK active_cap {'old_ok': 18, 'stop_before_output': 3}
+OK empty_candidates_version {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+OK empty_shortfalls_issues {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+OK both_sides_version {'old_ok': 18, 'written': 3, 'active_ok': 180, 'disabled_ok': 90, 'recovery_ok': 270}
+要確認 [] 
+再確認 check_saved_ref.py 終了値 0
+20261108-5-05-2-11 参考馬 [('17番人気', '10番', '91.6倍'), ('18番人気', '13番', '107.0倍')]
+20261108-5-08-2-6 参考馬 [('17番人気', '16番', '141.8倍'), ('18番人気', '1番', '204.0倍')]
+PHP 8組を受理。採点・根拠・回答・旧設定は合成。
+OK control {'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+OK evidence {'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+OK audit_control {'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+OK audit_inverted {'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+要確認 [] 
+再確認 verify_yellow.py 終了値 0
+Counter({'comparisons': 26112, 'band_missing_patterns': 3332, 'horses': 378, 'races': 33})
+Counter({'TIER_MISMATCH': 7680, 'NO_BOUNDARY': 7168, 'EVIDENCE_BASIS': 6504, 'SELECTION_DISABLED': 3584, 'YELLOW_UNAVAILABLE': 588, 'KEEP': 294, 'SWAP': 294}) 
+再確認 check_market22.py 終了値 0
+保存単勝 15 レース 207 頭
+{'rejected_omitted': 207, 'rejected_null': 207, 'rejected_blank': 207, 'rejected_below_one': 207, 'two_missing_values': 1381, 'ref_only': 2}
+全件一致。未取得の単勝と計算後の強化値欠測は別に検査。 
+再確認 check_saved.py 終了値 0
+PHP 60組を受理。保存単勝15R・207頭、2役、選出時と停止時。採点・回答・旧設定は合成。
+OK control_stop_cap {'old_pass': 18, 'stopped': 3}
+OK control_stop_version {'old_pass': 18, 'written': 3, 'ok_active': 90, 'ok_stop': 90, 'ok_recovery': 180}
+OK control_active_issues {'old_pass': 18, 'written': 3, 'ok_active': 90, 'ok_stop': 90, 'ok_recovery': 180}
+OK stop_cap {'old_pass': 18, 'stopped': 3}
+OK stop_version {'old_pass': 18, 'written': 3, 'ok_active': 90, 'ok_stop': 90, 'ok_recovery': 180}
+OK active_issues {'old_pass': 18, 'written': 3, 'ok_active': 90, 'ok_stop': 90, 'ok_recovery': 180}
+OK legacy_role_cap {'old_pass': 18, 'stopped': 3}
+OK legacy_quota {'old_pass': 18, 'stopped': 3}
+OK legacy_role_quota {'old_pass': 18, 'stopped': 3}
+要確認 [] 
+再確認 check_saved_ref22.py 終了値 0
+保存単勝15R・207頭、両役、選出・停止、PHP 60組を受理。採点、回答、設定は合成。
+20261108-5-05-2-11 17・18番人気の馬番 [10, 13]
+20261108-5-08-2-6 17・18番人気の馬番 [16, 1]
+type = object {'old_ok': 18, 'no_ref_ok': 312, 'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+type = ['object'] {'old_ok': 18, 'no_ref_ok': 312, 'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+正常回答の誤拒否 0 
+再確認 check_formula.py 終了値 0
+保存単勝の再計算と合成末席比較 {'races': 15, 'horses': 207, 'A': 90, 'KEEP': 9536, 'SWAP': 2190, 'B': 82, 'D': 31, 'REF': 4}
+強化値の最大絶対差（110桁計算との比較） 1.0645e-109
+全頭順位・帯内順位・上位6頭・比較結果すべて一致 
+再確認 check_normal22.py 終了値 0
+保存単勝15R・207頭、両役、選出・停止、PHP 60組を受理。採点、回答、設定は合成。
+control_max22 {'old_ok': 18, 'stopped': 3}
+control_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+control_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+role2_max22 {'old_ok': 18, 'stopped': 3}
+role2_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+horses_max22 {'old_ok': 18, 'stopped': 3}
+horses_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+horses_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+target_max22 {'old_ok': 18, 'stopped': 3}
+不一致の条件 [] 
+再確認 check_saved_ref23.py 終了値 0
+保存単勝15R・207頭、両役、選出・停止、PHP 60組を受理。採点、回答、設定は合成。
+20261108-5-05-2-11 17・18番人気の馬番 [10, 13]
+20261108-5-08-2-6 17・18番人気の馬番 [16, 1]
+contains = {'type': 'object'} {'old_ok': 18, 'no_ref_ok': 312, 'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+contains = {'type': 'object', 'required': ['evidence_id']} {'old_ok': 18, 'no_ref_ok': 312, 'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+正常回答の誤拒否 0 
+再確認 check_prompt_fields.py 終了値 0
+保存単勝15R・207頭、両役、選出・停止、PHP 60組を受理。採点、回答、設定は合成。
+control_max22 {'old_ok': 18, 'stopped': 3}
+control_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+control_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+learning_stage_max22 {'old_ok': 18, 'stopped': 3}
+learning_stage_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+learning_stage_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+horses_max22 {'old_ok': 18, 'stopped': 3}
+horses_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+horses_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+snapshot_hash_max22 {'old_ok': 18, 'stopped': 3}
+snapshot_hash_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+snapshot_hash_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+不一致の条件 [] 
+再確認 cross_guard.py 終了値 0
+Saved odds 15 races 207 horses. PHP accepted 60 normal+recovery pairs.
+Guard type only cap {'old_ok': 18, 'stopped': 3}
+Guard type only v57 {'old_ok': 18, 'written': 3, 'controls_ok': 135, 'valid': 45}
+Guard type only diag {'old_ok': 18, 'written': 3, 'controls_ok': 135, 'valid': 45}
+Guard contains minimum=0 cap {'old_ok': 18, 'stopped': 3}
+Guard contains minimum=0 v57 {'old_ok': 18, 'written': 3, 'controls_ok': 135, 'valid': 45}
+Guard contains minimum=0 diag {'old_ok': 18, 'written': 3, 'controls_ok': 135, 'valid': 45}
+不一致の条件 [] 
+再確認 scores.py 終了値 0
+{'races': 15, 'values': 207, 'KEEP': 335, 'NO_BOUNDARY': 174, 'SWAP': 301, 'SELECTION_DISABLED': 810, 'php_pairs': 540} 
+再確認 check_math27.py 終了値 0
+通常・0頭のレースID　異常 {'拒否': 32} 正常なIDを原文どおり保持 12
+単勝表・馬番列の形式不正 {'拒否': 9}
+欠測・再通知中も元の固定人気と強化順位の判定を維持 207 / 207 誤拒否 0 結果相違 0
+不正な基本配分 {'拒否': 12} 不正な役割枠 {'拒否': 9} 正常な0〜18頭・3モード・2形式 114 1stと2ndの独立 57 / 57
+保存例に仮の順位を付けた9番取消後の統合 (7, 4, 8, 14, 17, 16, 15) 期待値 (7, 4, 8, 14, 17, 16, 15)
+取消通知中に台帳を更新しても統合順・欠員が一致 621 / 621 
+再確認 check_contract28.py 終了値 0
+該当試験 {'正常': 348, '頭数': 24, '点数': 504, 'role_cap': 18, 'target_count': 24, 'public_candidates': 12, 'shortfalls': 12, 'snapshot_hash': 24, 'yellow_reviews': 24, 'quota': 42, 'role_quota': 42, '旧下限1': 18, '旧上限の否定表記': 18, '矛盾の停止': 48, '復旧順位': 144, '出典のみ': 36, '復旧の型・帯': 48} 計 1386
+不一致 {} 計 0 
+再確認 check_math28.py 終了値 0
+同じ合計で異なる配分の拒否 一致 288 / 288 不一致 0
+正しい配分表 一致 12 / 12 不一致 0
+正常な役割枠 一致 114 / 114 不一致 0
+2nd上限違いの拒否 一致 171 / 171 不一致 0
+成立しない固定時1st枠の拒否 一致 150 / 150 不一致 0
+順位表更新時の統合結果維持 一致 456 / 456 不一致 0
+うち参考馬混入防止 一致 72 / 72 不一致 0
+順位表の欠落・重複の拒否 一致 36 / 36 不一致 0
+全頭の強化順位 一致 30 / 30 不一致 0
+全体の欠測判定 一致 207 / 207 不一致 0
+全体の強化値不一致の拒否 一致 207 / 207 不一致 0
+帯の強化順位 一致 45 / 45 不一致 0
+帯の欠測判定 一致 203 / 203 不一致 0
+帯の母数変更の拒否 一致 404 / 404 不一致 0
+帯の強化値不一致の拒否 一致 203 / 203 不一致 0
+REFだけの順位を拒否 一致 4 / 4 不一致 0 
+再確認 check_full27.py 終了値 0
+保存単勝15レース・両役・4状態。試験用の通常23項目・各馬20項目と復旧、JSON読戻し・PHP照合120組
+合成設定の3規格・旧版2種 {'ペア': 6, '通常': 720, '欠落拒否': 516, '順位異常拒否': 144, '復旧': 720} 
+再確認 check_pair28.py 終了値 0
+保存単勝・1頭ずつの黄色欠測・両役・4状態・採点2状態 {'PHP': 3552, '欠測組合せ': 1024, 'ペア移行': 6, '通常': 96, '異常拒否': 528, '復旧': 96, '抜粋停止': 12}
+3,552組の各帯の判定 {'KEEP': 1704, 'SWAP': 1660, 'NO_BOUNDARY': 1544, 'EVIDENCE_BASIS': 1292, 'SELECTION_DISABLED': 2664, 'YELLOW_UNAVAILABLE': 1792}
+全欄を補った試験回答16組でもPHP照合。3規格・2版で旧原本の不変・再出力防止を確認。 
+再確認数 26 要確認 []

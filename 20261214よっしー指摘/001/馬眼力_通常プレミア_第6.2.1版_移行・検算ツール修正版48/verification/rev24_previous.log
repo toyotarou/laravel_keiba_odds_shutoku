@@ -1,0 +1,157 @@
+--- check_audit_tier.py ---
+移行前3表現の真偽照合 216
+separate {'old_valid': 36, 'control16': 36, 'allowed': 288, 'reject_A_on': 72, 'reject_B_off': 72}
+nested {'old_valid': 36, 'control16': 36, 'allowed': 288, 'reject_A_on': 72, 'reject_B_off': 72}
+inverse {'old_valid': 36, 'control16': 36, 'allowed': 288, 'reject_A_on': 72, 'reject_B_off': 72}
+不一致の表現 []
+終了値 0
+--- check_formula.py ---
+保存単勝の再計算と合成末席比較 {'races': 15, 'horses': 207, 'A': 90, 'KEEP': 9536, 'SWAP': 2190, 'B': 82, 'D': 31, 'REF': 4}
+強化値の最大絶対差（110桁計算との比較） 1.0645e-109
+全頭順位・帯内順位・上位6頭・比較結果すべて一致
+終了値 0
+--- check_prompt_fields.py ---
+保存単勝15R・207頭、両役、選出・停止、PHP 60組を受理。採点、回答、設定は合成。
+control_max22 {'old_ok': 18, 'stopped': 3}
+control_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+control_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+learning_stage_max22 {'old_ok': 18, 'stopped': 3}
+learning_stage_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+learning_stage_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+horses_max22 {'old_ok': 18, 'stopped': 3}
+horses_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+horses_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+snapshot_hash_max22 {'old_ok': 18, 'stopped': 3}
+snapshot_hash_version {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+snapshot_hash_issues {'old_ok': 18, 'written': 3, 'ok_1st': 90, 'ok_2nd': 90, 'ok_recovery': 180}
+不一致の条件 []
+終了値 0
+--- check_quota_guards.py ---
+control cap {'old_valid': 18, 'stop_ok': 3}
+control v57 {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+control diag {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+quota_min0 cap {'old_valid': 18, 'stop_ok': 3}
+quota_min0 v57 {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+quota_min0 diag {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+racequota_min0 cap {'old_valid': 18, 'stop_ok': 3}
+racequota_min0 v57 {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+racequota_min0 diag {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+horse_min1 cap {'old_valid': 18, 'stop_ok': 3}
+horse_min1 v57 {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+horse_min1 diag {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+horse_max18 cap {'old_valid': 18, 'stop_ok': 3}
+horse_max18 v57 {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+horse_max18 diag {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+mode_min1 cap {'old_valid': 18, 'stop_ok': 3}
+mode_min1 v57 {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+mode_min1 diag {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+role_count cap {'old_valid': 18, 'stop_ok': 3}
+role_count v57 {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+role_count diag {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+ranks_unconditional cap {'old_valid': 18, 'stop_ok': 3}
+ranks_unconditional v57 {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+ranks_unconditional diag {'old_valid': 18, 'write_ok': 3, 'controls': 9, 'valid': 3}
+不一致の条件数 0
+終了値 0
+--- check_ref_conditions23.py ---
+top control_max22 {'old_ok': 36, 'blocked_ok': 6}
+top control_ver57 {'old_ok': 36, 'written_ok': 6, 'other_ok': 72, 'ok_full': 18, 'ok_stop': 18}
+top control_diag {'old_ok': 36, 'written_ok': 6, 'other_ok': 72, 'ok_full': 18, 'ok_stop': 18}
+top items_true_max22 {'old_ok': 36, 'blocked_ok': 6}
+top items_true_ver57 {'old_ok': 36, 'written_ok': 6, 'other_ok': 72, 'ok_full': 18, 'ok_stop': 18}
+top items_true_diag {'old_ok': 36, 'written_ok': 6, 'other_ok': 72, 'ok_full': 18, 'ok_stop': 18}
+top min0_max22 {'old_ok': 36, 'blocked_ok': 6}
+top min0_ver57 {'old_ok': 36, 'written_ok': 6, 'other_ok': 72, 'ok_full': 18, 'ok_stop': 18}
+top min0_diag {'old_ok': 36, 'written_ok': 6, 'other_ok': 72, 'ok_full': 18, 'ok_stop': 18}
+top size_max22 {'old_ok': 36, 'blocked_ok': 6}
+top size_ver57 {'old_ok': 36, 'written_ok': 6, 'other_ok': 72, 'ok_full': 18, 'ok_stop': 18}
+top size_diag {'old_ok': 36, 'written_ok': 6, 'other_ok': 72, 'ok_full': 18, 'ok_stop': 18}
+evidence control {'old_ok': 36, 'written_ok': 6, 'other_ok': 36, 'ok_full': 24, 'ok_stop': 24, 'ok_recovery': 24}
+evidence required_id {'old_ok': 36, 'written_ok': 6, 'other_ok': 36, 'ok_full': 24, 'ok_stop': 24, 'ok_recovery': 24}
+audit control {'old_ok': 108, 'written_ok': 6, 'other_ok': 108, 'ok_full': 24, 'strict_ok': 72, 'ok_stop': 24, 'ok_recovery': 24}
+audit pattern {'old_ok': 108, 'written_ok': 6, 'other_ok': 108, 'ok_full': 24, 'strict_ok': 72, 'ok_stop': 24, 'ok_recovery': 24}
+不一致があった条件数 0
+終了値 0
+--- check_saved_ref23.py ---
+保存単勝15R・207頭、両役、選出・停止、PHP 60組を受理。採点、回答、設定は合成。
+20261108-5-05-2-11 17・18番人気の馬番 [10, 13]
+20261108-5-08-2-6 17・18番人気の馬番 [16, 1]
+contains = {'type': 'object'} {'old_ok': 18, 'no_ref_ok': 312, 'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+contains = {'type': 'object', 'required': ['evidence_id']} {'old_ok': 18, 'no_ref_ok': 312, 'ok_active': 12, 'ok_stop': 12, 'ok_recovery': 24}
+正常回答の誤拒否 0
+終了値 0
+--- check_spaces.php ---
+{
+    "normal": {
+        "reply": {
+            "accepted": 20
+        },
+        "recovery": {
+            "accepted": 20
+        }
+    },
+    "empty": {
+        "reply": {
+            "BANDS621_EVIDENCE_ID": 20
+        },
+        "recovery": {
+            "BANDS621_EVIDENCE_ID": 20
+        }
+    },
+    "ascii": {
+        "reply": {
+            "BANDS621_EVIDENCE_ID": 20
+        },
+        "recovery": {
+            "BANDS621_EVIDENCE_ID": 20
+        }
+    },
+    "fullwidth": {
+        "reply": {
+            "BANDS621_EVIDENCE_ID": 20
+        },
+        "recovery": {
+            "BANDS621_EVIDENCE_ID": 20
+        }
+    },
+    "nbsp": {
+        "reply": {
+            "BANDS621_EVIDENCE_ID": 20
+        },
+        "recovery": {
+            "BANDS621_EVIDENCE_ID": 20
+        }
+    },
+    "zero_width": {
+        "reply": {
+            "BANDS621_EVIDENCE_ID": 20
+        },
+        "recovery": {
+            "BANDS621_EVIDENCE_ID": 20
+        }
+    },
+    "form_feed": {
+        "reply": {
+            "BANDS621_EVIDENCE_ID": 20
+        },
+        "recovery": {
+            "BANDS621_EVIDENCE_ID": 20
+        }
+    }
+}
+追加検査の改善対象 []
+終了値 0
+--- cross_guard.py ---
+Saved odds 15 races 207 horses. PHP accepted 60 normal+recovery pairs.
+Guard type only cap {'old_ok': 18, 'stopped': 3}
+Guard type only v57 {'old_ok': 18, 'written': 3, 'controls_ok': 135, 'valid': 45}
+Guard type only diag {'old_ok': 18, 'written': 3, 'controls_ok': 135, 'valid': 45}
+Guard contains minimum=0 cap {'old_ok': 18, 'stopped': 3}
+Guard contains minimum=0 v57 {'old_ok': 18, 'written': 3, 'controls_ok': 135, 'valid': 45}
+Guard contains minimum=0 diag {'old_ok': 18, 'written': 3, 'controls_ok': 135, 'valid': 45}
+不一致の条件 []
+終了値 0
+--- scores.py ---
+{'races': 15, 'values': 207, 'KEEP': 335, 'NO_BOUNDARY': 174, 'SWAP': 301, 'SELECTION_DISABLED': 810, 'php_pairs': 540}
+終了値 0
+要確認 []

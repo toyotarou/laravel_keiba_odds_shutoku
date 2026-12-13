@@ -1,0 +1,9 @@
+reply enabled valid 36
+reply enabled invalid 288
+reply disabled valid 36
+reply disabled invalid 288
+merge args=3 valid 72
+merge args=3 invalid 450
+merge args=4 valid 72
+merge args=4 invalid 450
+PASS 1692 cases, unchanged inputs

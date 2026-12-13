@@ -1,0 +1,18 @@
+SHA-256 一致 894 ファイル
+Python 3.12.16 jsonschema 4.26.0 mpmath 1.3.0 PHP CLI 8.4.28
+構文確認　Python 296 本、PHP 134 本
+試験 checks48/price48.php 終了値 0 (1/7)
+価格の転記 判定 672 不一致 0
+試験 checks48/market48.php 終了値 0 (2/7)
+市場資料 判定 936 不一致 0
+試験 checks48/quota48.py 終了値 0 (3/7)
+登録行と参照値 判定 280 不一致 0
+試験 checks48/yellow48.py 終了値 0 (4/7)
+強化値 判定 1293 不一致 0
+試験 checks48/runner48.py 終了値 0 (5/7)
+検算の集計 判定 200 不一致 0
+試験 checks48/score48.php 終了値 0 (6/7)
+採点根拠 判定 1040 不一致 0
+試験 checks48/schema48.py 終了値 0 (7/7)
+設定の照合 判定 192 不一致 0
+成功 7 / 7 起動単位（重複する試験を含む）

@@ -1,0 +1,46 @@
+修正版34での点検結果。6,424件の条件で延べ132件が不一致。
+combined_extra    合計 32 {'一致': 16, '不一致': 16}
+flow_extra    {"expected_pass":6,"expected_reject":8,"unexpected_pass":14,"unexpected_reject":0}
+evidence_extra    合計 36 一致 24 不一致 12
+schema_extra    検査 36 不一致 18 {('馬番集合', '再現'): 6, ('数値方針ID', '再現'): 6, ('停止専用の復旧', '再現'): 6}
+yellow_extra    合計 5266 不一致 72
+flow_merge    {"valid_accept":342,"invalid_reject":684} 不一致 0 []
+
+0点の採点資料を補って修正版34で再現した36件
+加速 9分前=win_odds	1st	checkReply	受理を期待	受理	OK
+加速 9分前=win_odds	1st	checkRecovery	受理を期待	受理	OK
+加速 9分前=place_min	1st	checkReply	拒否を期待	BANDS621_MARKET_TIMES	OK
+加速 9分前=place_min	1st	checkRecovery	拒否を期待	BANDS621_MARKET_TIMES	OK
+加速 9分前=past_last_3f	1st	checkReply	拒否を期待	受理	NG
+加速 9分前=past_last_3f	1st	checkRecovery	拒否を期待	受理	NG
+断層 正常	1st	checkReply	受理を期待	受理	OK
+断層 正常	1st	checkRecovery	受理を期待	受理	OK
+断層 2倍未満	1st	checkReply	拒否を期待	BANDS621_GAP_SUPPORT	OK
+断層 2倍未満	1st	checkRecovery	拒否を期待	BANDS621_GAP_SUPPORT	OK
+断層 人気で代用	1st	checkReply	拒否を期待	受理	NG
+断層 人気で代用	1st	checkRecovery	拒否を期待	受理	NG
+最下位 q18	1st	checkReply	受理を期待	受理	OK
+最下位 q18	1st	checkRecovery	受理を期待	受理	OK
+最下位 past_finish	1st	checkReply	拒否を期待	BANDS621_GAP_RANK_REF	OK
+最下位 past_finish	1st	checkRecovery	拒否を期待	BANDS621_GAP_RANK_REF	OK
+最下位 h18_rank	1st	checkReply	拒否を期待	受理	NG
+最下位 h18_rank	1st	checkRecovery	拒否を期待	受理	NG
+加速 9分前=win_odds	2nd	checkReply	受理を期待	受理	OK
+加速 9分前=win_odds	2nd	checkRecovery	受理を期待	受理	OK
+加速 9分前=place_min	2nd	checkReply	拒否を期待	BANDS621_MARKET_TIMES	OK
+加速 9分前=place_min	2nd	checkRecovery	拒否を期待	BANDS621_MARKET_TIMES	OK
+加速 9分前=past_last_3f	2nd	checkReply	拒否を期待	受理	NG
+加速 9分前=past_last_3f	2nd	checkRecovery	拒否を期待	受理	NG
+断層 正常	2nd	checkReply	受理を期待	受理	OK
+断層 正常	2nd	checkRecovery	受理を期待	受理	OK
+断層 2倍未満	2nd	checkReply	拒否を期待	BANDS621_GAP_SUPPORT	OK
+断層 2倍未満	2nd	checkRecovery	拒否を期待	BANDS621_GAP_SUPPORT	OK
+断層 人気で代用	2nd	checkReply	拒否を期待	受理	NG
+断層 人気で代用	2nd	checkRecovery	拒否を期待	受理	NG
+最下位 q18	2nd	checkReply	受理を期待	受理	OK
+最下位 q18	2nd	checkRecovery	受理を期待	受理	OK
+最下位 past_finish	2nd	checkReply	拒否を期待	BANDS621_GAP_RANK_REF	OK
+最下位 past_finish	2nd	checkRecovery	拒否を期待	BANDS621_GAP_RANK_REF	OK
+最下位 h18_rank	2nd	checkReply	拒否を期待	受理	NG
+最下位 h18_rank	2nd	checkRecovery	拒否を期待	受理	NG
+合計 36 一致 24 不一致 12

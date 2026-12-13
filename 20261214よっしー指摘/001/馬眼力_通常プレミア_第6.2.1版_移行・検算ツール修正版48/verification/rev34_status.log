@@ -1,0 +1,24 @@
+馬眼力　第6.2.1版　修正版34　2026年12月13日
+添付の修正版33のZIP　SHA-256
+fedd11e93c5b8f222981a914aa603d4b22d48f4d18ebebe51d4fc5c23bed96db
+
+修正版33と一致した主な5ファイルのSHA-256
+9708c2ed5122525fc4d12e444eeeb6176dc82a4e3ba9ee0e7eede71c9ec0adde  premium_1st_6.2.1.txt
+528ea65ca76abe02051541860faa17a004f371410fcacb33c63eaf43ebb3a5ec  premium_2nd_6.2.1.txt
+37f63114c26e34699ab352a606f7399bf6c096de7867f98c97f103a663a67952  馬眼力_通常予想用_新人気帯と全頭計算_第6.2.1版.txt
+8da995cba08f3c0a0835ad291aefb0c02b94cdbab2abadd056306f66ae0b5625  quota_checks.py
+696fd26c9fd8dbf55737bab77fec2c16ed714b2e240f35d38786665d757134b0  odds_15.json
+
+変更した実装3ファイルのSHA-256
+df41f0f80d71fb4df413137b95e146dfe433b9f05c896563330c2aff690a83b0  php/Bands621.php
+4eaae1219f9163ac4fe863a56c50b0b0bb2af6b5a87db0620b0c4907706076de  schema/patch_ref.py
+1147accef305e87843be446865099ca2c3d0c52fc66902a76bb0c88f6533523a  yellow_621.py
+
+rev34_original.log　添付の修正版33を別のフォルダに展開。SHA-256と全129本を実行。129本合格。
+rev34_before.log　追加6本を修正版33の実装に適用したときの集計を抜粋。同一条件の反復を含む。
+rev34_full.log　python3 -B verify_34.py --integrity --full --jobs 8 にPHP CLI 8.4.28を指定。従来129本と新規6本が合格。実行開始時の照合は469ファイル。開始後、停止時専用の復旧を扱うため schema/patch_ref.py の check_shared_input と checks34/check_pair34.py に追補。該当試験のログは追補後の156組。最終版を別の展開先でも実行し、下記のとおり再確認。
+rev34_default.log　日本語と空白を含む別のフォルダに試験用ZIPを展開。追補後の実装、全試験、保存単勝の同一性をSHA-256で照合。python3 -B verify_34.py --integrity にPHP CLI 8.4.28を指定。既存の保存単勝・結合試験2本と新規6本が合格。
+rev34_repeat28.log　追補後に初期の並列実行分のうち --strict を使う checks28/check_pair28.py を別展開先で再実行。3,552組のPHP判定、3規格・2版のペア移行に合格。
+rev34_php80.log　PHP CLI 8.0.30で全47本の構文を確認。PHP単体試験42本が合格。
+rev34_readback.log　verification/recheck34.py の結果。2〜4行の割当てと独立な全列挙を比較。PHP CLI 8.4.28と8.0.30で合成した両役の圧縮出典をJSONに書き出して読戻し、固定単勝の不一致を検出。
+各ログの冒頭にある照合数は、補足試験のスクリプト、手順書、実行記録をすべて含める前の数。配布用のSHA256SUMSは最後に再作成。PHP本体やPython環境、本番の設定・AIの実回答は同梱しない。rev33以前のログとhistoryは過去の記録。

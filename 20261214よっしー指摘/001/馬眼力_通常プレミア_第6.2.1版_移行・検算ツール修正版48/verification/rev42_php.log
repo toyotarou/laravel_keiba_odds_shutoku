@@ -1,0 +1,20 @@
+PHP 8.0.30
+ability 判定 32 不一致 0
+alias 判定数 72 不一致 0
+alias_v5 判定数 48 不一致 0
+odds_case 検査 40 不一致 0
+ranges 検査 80 不一致 0
+roster 検査 112 不一致 0
+units 検査 96 不一致 0
+numerator_unit 1st・2nd / 通常・復旧で一致=64 不一致=0
+PHP 8.4.28
+ability 判定 32 不一致 0
+alias 判定数 72 不一致 0
+alias_v5 判定数 48 不一致 0
+odds_case 検査 40 不一致 0
+ranges 検査 80 不一致 0
+roster 検査 112 不一致 0
+units 検査 96 不一致 0
+numerator_unit 1st・2nd / 通常・復旧で一致=64 不一致=0
+終了値または出力の異なる試験 0 / 8
+この比較での終了値0は環境間で一致したことだけを示します。個々の試験の不一致件数も確認してください。

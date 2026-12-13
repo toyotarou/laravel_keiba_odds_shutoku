@@ -1,0 +1,130 @@
+試験 php_probe
+PHP 8.3.6
+強化値・順位・参考上位と、PHPの通常・復旧の検査組数 {'races': 15, 'values': 207, 'normal': 720, 'blank_only': 5724, 'duplicate': 1908, 'normalized_id': 1812, 'repeated_rank_id': 1812, 'ref_rank_id': 96}
+比較判定件数 {'KEEP': 264, 'NO_BOUNDARY': 363, 'SWAP': 223, 'YELLOW_UNAVAILABLE': 86, 'TIER_MISMATCH': 132, 'SELECTION_DISABLED': 1080, 'EVIDENCE_BASIS': 12}
+正常受理 720 組、異常拒否 11352 組。不一致なし。
+終了値 0
+試験 state_probe
+snapshot_hash cap22 {'old_ok': 48, 'blocked_ok': 6}
+snapshot_hash version57 {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 36, 'normal_ok': 36}
+snapshot_hash diagnosis {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 36, 'normal_ok': 36, 'other_sizes_ok': 108}
+D_range cap22 {'old_ok': 48, 'blocked_ok': 6}
+D_range version57 {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 48, 'normal_ok': 24}
+D_range diagnosis {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 48, 'normal_ok': 24, 'other_sizes_ok': 72}
+拒否例 mode_status cap22 http://json-schema.org/draft-07/schema# 2nd mixed 16 $ maxProperties 22
+拒否例 mode_status cap22 http://json-schema.org/draft-07/schema# 2nd firm 16 $ maxProperties 22
+拒否例 mode_status cap22 http://json-schema.org/draft-07/schema# 2nd stop 16 $ maxProperties 22
+mode_status cap22 {'old_ok': 48, 'bad_write': 6, 'recovery_ok': 12, 'other_ok': 36, 'bad_mixed': 12, 'bad_firm': 12, 'bad_stop': 12}
+拒否例 mode_status version57 http://json-schema.org/draft-07/schema# 2nd mixed 16 $.prompt_version maxLength 57
+拒否例 mode_status version57 http://json-schema.org/draft-07/schema# 2nd firm 16 $.prompt_version maxLength 57
+拒否例 mode_status version57 http://json-schema.org/draft-07/schema# 2nd stop 16 $.prompt_version maxLength 57
+mode_status version57 {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 36, 'bad_mixed': 12, 'bad_firm': 12, 'bad_stop': 12}
+拒否例 mode_status diagnosis http://json-schema.org/draft-07/schema# 2nd mixed 16 $.validation_issues minItems 1
+拒否例 mode_status diagnosis http://json-schema.org/draft-07/schema# 2nd firm 16 $.validation_issues minItems 1
+拒否例 mode_status diagnosis http://json-schema.org/draft-07/schema# 2nd stop 16 $.validation_issues minItems 1
+mode_status diagnosis {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 36, 'bad_mixed': 12, 'other_sizes_ok': 108, 'bad_firm': 12, 'bad_stop': 12}
+拒否例 mode cap22 http://json-schema.org/draft-07/schema# 2nd mixed 16 $ maxProperties 22
+拒否例 mode cap22 http://json-schema.org/draft-07/schema# 2nd firm 16 $ maxProperties 22
+拒否例 mode cap22 http://json-schema.org/draft-07/schema# 2nd stop 16 $ maxProperties 22
+mode cap22 {'old_ok': 48, 'bad_write': 6, 'recovery_ok': 12, 'other_ok': 36, 'bad_mixed': 12, 'bad_firm': 12, 'bad_stop': 12}
+拒否例 mode version57 http://json-schema.org/draft-07/schema# 2nd mixed 16 $.prompt_version maxLength 57
+拒否例 mode version57 http://json-schema.org/draft-07/schema# 2nd firm 16 $.prompt_version maxLength 57
+拒否例 mode version57 http://json-schema.org/draft-07/schema# 2nd stop 16 $.prompt_version maxLength 57
+mode version57 {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 36, 'bad_mixed': 12, 'bad_firm': 12, 'bad_stop': 12}
+拒否例 mode diagnosis http://json-schema.org/draft-07/schema# 2nd mixed 16 $.validation_issues minItems 1
+拒否例 mode diagnosis http://json-schema.org/draft-07/schema# 2nd firm 16 $.validation_issues minItems 1
+拒否例 mode diagnosis http://json-schema.org/draft-07/schema# 2nd stop 16 $.validation_issues minItems 1
+mode diagnosis {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 36, 'bad_mixed': 12, 'other_sizes_ok': 108, 'bad_firm': 12, 'bad_stop': 12}
+拒否例 D_enum cap22 http://json-schema.org/draft-07/schema# 2nd mixed 16 $ maxProperties 22
+拒否例 D_enum cap22 http://json-schema.org/draft-07/schema# 2nd firm 16 $ maxProperties 22
+D_enum cap22 {'old_ok': 48, 'bad_write': 6, 'recovery_ok': 12, 'other_ok': 48, 'bad_mixed': 12, 'bad_firm': 12}
+拒否例 D_enum version57 http://json-schema.org/draft-07/schema# 2nd mixed 16 $.prompt_version maxLength 57
+拒否例 D_enum version57 http://json-schema.org/draft-07/schema# 2nd firm 16 $.prompt_version maxLength 57
+D_enum version57 {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 48, 'bad_mixed': 12, 'bad_firm': 12}
+拒否例 D_enum diagnosis http://json-schema.org/draft-07/schema# 2nd mixed 16 $.validation_issues minItems 1
+拒否例 D_enum diagnosis http://json-schema.org/draft-07/schema# 2nd firm 16 $.validation_issues minItems 1
+D_enum diagnosis {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 48, 'bad_mixed': 12, 'other_sizes_ok': 72, 'bad_firm': 12}
+mode_mixed diagnosis {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 60, 'independent_limit_ok': 12, 'other_sizes_ok': 36}
+D_mixed diagnosis {'old_ok': 48, 'write_ok': 6, 'recovery_ok': 12, 'other_ok': 60, 'independent_limit_ok': 12, 'other_sizes_ok': 36}
+不一致の条件 9 [('mode_status', 'cap22'), ('mode_status', 'version57'), ('mode_status', 'diagnosis'), ('mode', 'cap22'), ('mode', 'version57'), ('mode', 'diagnosis'), ('D_enum', 'cap22'), ('D_enum', 'version57'), ('D_enum', 'diagnosis')]
+終了値 1
+試験 ref_probe
+control contains {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'ok_full': 24, 'id_required': 36, 'ok_stop': 24, 'ok_recovery': 24}
+control items {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'ok_full': 24, 'id_required': 36, 'ok_stop': 24, 'ok_recovery': 24}
+例 id_ref contains http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 id_ref contains http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 id_ref contains http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+id_ref contains {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 id_ref items http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 id_ref items http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 id_ref items http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+id_ref items {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 closed contains http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 closed contains http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 closed contains http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+closed contains {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 closed items http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 closed items http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 closed items http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+closed items {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 type_list contains http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 type_list contains http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 type_list contains http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+type_list contains {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 type_list items http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 type_list items http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 type_list items http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+type_list items {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 allOf contains http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 allOf contains http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 allOf contains http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+allOf contains {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 allOf items http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 allOf items http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 allOf items http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+allOf items {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 outer contains http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 outer contains http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 outer contains http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+outer contains {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+例 outer items http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 outer items http://json-schema.org/draft-07/schema# output_schema.json 1st stop 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+例 outer items http://json-schema.org/draft-07/schema# recovery_schema.json 1st full 17 $.horses[16].evidence_rank_evidence_ids minItems 1
+outer items {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'bad_full': 24, 'id_required': 36, 'bad_stop': 24, 'bad_recovery': 24}
+specific contains {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'ok_full': 24, 'specific_rejected': 72, 'id_required': 36, 'ok_stop': 24, 'ok_recovery': 24}
+specific items {'old_ok': 36, 'pairs': 6, 'no_ref_ok': 36, 'ranked_missing_rejected': 36, 'ok_full': 24, 'specific_rejected': 72, 'id_required': 36, 'ok_stop': 24, 'ok_recovery': 24}
+合計 {'old_ok': 504, 'pairs': 84, 'no_ref_ok': 504, 'ranked_missing_rejected': 504, 'ok_full': 96, 'id_required': 504, 'ok_stop': 96, 'ok_recovery': 96, 'bad_full': 240, 'bad_stop': 240, 'bad_recovery': 240, 'specific_rejected': 144}
+不一致 [('id_ref', 'contains'), ('id_ref', 'items'), ('closed', 'contains'), ('closed', 'items'), ('type_list', 'contains'), ('type_list', 'items'), ('allOf', 'contains'), ('allOf', 'items'), ('outer', 'contains'), ('outer', 'items')]
+終了値 1
+試験 audit_probe
+direct {'equivalent': 324, 'old_controls': 144, 'control16': 72, 'ok_omit': 72, 'ok_false': 72, 'strict_rejected': 72}
+inverse {'equivalent': 324, 'old_controls': 144, 'control16': 72, 'ok_omit': 72, 'ok_false': 72, 'strict_rejected': 72}
+limit_allof {'equivalent': 324, 'old_controls': 144, 'control16': 72, 'ok_omit': 72, 'ok_false': 72, 'strict_rejected': 72}
+first pattern_key http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 None $.horses[16].evidence_rank_evidence_ids minItems 1
+pattern_key {'equivalent': 324, 'old_controls': 144, 'control16': 72, 'wrong': 144, 'bad_full': 48, 'bad_omit': 72, 'bad_false': 72, 'strict_rejected': 72, 'bad_stop': 48, 'bad_recovery': 48}
+first not_max http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 False $.horses[16].evidence_rank_evidence_ids minItems 1
+not_max {'equivalent': 324, 'old_controls': 144, 'control16': 72, 'ok_omit': 72, 'wrong': 72, 'bad_full': 24, 'bad_false': 72, 'strict_rejected': 72, 'bad_stop': 24, 'bad_recovery': 24}
+first required_extra http://json-schema.org/draft-07/schema# output_schema.json 1st full 17 None $.horses[16].evidence_rank_evidence_ids minItems 1
+required_extra {'equivalent': 324, 'old_controls': 144, 'control16': 72, 'wrong': 144, 'bad_full': 48, 'bad_omit': 72, 'bad_false': 72, 'strict_rejected': 72, 'bad_stop': 48, 'bad_recovery': 48}
+不一致 ['pattern_key', 'not_max', 'required_extra']
+終了値 1
+試験 saved_probe
+保存単勝15R・207頭、両役、選出・停止、PHP 60組を受理。採点、回答、設定は合成。
+plain_cap {'old_ok': 18, 'blocked_ok': 3}
+mode_cap http://json-schema.org/draft-07/schema# output_schema.json 2nd 15 $ maxProperties 22
+mode_cap {'old_ok': 18, 'bad_output': 3, 'other_ok': 270, 'wrong': 90, 'bad_full': 45, 'bad_stop': 45}
+plain_ver {'old_ok': 18, 'pair_ok': 3, 'other_ok': 270, 'target_ok': 90}
+mode_ver http://json-schema.org/draft-07/schema# output_schema.json 2nd 15 $.prompt_version maxLength 57
+mode_ver {'old_ok': 18, 'pair_ok': 3, 'other_ok': 270, 'wrong': 90, 'bad_full': 45, 'bad_stop': 45}
+plain_diag {'old_ok': 18, 'pair_ok': 3, 'other_ok': 270, 'target_ok': 90}
+mode_diag http://json-schema.org/draft-07/schema# output_schema.json 2nd 15 $.validation_issues minItems 1
+mode_diag {'old_ok': 18, 'pair_ok': 3, 'other_ok': 270, 'wrong': 90, 'bad_full': 45, 'bad_stop': 45}
+ref_control {'old_ok': 18, 'pair_ok': 3, 'other_ok': 312, 'target_ok': 48}
+ref_nested http://json-schema.org/draft-07/schema# output_schema.json 1st 18 $.horses[16].evidence_rank_evidence_ids minItems 1
+ref_nested {'old_ok': 18, 'pair_ok': 3, 'other_ok': 312, 'wrong': 48, 'bad_full': 12, 'bad_stop': 12, 'bad_recovery': 24}
+audit_control {'old_ok': 18, 'pair_ok': 3, 'other_ok': 312, 'target_ok': 48}
+audit_pattern http://json-schema.org/draft-07/schema# output_schema.json 1st 18 $.horses[16].evidence_rank_evidence_ids minItems 1
+audit_pattern {'old_ok': 18, 'pair_ok': 3, 'other_ok': 312, 'wrong': 48, 'bad_full': 12, 'bad_stop': 12, 'bad_recovery': 24}
+要確認 ['mode_cap', 'mode_ver', 'mode_diag', 'ref_nested', 'audit_pattern']
+終了値 1
+要確認 ['state_probe', 'ref_probe', 'audit_probe', 'saved_probe']

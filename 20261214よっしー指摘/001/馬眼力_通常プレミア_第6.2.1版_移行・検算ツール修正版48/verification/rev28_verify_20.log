@@ -1,0 +1,146 @@
+検査 check_r24.py 終了値 0
+試験 check_controls19 旧ID ('baganriki-v041-r12-2-w2-score7-yellow-v2', 'baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24')
+control_cap {'old_ok': 24, 'stopped': 3}
+control_names {'old_ok': 24, 'stopped': 3}
+boolean_cap {'old_ok': 24, 'stopped': 3}
+boolean_names {'old_ok': 24, 'stopped': 3}
+control_length {'old_ok': 24, 'written': 3, 'accepted': 18}
+array_items {'old_ok': 24, 'written': 3, 'accepted': 18}
+array_empty {'old_ok': 24, 'written': 3, 'accepted': 18}
+active_length {'old_ok': 24, 'written': 3, 'accepted': 18}
+要確認 []
+check_controls19 exit 0
+試験 check_audit19 旧ID ('baganriki-v041-r12-2-w2-score7-yellow-v2', 'baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24')
+base {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+optional {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+required_in_if {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+mandatory {'old_ok': 36, 'written': 3, 'ok_16': 36, 'ok_17': 36, 'ok_18': 36}
+else {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+omitted {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+TOTAL {'old_ok': 216, 'written': 18, 'expected': 918}
+check_audit19 exit 0
+試験 check_equivalent19 旧ID ('baganriki-v041-r12-2-w2-score7-yellow-v2', 'baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24')
+PHP 90組の通常・復旧を受理。検査用の合成回答。旧版・移行後のスキーマ検査には定義対象欄を投影。
+control {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+both_lengths {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+active_length {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+active_min {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+empty_union {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+control_cap {'old_ok': 18, 'stopped': 3}
+bool_cap {'old_ok': 18, 'stopped': 3}
+control_names {'old_ok': 18, 'stopped': 3}
+bool_names {'old_ok': 18, 'stopped': 3}
+要確認 []
+check_equivalent19 exit 0
+検査 check_clean19.py 終了値 0
+PHP 1～18頭・両役・5状態の通常と復旧 180 組受理
+http://json-schema.org/draft-07/schema# r24 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+http://json-schema.org/draft-07/schema# 6.2 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+http://json-schema.org/draft-07/schema# 6.2.1 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2019-09/schema r24 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2019-09/schema 6.2 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2019-09/schema 6.2.1 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2020-12/schema r24 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2020-12/schema 6.2 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+https://json-schema.org/draft/2020-12/schema 6.2.1 {'old_ok': 4, 'pairs': 1, 'normal_ok': 180, 'missing_issue_rejected': 180, 'recovery_ok': 180}
+TOTAL {'old_ok': 36, 'pairs': 9, 'normal_ok': 1620, 'missing_issue_rejected': 1620, 'recovery_ok': 1620}
+検査 check_integration20.py 終了値 0
+15レース×両役×5条件で通常・復旧を照合、150組合格
+固定後の取消・残数の照合、6969通り合格
+適格頭数別の補充・欠員と配分を照合、105840通り合格
+検査 check_equivalent19.py 終了値 0
+PHP 90組の通常・復旧を受理。検査用の合成回答。旧版・移行後のスキーマ検査には定義対象欄を投影。
+control {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+both_lengths {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+active_length {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+active_min {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+empty_union {'old_ok': 24, 'written': 3, 'recovery_ok': 270, 'enabled_ok': 180, 'stop_ok': 90}
+control_cap {'old_ok': 18, 'stopped': 3}
+bool_cap {'old_ok': 18, 'stopped': 3}
+control_names {'old_ok': 18, 'stopped': 3}
+bool_names {'old_ok': 18, 'stopped': 3}
+要確認 []
+検査 check_controls19.py 終了値 0
+control_cap {'old_ok': 24, 'stopped': 3}
+control_names {'old_ok': 24, 'stopped': 3}
+boolean_cap {'old_ok': 24, 'stopped': 3}
+boolean_names {'old_ok': 24, 'stopped': 3}
+control_length {'old_ok': 24, 'written': 3, 'accepted': 18}
+array_items {'old_ok': 24, 'written': 3, 'accepted': 18}
+array_empty {'old_ok': 24, 'written': 3, 'accepted': 18}
+active_length {'old_ok': 24, 'written': 3, 'accepted': 18}
+要確認 []
+検査 check_audit19.py 終了値 0
+base {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+optional {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+required_in_if {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+mandatory {'old_ok': 36, 'written': 3, 'ok_16': 36, 'ok_17': 36, 'ok_18': 36}
+else {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+omitted {'old_ok': 36, 'written': 3, 'ok_16': 54, 'ok_17': 54, 'ok_18': 54}
+TOTAL {'old_ok': 216, 'written': 18, 'expected': 918}
+検査 check_protect20.py 終了値 0
+enabled_objects {'old_ok': 12, 'created': 3, 'recovery': 6, 'valid': 36, 'rejected': 90}
+disabled_union {'old_ok': 12, 'created': 3, 'recovery': 6, 'valid': 36, 'rejected': 90}
+stop_cap {'old_ok': 12, 'stopped': 3}
+stop_name {'old_ok': 12, 'stopped': 3}
+nonempty {'old_ok': 12, 'created': 3, 'recovery': 6, 'valid': 12, 'rejected': 12}
+content {'old_ok': 12, 'created': 3, 'recovery': 6, 'valid': 18, 'rejected': 6}
+TOTAL {'old_ok': 72, 'created': 12, 'recovery': 24, 'valid': 102, 'rejected': 198, 'stopped': 6} 不一致 0
+検査 check_audit_more20.py 終了値 0
+required_true {'old_ok': 24, 'pairs': 3, 'rejected_audit_None': 36, 'valid': 36, 'rejected_audit_True': 36, 'rejected_rank_ref': 36, 'rejected_evidence': 36, 'rejected_strict': 36, 'rejected_bad_audit': 36, 'rejected_ordinary_A': 36, 'rejected_ordinary_B': 36, 'rejected_ordinary_D': 36, 'rejected_max_length': 18}
+required_false {'old_ok': 24, 'pairs': 3, 'rejected_audit_None': 36, 'rejected_audit_False': 36, 'valid': 36, 'rejected_rank_ref': 36, 'rejected_evidence': 36, 'rejected_strict': 36, 'rejected_bad_audit': 36, 'rejected_ordinary_A': 36, 'rejected_ordinary_B': 36, 'rejected_ordinary_D': 36, 'rejected_max_length': 18}
+nested {'old_ok': 24, 'pairs': 3, 'valid': 72, 'rejected_audit_True': 36, 'rejected_rank_ref': 36, 'rejected_evidence': 36, 'rejected_strict': 36, 'rejected_bad_audit': 36, 'rejected_ordinary_A': 36, 'rejected_ordinary_B': 36, 'rejected_ordinary_D': 36, 'rejected_max_length': 18}
+else {'old_ok': 24, 'pairs': 3, 'valid': 72, 'rejected_audit_True': 36, 'rejected_rank_ref': 36, 'rejected_evidence': 36, 'rejected_strict': 36, 'rejected_bad_audit': 36, 'rejected_ordinary_A': 36, 'rejected_ordinary_B': 36, 'rejected_ordinary_D': 36, 'rejected_max_length': 18}
+TOTAL {'old_ok': 96, 'pairs': 12, 'rejected_audit_None': 72, 'valid': 216, 'rejected_audit_True': 108, 'rejected_rank_ref': 144, 'rejected_evidence': 144, 'rejected_strict': 144, 'rejected_bad_audit': 144, 'rejected_ordinary_A': 144, 'rejected_ordinary_B': 144, 'rejected_ordinary_D': 144, 'rejected_max_length': 72, 'rejected_audit_False': 36}
+検査 check_audit_flags20.py 終了値 0
+OK 108
+検査 check_stopped20.py 終了値 0
+選出停止時の制限と必須欄の検査 {'valid': 54, 'bad_cap': 54, 'nonempty_stop': 9, 'array_tests': 63, 'boolean_tests': 12}
+検査 check_order_roundtrip19.py 終了値 0
+http://json-schema.org/draft-07/schema# base OK
+http://json-schema.org/draft-07/schema# combined OK
+https://json-schema.org/draft/2019-09/schema base OK
+https://json-schema.org/draft/2019-09/schema combined OK
+https://json-schema.org/draft/2020-12/schema base OK
+https://json-schema.org/draft/2020-12/schema combined OK
+TOTAL {'old_ok': 36, 'inputs_unchanged': 48, 'written_pairs': 18, 'normal_ok': 324, 'ref_error_rejected': 288, 'recovery_ok': 108, 'reordered_pair_equal': 12, 'blocked_overwrite': 6, 'blocked_reapply': 6, 'blocked_mixed': 6, 'blocked_cut': 6, 'blocked_duplicate': 6}
+検査 readback19.php 終了値 0
+{
+    "orders": [
+        "20261108-5-05-2-11",
+        "20261108-5-08-2-6"
+    ],
+    "cases": {
+        "checkReply": {
+            "valid": 180,
+            "BANDS621_NOT_RANKED": 180,
+            "BANDS621_SCORE_SUMMARY": 324,
+            "BANDS621_AI_ROLE": 180
+        },
+        "checkRecovery": {
+            "valid": 180,
+            "BANDS621_NOT_RANKED": 180,
+            "BANDS621_SCORE_SUMMARY": 324
+        },
+        "checkMerge": {
+            "valid": 54,
+            "BANDS621_MERGED_HORSE": 156
+        }
+    },
+    "file_roundtrips": 3516
+}
+検査 check_math19.py 終了値 0
+close-1 順位の2倍 {1: 2, 3: 4, 2: 6}
+close1 順位の2倍 {1: 2, 2: 4, 3: 6}
+{'cases': 54, 'horses': 573, 'tie_at_6': 1, 'KEEP': 8422, 'SWAP': 3108, 'reference': 12, 'missing': 573}
+Cの絶対誤差の最大値 2.11027e-158
+照合結果は全件一致。保存15レースと合成条件の検算。
+検査 weighted19.py 終了値 0
+OK 27840 {'KEEP': 27037, 'SWAP': 749, 'tie_keep': 54}
+検査 partial19.php 終了値 0
+{"eligible_or_ref":{"checkReply":2048,"checkRecovery":2048},"bad_cap":{"checkReply":2048,"checkRecovery":2048},"bad_sum":{"checkReply":2048,"checkRecovery":2048},"excluded_C":{"checkReply":1536,"checkRecovery":1536},"false_downgrade":{"checkReply":3072,"checkRecovery":3072},"excluded_UNVERIFIED":{"checkReply":1536,"checkRecovery":1536}}
+検査 check_joint_roles19.py 終了値 0
+集計 {'reply_ok': 108, 'wrong_role_cap': 108, 'merge_ok': 3474, 'cancelled_agreement_bonus': 3420, 'cancelled_public_proof_hashes': 3420, 'wrong_role_quota': 30, 'ref_bonus': 924}
+統合の照合 3474 件。取消馬の順位を詰めてしまうと上位順または集合が変わる帯 1715 件を含む。
+合成した1〜18頭、3配分、両役で全件一致。全馬適格、独立根拠数同一、一致加点0の設定。
+修正版20の追加試験 16 本に合格。運用中のデータ・配信は対象外です。

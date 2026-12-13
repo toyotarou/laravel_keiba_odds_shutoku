@@ -1,0 +1,14 @@
+tier_array {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+tier_row {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+tier_ref {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+tier_dependency {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+tier_array_typed {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+candidate_direct {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+candidate_all {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+candidate_both {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+reason_primary {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+reason_primary_all {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+reason_row {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+reason_overlay {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+reason_tier {'old': 12, 'written': 3, 'normal': 72, 'bad_blocked': 90, 'recovery': 18}
+合計 {'old': 156, 'written': 39, 'normal': 936, 'bad_blocked': 1170, 'recovery': 234}

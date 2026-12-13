@@ -1,0 +1,32 @@
+馬眼力　通常プレミア 第6.2.1版　修正版40　検算記録の読み方
+2026年12月14日（日本時間）
+
+修正前の修正版39 ZIP　SHA-256
+8b333c55396d55eb0e80b69156123e12576e1af6f131586ab9d6f5efb1036bb1
+
+修正した実装　SHA-256
+3d0d7351b935715113a004f7de0d32decfa3b697da1fdb32d3e1607efa9091d0  php/Bands621.php
+c7a25bc6eb7ff409060b3de6aa675009a60a812e496e9a31e267803097c4514f  schema/patch_ref.py
+5c404849d1dbf161879f087bf134539b30f86abab2c4612e072f20c775547196  quota_checks.py
+
+修正版39と同一の本文・仕様書・計算式・保存単勝　SHA-256
+9708c2ed5122525fc4d12e444eeeb6176dc82a4e3ba9ee0e7eede71c9ec0adde  premium_1st_6.2.1.txt
+528ea65ca76abe02051541860faa17a004f371410fcacb33c63eaf43ebb3a5ec  premium_2nd_6.2.1.txt
+37f63114c26e34699ab352a606f7399bf6c096de7867f98c97f103a663a67952  馬眼力_通常予想用_新人気帯と全頭計算_第6.2.1版.txt
+3c225dfdfeb20b971d40f0c5f232b0160ced70d3f5098113fe526e0bb0063fa5  yellow_621.py
+696fd26c9fd8dbf55737bab77fec2c16ed714b2e240f35d38786665d757134b0  odds_15.json
+
+■ 記録と実行方法
+rev40_before39.log　修正版39で不一致が生じた条件です。現行版の失敗記録ではありません。
+rev40_full84.log　PHP CLI 8.4.28、python3 -B verify_40.py --integrity --full --jobs 8。全206本。初めの635件は文書更新・記録収録前の照合表の件数です。最初の4本の設定試験が終了した時点で、並行して行った事前検算から診断名の相違が判明しました。php/Bands621.php のH3の診断順を1か所調整しました。確認欄が丸ごとないときは未確認を支持扱いせず、必須欄の欠落として拒否します。診断順が関係する checks34/check_flow34.php、H3の追加試験、既知点・欠測の検査はいずれも調整後に実行しました。ほかのプログラム・試験データは全試験の開始時と同じです。
+rev40_add80.log　PHP CLI 8.0.30、python3 -B verify_40.py --integrity --new-only --jobs 2。最終調整後の15本。この検算開始時から梱包まで、Python・PHP・JSONの全ファイルのパスとSHA-256が同一であることを確認しました。
+rev40_related80.log　PHP CLI 8.0.30で checks35/evidence_more.php、checks36/gap36.php、checks34/check_flow34.php を最終調整後に追加確認した記録です。
+rev40_tests.tsv　上記の全試験と追加15本の一覧。終了値0は合格です。PHP欄は使用したPHPの版で、Pythonだけの検算も含みます。旧総合試験と個別の試験は一部重複します。件数を足して独立事例の総数にはできません。
+rev40_saved15.tsv　修正版39・40の各版で保存された単勝から全頭を再計算しました。レースごとに馬番順で、強化値の比・基準率・数値、人気、全体順位と帯順位の内部値、所属、上位6頭と境界同点の有無を照合した記録です。15レースとも同じハッシュでした。
+rev40_comparison.log　各版の展開先で python3 -B verification/rev39_comparison.py . を実行。合成の役別順位・採点と取消条件を変えた57,708通りを含む出力がバイト単位で一致しました。
+rev40_cancellations.log　python3 -B verification/rev39_cancellations.py で固定0〜18頭の全取消集合と3モードを検査しました。
+過去の rev39 以前の記録は当時の版に対するものです。今回の試験の判定は rev40 の記録をご覧ください。
+
+■ 試験変更の記録
+checks35/evidence_more.php は旧試験の不整合16件を拒否対象として保存した上で、正しい断層を採点に引用する16件を加えました。修正版39の原文は history/修正版39でのevidence_more.php.txt にあります。従来のほかの試験に変更はありません。
+今回の15本のうち、修正版39の点検で使った10本と補助ファイル1本はバイト単位で同一です。追加した5本は material40.php、rank_copy.php、h4_conflict.php、policy_controls.py、overlay40.py です。

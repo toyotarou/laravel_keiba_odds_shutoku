@@ -1,0 +1,316 @@
+修正版42に適用　checks43/ability43.php
+3着内率 観測日違い V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 観測日違い V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 観測日違い V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 観測日違い V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 観測日違い V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 観測日違い V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 観測日違い V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 観測日違い V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 時点違い V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 時点違い V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 時点違い V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 時点違い V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 時点違い V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 時点違い V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 時点違い V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 時点違い V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 本人以外の集計 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 本人以外の集計 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 本人以外の集計 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 本人以外の集計 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 本人以外の集計 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 本人以外の集計 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 本人以外の集計 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 本人以外の集計 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 分子が逆の事象 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 分子が逆の事象 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 分子が逆の事象 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 分子が逆の事象 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 分子が逆の事象 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 分子が逆の事象 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 分子が逆の事象 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 分子が逆の事象 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 両分子で逆転 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 両分子で逆転 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 両分子で逆転 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 両分子で逆転 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 両分子で逆転 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 両分子で逆転 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 両分子で逆転 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 両分子で逆転 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 両分子で超過 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 両分子で超過 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 両分子で超過 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 両分子で超過 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 両分子で超過 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 両分子で超過 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 両分子で超過 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 両分子で超過 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 同じ母数の別の率と逆転 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 同じ母数の別の率と逆転 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 同じ母数の別の率と逆転 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 同じ母数の別の率と逆転 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+3着内率 同じ母数の別の率と逆転 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 同じ母数の別の率と逆転 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 同じ母数の別の率と逆転 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+3着内率 同じ母数の別の率と逆転 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 観測日違い V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 観測日違い V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 観測日違い V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 観測日違い V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 観測日違い V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 観測日違い V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 観測日違い V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 観測日違い V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 時点違い V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 時点違い V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 時点違い V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 時点違い V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 時点違い V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 時点違い V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 時点違い V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 時点違い V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 本人以外の集計 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 本人以外の集計 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 本人以外の集計 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 本人以外の集計 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 本人以外の集計 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 本人以外の集計 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 本人以外の集計 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 本人以外の集計 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 分子が逆の事象 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 分子が逆の事象 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 分子が逆の事象 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 分子が逆の事象 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 分子が逆の事象 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 分子が逆の事象 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 分子が逆の事象 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 分子が逆の事象 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 両分子で逆転 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 両分子で逆転 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 両分子で逆転 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 両分子で逆転 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 両分子で逆転 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 両分子で逆転 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 両分子で逆転 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 両分子で逆転 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 両分子で超過 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 両分子で超過 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 両分子で超過 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 両分子で超過 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 両分子で超過 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 両分子で超過 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 両分子で超過 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 両分子で超過 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 同じ母数の別の率と逆転 V2欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 同じ母数の別の率と逆転 V2欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 同じ母数の別の率と逆転 V2欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 同じ母数の別の率と逆転 V2欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK
+5着内率 同じ母数の別の率と逆転 V2欠測=1 1st checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 同じ母数の別の率と逆転 V2欠測=1 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 同じ母数の別の率と逆転 V2欠測=1 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+5着内率 同じ母数の別の率と逆転 V2欠測=1 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_H1 実際=BANDS621_FALSE_MISSING_V2
+類似3着内 分子の取り違え H4欠測=1 1st checkReply 期待=OK 実際=BANDS621_FALSE_MISSING_H4
+類似3着内 分子の取り違え H4欠測=1 1st checkRecovery 期待=OK 実際=BANDS621_FALSE_MISSING_H4
+類似3着内 分子の取り違え H4欠測=1 2nd checkReply 期待=OK 実際=BANDS621_FALSE_MISSING_H4
+類似3着内 分子の取り違え H4欠測=1 2nd checkRecovery 期待=OK 実際=BANDS621_FALSE_MISSING_H4
+類似3着内 分子の取り違え H4欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_SIMILAR 実際=OK
+類似3着内 分子の取り違え H4欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_SIMILAR 実際=OK
+類似3着内 分子の取り違え H4欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_SIMILAR 実際=OK
+類似3着内 分子の取り違え H4欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_SIMILAR 実際=OK
+類似5着内 分子の取り違え H4欠測=1 1st checkReply 期待=OK 実際=BANDS621_FALSE_MISSING_H4
+類似5着内 分子の取り違え H4欠測=1 1st checkRecovery 期待=OK 実際=BANDS621_FALSE_MISSING_H4
+類似5着内 分子の取り違え H4欠測=1 2nd checkReply 期待=OK 実際=BANDS621_FALSE_MISSING_H4
+類似5着内 分子の取り違え H4欠測=1 2nd checkRecovery 期待=OK 実際=BANDS621_FALSE_MISSING_H4
+類似5着内 分子の取り違え H4欠測=0 1st checkReply 期待=BANDS621_SCORE_MATERIAL_SIMILAR 実際=OK
+類似5着内 分子の取り違え H4欠測=0 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_SIMILAR 実際=OK
+類似5着内 分子の取り違え H4欠測=0 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_SIMILAR 実際=OK
+類似5着内 分子の取り違え H4欠測=0 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_SIMILAR 実際=OK
+過去実績と類似成績の照合 288 判定 不一致 128
+終了値 1
+修正版42に適用　checks43/market43.php
+market " Ratio " 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+H2 " Ratio " 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+market "　RATIO　" 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+H2 "　RATIO　" 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+market "\tRaTe\n" 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+H2 "\tRaTe\n" 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+market "PERCENT" 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+H2 "PERCENT" 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+market " % " 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+H2 " % " 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件
+2時点 top3_count 期待=BANDS621_MARKET_COMPARISON 実際=受理 8件
+加速 top3_count 期待=BANDS621_MARKET_TIMES 実際=受理 8件
+2時点 top5_count 期待=BANDS621_MARKET_COMPARISON 実際=受理 8件
+加速 top5_count 期待=BANDS621_MARKET_TIMES 実際=受理 8件
+2時点 similar_top3_count 期待=BANDS621_MARKET_COMPARISON 実際=受理 8件
+加速 similar_top3_count 期待=BANDS621_MARKET_TIMES 実際=受理 8件
+2時点 similar_top5_count 期待=BANDS621_MARKET_COMPARISON 実際=受理 8件
+加速 similar_top5_count 期待=BANDS621_MARKET_TIMES 実際=受理 8件
+2時点 win_odds_change_9_6 期待=BANDS621_MARKET_COMPARISON 実際=受理 8件
+加速 win_odds_change_9_6 期待=BANDS621_MARKET_TIMES 実際=受理 8件
+2時点 place_min_change_12_9 期待=BANDS621_MARKET_COMPARISON 実際=受理 8件
+加速 place_min_change_12_9 期待=BANDS621_MARKET_TIMES 実際=受理 8件
+2時点 place_max_change_21_6 期待=BANDS621_MARKET_COMPARISON 実際=受理 8件
+加速 place_max_change_21_6 期待=BANDS621_MARKET_TIMES 実際=受理 8件
+最下位 top3_count 期待=BANDS621_GAP_RANK_REF 実際=受理 8件
+最下位 top5_count 期待=BANDS621_GAP_RANK_REF 実際=受理 8件
+最下位 similar_top3_count 期待=BANDS621_GAP_RANK_REF 実際=受理 8件
+最下位 similar_top5_count 期待=BANDS621_GAP_RANK_REF 実際=受理 8件
+最下位 win_odds_change_9_6 期待=BANDS621_GAP_RANK_REF 実際=受理 8件
+最下位 place_min_change_12_9 期待=BANDS621_GAP_RANK_REF 実際=受理 8件
+最下位 place_max_change_21_6 期待=BANDS621_GAP_RANK_REF 実際=受理 8件
+断層 p7 期待=BANDS621_GAP_SUPPORT 実際=受理 8件
+断層 p8 期待=BANDS621_GAP_SUPPORT 実際=受理 8件
+断層 r7 期待=BANDS621_GAP_SUPPORT 実際=受理 8件
+断層 w7 期待=BANDS621_GAP_SUPPORT 実際=受理 8件
+断層 p9 期待=BANDS621_GAP_SUPPORT 実際=受理 8件
+市場の比較・加速・断層 424 判定、不一致 288
+終了値 1
+修正版42に適用　checks43/sources43.php
+　Adjusted_OPI　 excluded 確認 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+　Adjusted_OPI　 excluded 反証 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+　Adjusted_OPI　 excluded 採点 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+　Adjusted_OPI　 derived 確認 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+　Adjusted_OPI　 derived 反証 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+　Adjusted_OPI　 derived 採点 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+補正OPI excluded 確認 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+補正OPI excluded 反証 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+補正OPI excluded 採点 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+補正OPI derived 確認 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+補正OPI derived 反証 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+補正OPI derived 採点 期待=BANDS621_SOURCE_OPI 実際=OK 4 件
+馬眼力指数 excluded 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+馬眼力指数 excluded 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+馬眼力指数 excluded 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+馬眼力指数 derived 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+馬眼力指数 derived 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+馬眼力指数 derived 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+estimated_final_win_odds excluded 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+estimated_final_win_odds excluded 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+estimated_final_win_odds excluded 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+estimated_final_win_odds derived 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+estimated_final_win_odds derived 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+estimated_final_win_odds derived 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+推定確定複勝 excluded 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+推定確定複勝 excluded 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+推定確定複勝 excluded 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+推定確定複勝 derived 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+推定確定複勝 derived 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+推定確定複勝 derived 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_win_return_rate excluded 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_win_return_rate excluded 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_win_return_rate excluded 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_win_return_rate derived 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_win_return_rate derived 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_win_return_rate derived 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_place_roi excluded 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_place_roi excluded 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_place_roi excluded 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_place_roi derived 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_place_roi derived 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+past_place_roi derived 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+過去の複勝回収率 excluded 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+過去の複勝回収率 excluded 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+過去の複勝回収率 excluded 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+過去の複勝回収率 derived 確認 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+過去の複勝回収率 derived 反証 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+過去の複勝回収率 derived 採点 期待=BANDS621_SOURCE_EXCLUDED 実際=OK 4 件
+V2 w8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+V2 p8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+V2 u8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+V5 w8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+V5 p8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+V5 u8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+H5 w8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+H5 p8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+H5 u8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+win_place w8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+win_place p8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+win_place u8 期待=BANDS621_SOURCE_SCOPE 実際=OK 4 件
+着順 0 親1 期待=BANDS621_SCORE_MATERIAL_H1 実際=OK 4 件
+3分前 win_odds 期待=BANDS621_SOURCE_LATE_MARKET 実際=OK 4 件
+3分前 place_min 期待=BANDS621_SOURCE_LATE_MARKET 実際=OK 4 件
+3分前 place_max 期待=BANDS621_SOURCE_LATE_MARKET 実際=OK 4 件
+3分前 win_rank 期待=BANDS621_SOURCE_LATE_MARKET 実際=OK 4 件
+3分前 place_rank 期待=BANDS621_SOURCE_LATE_MARKET 実際=OK 4 件
+引用の用途・対象・計算元 {"OK":56,"BANDS621_SOURCE_OPI":48,"BANDS621_SOURCE_EXCLUDED":144,"BANDS621_SOURCE_SCOPE":48,"BANDS621_SCORE_MATERIAL_H1":8,"BANDS621_SOURCE_LATE_MARKET":20} 計 324 判定 不一致 264
+終了値 1
+修正版42に適用　checks43/freeze43.php
+直後 checkYellowInput 期待=BANDS621_SOURCE_OBSERVED_AFTER_FREEZE 実際=OK 20 件
+直後 checkReply 期待=BANDS621_SOURCE_OBSERVED_AFTER_FREEZE 実際=OK 20 件
+直後 checkRecovery 期待=BANDS621_SOURCE_OBSERVED_AFTER_FREEZE 実際=OK 20 件
+直後 checkFrozenPair 期待=BANDS621_SOURCE_OBSERVED_AFTER_FREEZE 実際=OK 10 件
+利用時刻だけ欠測 checkYellowInput 期待=BANDS621_SOURCE_OBSERVED_AFTER_FREEZE 実際=OK 20 件
+利用時刻だけ欠測 checkReply 期待=BANDS621_SOURCE_OBSERVED_AFTER_FREEZE 実際=OK 20 件
+利用時刻だけ欠測 checkRecovery 期待=BANDS621_SOURCE_OBSERVED_AFTER_FREEZE 実際=OK 20 件
+利用時刻だけ欠測 checkFrozenPair 期待=BANDS621_SOURCE_OBSERVED_AFTER_FREEZE 実際=OK 10 件
+時刻不正 checkYellowInput 期待=BANDS621_SOURCE_TIME 実際=OK 20 件
+時刻不正 checkReply 期待=BANDS621_SOURCE_TIME 実際=OK 20 件
+時刻不正 checkRecovery 期待=BANDS621_SOURCE_TIME 実際=OK 20 件
+時刻不正 checkFrozenPair 期待=BANDS621_SOURCE_TIME 実際=OK 10 件
+親の行番号 checkYellowInput 期待=OK 実際=入力が変化 1 件
+親の行番号 checkFrozenPair 期待=OK 実際=入力が変化 1 件
+親の行番号 checkReply 期待=OK 実際=入力が変化 1 件
+親の行番号 checkRecovery 期待=OK 実際=入力が変化 1 件
+親の行番号 checkYellowInput 期待=BANDS621_SOURCE_PARENT 実際=入力が変化 1 件
+親の行番号 checkFrozenPair 期待=BANDS621_SOURCE_PARENT 実際=入力が変化 1 件
+親の行番号 checkReply 期待=BANDS621_SOURCE_PARENT 実際=入力が変化 1 件
+親の行番号 checkRecovery 期待=BANDS621_SOURCE_PARENT 実際=入力が変化 1 件
+凍結時刻と原本保持 430 判定 不一致 218
+終了値 1
+修正版42に適用　checks43/math43.py
+登録行と項目一覧 {'単勝の矛盾': 16, '同倍率の別表記': 8, '統合順位の矛盾': 24, '同じ統合順位': 8, '順位算出前の停止': 24, '末席比較前の停止': 24, '転記前の停止': 24, '正常な行順違い': 24, '明示欠測を維持': 8} 合計 160 不一致 96 {'単勝の矛盾': 8, '統合順位の矛盾': 16, '順位算出前の停止': 24, '末席比較前の停止': 24, '転記前の停止': 24}
+終了値 1
+修正版42に適用　checks43/schema43.py
+http://json-schema.org/draft-07/schema# 通常 逆順 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 通常 重複 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 通常 出典候補 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 通常 系統の出典 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 通常 支持加速 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 通常 根拠ID 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 通常 元値の型 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 通常 元値の範囲 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 復旧 逆順 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 復旧 重複 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 復旧 出典候補 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 復旧 系統の出典 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 復旧 支持加速 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 復旧 根拠ID 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 復旧 元値の型 作成期待 False 実際 True
+http://json-schema.org/draft-07/schema# 復旧 元値の範囲 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 通常 逆順 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 通常 重複 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 通常 出典候補 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 通常 系統の出典 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 通常 支持加速 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 通常 根拠ID 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 通常 元値の型 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 通常 元値の範囲 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 復旧 逆順 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 復旧 重複 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 復旧 出典候補 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 復旧 系統の出典 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 復旧 支持加速 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 復旧 根拠ID 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 復旧 元値の型 作成期待 False 実際 True
+https://json-schema.org/draft/2019-09/schema 復旧 元値の範囲 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 通常 逆順 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 通常 重複 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 通常 出典候補 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 通常 系統の出典 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 通常 支持加速 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 通常 根拠ID 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 通常 元値の型 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 通常 元値の範囲 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 復旧 逆順 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 復旧 重複 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 復旧 出典候補 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 復旧 系統の出典 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 復旧 支持加速 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 復旧 根拠ID 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 復旧 元値の型 作成期待 False 実際 True
+https://json-schema.org/draft/2020-12/schema 復旧 元値の範囲 作成期待 False 実際 True
+設定の照合 96 作成 96 停止 0 不一致 48
+終了値 1

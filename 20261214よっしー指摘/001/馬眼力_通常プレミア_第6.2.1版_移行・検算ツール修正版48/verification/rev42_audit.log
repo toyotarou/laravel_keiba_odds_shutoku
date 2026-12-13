@@ -1,0 +1,277 @@
+Python 3.12.16 PHP 8.4.28 jsonschema 4.26.0 mpmath 1.3.0
+
+■ normal41.py
+{'合成入力': 228, 'NO_BOUNDARY': 2480, '配分': 2052, '統合': 6156, 'YELLOW_UNAVAILABLE': 304, 'SWAP': 525, 'KEEP': 795} 不一致0
+
+■ ability_verify.py
+第6.2版を模した設定を厳密移行。規格 https://json-schema.org/draft/2020-12/schema
+着順 ⑦V2 0点・受理期待 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+着順 ⑦V2 欠測・拒否期待 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2
+実測率 ⑦V2 0点・受理期待 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+実測率 ⑦V2 欠測・拒否期待 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2
+3着内率 ⑦V2 0点・受理期待 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+3着内率 ⑦V2 欠測・拒否期待 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2
+5着内率 ⑦V2 0点・受理期待 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+5着内率 ⑦V2 欠測・拒否期待 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2
+形式検証合格 32 PHPの不一致 0 統合例照合 4
+
+■ saved_case.py
+保存単勝 20261108-5-05-2-11 18頭、7番人気 11 番、単勝 13.2 倍
+6分前単勝と馬番以外の資料・採点は合成。混戦、両役の独立根拠数同一、一致加点0。
+実測率 ⑪V2 0点・受理期待 形式検証合格 1st通常/復旧、2nd通常/復旧 受理 受理 受理 受理 B帯 SWAP 統合例 (2, 4, 5, 3, 11, 14, 1)
+実測率 ⑪V2 欠測・拒否期待 形式検証合格 1st通常/復旧、2nd通常/復旧 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 B帯 EVIDENCE_BASIS 統合例 未実施
+3着内率 ⑪V2 0点・受理期待 形式検証合格 1st通常/復旧、2nd通常/復旧 受理 受理 受理 受理 B帯 SWAP 統合例 (2, 4, 5, 3, 11, 14, 1)
+3着内率 ⑪V2 欠測・拒否期待 形式検証合格 1st通常/復旧、2nd通常/復旧 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 BANDS621_FALSE_MISSING_V2 B帯 EVIDENCE_BASIS 統合例 未実施
+判定 16 不一致 0
+
+■ alias_verify.py
+第6.2版相当の合成設定を厳密に移行して検査 https://json-schema.org/draft/2020-12/schema
+単独 0/2/10 両率あり・採点済 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 0 B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+単独 0/2/10 両率あり・引用 期待 拒否 実際 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 不一致 0
+単独 0/2/10 両率あり・未引用 期待 拒否 実際 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 不一致 0
+単独 4/2/10 両率あり・採点済 期待 拒否 実際 BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR 不一致 0
+単独 4/2/10 両率あり・引用 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 None B帯 EVIDENCE_BASIS 両役を統合した例 (1, 2, 3, 7, 8, 9, 14) checkMerge 合格
+単独 4/2/10 両率あり・未引用 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 None B帯 EVIDENCE_BASIS 両役を統合した例 (1, 2, 3, 7, 8, 9, 14) checkMerge 合格
+同一母数の別名を追加 0/2/10 両率あり・採点済 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 0 B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+同一母数の別名を追加 0/2/10 両率あり・引用 期待 拒否 実際 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 不一致 0
+同一母数の別名を追加 0/2/10 両率あり・未引用 期待 拒否 実際 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 不一致 0
+同一母数の別名を追加 4/2/10 両率あり・採点済 期待 拒否 実際 BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR 不一致 0
+同一母数の別名を追加 4/2/10 両率あり・引用 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 None B帯 EVIDENCE_BASIS 両役を統合した例 (1, 2, 3, 7, 8, 9, 14) checkMerge 合格
+同一母数の別名を追加 4/2/10 両率あり・未引用 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 None B帯 EVIDENCE_BASIS 両役を統合した例 (1, 2, 3, 7, 8, 9, 14) checkMerge 合格
+同一母数の写しを追加 0/2/10 両率あり・採点済 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 0 B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+同一母数の写しを追加 0/2/10 両率あり・引用 期待 拒否 実際 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 不一致 0
+同一母数の写しを追加 0/2/10 両率あり・未引用 期待 拒否 実際 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 不一致 0
+同一母数の写しを追加 4/2/10 両率あり・採点済 期待 拒否 実際 BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR BANDS621_SCORE_MATERIAL_SIMILAR 不一致 0
+同一母数の写しを追加 4/2/10 両率あり・引用 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 None B帯 EVIDENCE_BASIS 両役を統合した例 (1, 2, 3, 7, 8, 9, 14) checkMerge 合格
+同一母数の写しを追加 4/2/10 両率あり・未引用 期待 受理 実際 受理 受理 受理 受理 不一致 0
+  ⑦H4 None B帯 EVIDENCE_BASIS 両役を統合した例 (1, 2, 3, 7, 8, 9, 14) checkMerge 合格
+通常・復旧の形式検証を通過 72 PHP判定の不一致 0 統合例を照合 9
+
+■ alias_v5.php
+単独 3着内/5着内/母数=0/2/10 V5の引用=類似成績 期待=受理 実際={"受理":4}
+単独 3着内/5着内/母数=0/2/10 V5の引用=複勝両端 期待=受理 実際={"受理":4}
+単独 3着内/5着内/母数=4/2/10 V5の引用=類似成績 期待=BANDS621_SCORE_MATERIAL_V5 実際={"BANDS621_SCORE_MATERIAL_V5":4}
+単独 3着内/5着内/母数=4/2/10 V5の引用=複勝両端 期待=受理 実際={"受理":4}
+同一母数の別名を追加 3着内/5着内/母数=0/2/10 V5の引用=類似成績 期待=受理 実際={"受理":4}
+同一母数の別名を追加 3着内/5着内/母数=0/2/10 V5の引用=複勝両端 期待=受理 実際={"受理":4}
+同一母数の別名を追加 3着内/5着内/母数=4/2/10 V5の引用=類似成績 期待=BANDS621_SCORE_MATERIAL_V5 実際={"BANDS621_SCORE_MATERIAL_V5":4}
+同一母数の別名を追加 3着内/5着内/母数=4/2/10 V5の引用=複勝両端 期待=受理 実際={"受理":4}
+同一母数の写しを追加 3着内/5着内/母数=0/2/10 V5の引用=類似成績 期待=受理 実際={"受理":4}
+同一母数の写しを追加 3着内/5着内/母数=0/2/10 V5の引用=複勝両端 期待=受理 実際={"受理":4}
+同一母数の写しを追加 3着内/5着内/母数=4/2/10 V5の引用=類似成績 期待=BANDS621_SCORE_MATERIAL_V5 実際={"BANDS621_SCORE_MATERIAL_V5":4}
+同一母数の写しを追加 3着内/5着内/母数=4/2/10 V5の引用=複勝両端 期待=受理 実際={"受理":4}
+判定数 48 不一致 0
+
+■ odds_case.py
+第6.2版を模した設定を厳密移行。規格 https://json-schema.org/draft/2020-12/schema
+9分前単勝の単位 'odds' ⑦H2 採点済み 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+9分前単勝の単位 'odds' ⑦H2 欠測 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2
+9分前単勝の単位 '倍' ⑦H2 採点済み 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+9分前単勝の単位 '倍' ⑦H2 欠測 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2
+9分前単勝の単位 'Odds' ⑦H2 採点済み 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+9分前単勝の単位 'Odds' ⑦H2 欠測 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2
+9分前単勝の単位 'ODDS' ⑦H2 採点済み 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+9分前単勝の単位 'ODDS' ⑦H2 欠測 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2
+9分前単勝の単位 'odds ' ⑦H2 採点済み 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+9分前単勝の単位 'odds ' ⑦H2 欠測 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2
+H2の誤欠測が両役とも通過し、統合例でも候補を受理した条件数 0
+通常・復旧 40 不一致 0
+
+■ roster.php
+21 分前 整合・全時点 期待=受理 実際={"受理":7}
+21 分前 整合・9分省略 期待=受理 実際={"受理":7}
+21 分前 矛盾・全時点 期待=BANDS621_MARKET_ROSTER 実際={"BANDS621_MARKET_ROSTER":7}
+21 分前 矛盾・9分省略 期待=BANDS621_MARKET_ROSTER 実際={"BANDS621_MARKET_ROSTER":7}
+18 分前 整合・全時点 期待=受理 実際={"受理":7}
+18 分前 整合・9分省略 期待=受理 実際={"受理":7}
+18 分前 矛盾・全時点 期待=BANDS621_MARKET_ROSTER 実際={"BANDS621_MARKET_ROSTER":7}
+18 分前 矛盾・9分省略 期待=BANDS621_MARKET_ROSTER 実際={"BANDS621_MARKET_ROSTER":7}
+15 分前 整合・全時点 期待=受理 実際={"受理":7}
+15 分前 整合・9分省略 期待=受理 実際={"受理":7}
+15 分前 矛盾・全時点 期待=BANDS621_MARKET_ROSTER 実際={"BANDS621_MARKET_ROSTER":7}
+15 分前 矛盾・9分省略 期待=BANDS621_MARKET_ROSTER 実際={"BANDS621_MARKET_ROSTER":7}
+12 分前 整合・全時点 期待=受理 実際={"受理":7}
+12 分前 整合・9分省略 期待=受理 実際={"受理":7}
+12 分前 矛盾・全時点 期待=BANDS621_MARKET_ROSTER 実際={"BANDS621_MARKET_ROSTER":7}
+12 分前 矛盾・9分省略 期待=BANDS621_MARKET_ROSTER 実際={"BANDS621_MARKET_ROSTER":7}
+検査 112 不一致 0
+
+■ units.php
+H1 単位=着 期待=受理 実際={"受理":4}
+H1 単位=rank 期待=受理 実際={"受理":4}
+H1 単位=順位 期待=受理 実際={"受理":4}
+H1 単位=人気 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H1":4}
+H1 単位=倍 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H1":4}
+H1 単位=頭 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H1":4}
+H2 単位=人気 期待=受理 実際={"受理":4}
+H2 単位=rank 期待=受理 実際={"受理":4}
+H2 単位=順位 期待=受理 実際={"受理":4}
+H2 単位=着 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+H2 単位=倍 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+H2 単位=頭 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+H3最下位 単位=人気 期待=受理 実際={"受理":4}
+H3最下位 単位=rank 期待=受理 実際={"受理":4}
+H3最下位 単位=順位 期待=受理 実際={"受理":4}
+H3最下位 単位=着 期待=拒否 実際={"BANDS621_GAP_RANK_REF":4}
+H3最下位 単位=倍 期待=拒否 実際={"BANDS621_GAP_RANK_REF":4}
+H3最下位 単位=頭 期待=拒否 実際={"BANDS621_GAP_RANK_REF":4}
+H3断層 単位=ratio 期待=受理 実際={"受理":4}
+H3断層 単位=倍 期待=受理 実際={"受理":4}
+H3断層 単位=秒 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H3":4}
+H3断層 単位=頭 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H3":4}
+H3断層 単位=件 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H3":4}
+H3断層 単位=走 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H3":4}
+検査 96 不一致 0
+
+■ ranges.php
+H2 上限の単位=[odds] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H5 上限の単位=[odds] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H2 上限の単位=[odds] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+H5 上限の単位=[odds] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H5":4}
+H2 上限の単位=[倍] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H5 上限の単位=[倍] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H2 上限の単位=[倍] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+H5 上限の単位=[倍] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H5":4}
+H2 上限の単位=[Odds] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H5 上限の単位=[Odds] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H2 上限の単位=[Odds] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+H5 上限の単位=[Odds] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H5":4}
+H2 上限の単位=[ODDS] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H5 上限の単位=[ODDS] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H2 上限の単位=[ODDS] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+H5 上限の単位=[ODDS] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H5":4}
+H2 上限の単位=[odds ] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H5 上限の単位=[odds ] 9分前下限2.0 上限=2.1 期待=受理 実際={"受理":4}
+H2 上限の単位=[odds ] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+H5 上限の単位=[odds ] 9分前下限2.0 上限=1.9 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_H5":4}
+検査 80 不一致 0
+
+■ numerator_unit.php
+count H4=0 期待=受理 実際={"受理":4}
+count H4=null 期待=拒否 実際={"BANDS621_FALSE_MISSING_H4":4}
+件 H4=0 期待=受理 実際={"受理":4}
+件 H4=null 期待=拒否 実際={"BANDS621_FALSE_MISSING_H4":4}
+頭 H4=0 期待=受理 実際={"受理":4}
+頭 H4=null 期待=拒否 実際={"BANDS621_FALSE_MISSING_H4":4}
+走 H4=0 期待=受理 実際={"受理":4}
+走 H4=null 期待=拒否 実際={"BANDS621_FALSE_MISSING_H4":4}
+kg H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+kg H4=null 期待=受理 実際={"受理":4}
+秒 H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+秒 H4=null 期待=受理 実際={"受理":4}
+順位 H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+順位 H4=null 期待=受理 実際={"受理":4}
+percent H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+percent H4=null 期待=受理 実際={"受理":4}
+1st・2nd / 通常・復旧で一致=64 不一致=0
+
+■ band41.py
+元の欠測表 帯順位×2 {7: None, 8: None, 9: None} YELLOW_UNAVAILABLE (1, 2, 3, 4, 7)
+右に帯をそのまま置く 拒否 固定時の欠測馬に別の計算値を混入、または未知の欠測馬あり
+帯を複製して順番にupdate 拒否 固定時の欠測馬に別の計算値を混入、または未知の欠測馬あり
+右に読取専用の帯を置く 拒否 結合表の先頭で帯全体の上書き履歴が不明。結合前の帯を複製し、更新元を順に update してください
+右にitemsの読取専用表を置く 拒否 結合表の先頭で帯全体の上書き履歴が不明。結合前の帯を複製し、更新元を順に update してください
+欠測検査で想定と異なる結果 0 / 5 []
+
+■ view41.py
+直接 拒否 登録行と参照値が一致しません
+読取専用 拒否 登録行と参照値が一致しません
+項目 拒否 登録行と参照値が一致しません
+読取専用の項目 拒否 登録行と参照値が一致しません
+見逃し 0 / 4
+
+■ check_migration.py
+24	https://json-schema.org/draft/2020-12/schema	facts	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2020-12/schema	facts	control	0	2	OK		valid	valid	valid	valid
+24	https://json-schema.org/draft/2020-12/schema	market	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2020-12/schema	market	control	0	2	OK		valid	valid	valid	valid
+24	https://json-schema.org/draft/2020-12/schema	acceleration	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2020-12/schema	acceleration	control	0	2	OK		valid	valid	valid	valid
+24	https://json-schema.org/draft/2020-12/schema	interpretation	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2020-12/schema	interpretation	control	0	2	OK		valid	valid	valid	valid
+6.2	https://json-schema.org/draft/2020-12/schema	facts	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2020-12/schema	facts	control	0	2	OK		valid	valid	valid	valid
+6.2	https://json-schema.org/draft/2020-12/schema	market	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2020-12/schema	market	control	0	2	OK		valid	valid	valid	valid
+6.2	https://json-schema.org/draft/2020-12/schema	acceleration	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2020-12/schema	acceleration	control	0	2	OK		valid	valid	valid	valid
+6.2	https://json-schema.org/draft/2020-12/schema	interpretation	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2020-12/schema	interpretation	control	0	2	OK		valid	valid	valid	valid
+24	https://json-schema.org/draft/2019-09/schema	facts	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2019-09/schema	facts	control	0	2	OK	
+24	https://json-schema.org/draft/2019-09/schema	market	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2019-09/schema	market	control	0	2	OK	
+24	https://json-schema.org/draft/2019-09/schema	acceleration	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2019-09/schema	acceleration	control	0	2	OK	
+24	https://json-schema.org/draft/2019-09/schema	interpretation	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2019-09/schema	interpretation	control	0	2	OK	
+6.2	https://json-schema.org/draft/2019-09/schema	facts	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2019-09/schema	facts	control	0	2	OK	
+6.2	https://json-schema.org/draft/2019-09/schema	market	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2019-09/schema	market	control	0	2	OK	
+6.2	https://json-schema.org/draft/2019-09/schema	acceleration	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2019-09/schema	acceleration	control	0	2	OK	
+6.2	https://json-schema.org/draft/2019-09/schema	interpretation	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2019-09/schema	interpretation	control	0	2	OK	
+24	http://json-schema.org/draft-07/schema#	facts	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	http://json-schema.org/draft-07/schema#	facts	control	0	2	OK	
+24	http://json-schema.org/draft-07/schema#	market	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	http://json-schema.org/draft-07/schema#	market	control	0	2	OK	
+24	http://json-schema.org/draft-07/schema#	acceleration	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	http://json-schema.org/draft-07/schema#	acceleration	control	0	2	OK	
+24	http://json-schema.org/draft-07/schema#	interpretation	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	http://json-schema.org/draft-07/schema#	interpretation	control	0	2	OK	
+6.2	http://json-schema.org/draft-07/schema#	facts	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	http://json-schema.org/draft-07/schema#	facts	control	0	2	OK	
+6.2	http://json-schema.org/draft-07/schema#	market	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	http://json-schema.org/draft-07/schema#	market	control	0	2	OK	
+6.2	http://json-schema.org/draft-07/schema#	acceleration	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	http://json-schema.org/draft-07/schema#	acceleration	control	0	2	OK	
+6.2	http://json-schema.org/draft-07/schema#	interpretation	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	http://json-schema.org/draft-07/schema#	interpretation	control	0	2	OK	
+Cases 48 mismatches 0
+
+試験の起動数 13 期待との差あり 0 実行エラー 0
+差あり
+同じ不具合を複数経路で調べています。試験の本数は原因の数や影響レース数と一致しません。

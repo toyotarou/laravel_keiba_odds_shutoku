@@ -1,0 +1,48 @@
+Python 3.12.16 PHP 8.0.30
+構文確認　Python 156 本、PHP 31 本
+検査 check_math28.py 終了値 0
+同じ合計で異なる配分の拒否 一致 288 / 288 不一致 0
+正しい配分表 一致 12 / 12 不一致 0
+正常な役割枠 一致 114 / 114 不一致 0
+2nd上限違いの拒否 一致 171 / 171 不一致 0
+成立しない固定時1st枠の拒否 一致 150 / 150 不一致 0
+順位表更新時の統合結果維持 一致 456 / 456 不一致 0
+うち参考馬混入防止 一致 72 / 72 不一致 0
+順位表の欠落・重複の拒否 一致 36 / 36 不一致 0
+全頭の強化順位 一致 30 / 30 不一致 0
+全体の欠測判定 一致 207 / 207 不一致 0
+全体の強化値不一致の拒否 一致 207 / 207 不一致 0
+帯の強化順位 一致 45 / 45 不一致 0
+帯の欠測判定 一致 203 / 203 不一致 0
+帯の母数変更の拒否 一致 404 / 404 不一致 0
+帯の強化値不一致の拒否 一致 203 / 203 不一致 0
+REFだけの順位を拒否 一致 4 / 4 不一致 0
+検査 check_php28.php 終了値 0
+判定数 {"source_valid":5,"source_reject":17,"copy_valid":12,"copy_reject":48,"issue_valid":18,"issue_reject":18,"score_valid":48,"score_reject":336,"market_valid":192,"market_reject":1440,"yellow_valid":176,"yellow_reject":360,"input_valid":788,"input_reject":2102} 合計 5560
+強化順位と末席の整数比較、転記・診断・採点・市場根拠・1st辞書・原本保持　合格
+検査 check_contract28.py 終了値 0
+該当試験 {'正常': 348, '頭数': 24, '点数': 504, 'role_cap': 18, 'target_count': 24, 'public_candidates': 12, 'shortfalls': 12, 'snapshot_hash': 24, 'yellow_reviews': 24, 'quota': 42, 'role_quota': 42, '旧下限1': 18, '旧上限の否定表記': 18, '矛盾の停止': 48, '復旧順位': 144, '出典のみ': 36, '復旧の型・帯': 48} 計 1386
+不一致 {} 計 0
+検査 check_state28.py 終了値 0
+候補・不足・診断・ハッシュの条件 {'conditions': 192, 'old': 576, 'blocked': 48, 'accepted': 954, 'kept_max': 288, 'kept_min': 54} 不一致 {}
+検査 check_ref28.py 終了値 0
+eligibility {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+tier {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+evidence {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+flag {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+choice {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+exclusive {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+dependency {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+only_A {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+only_two {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+independent {'schemas': 6, 'controls': 54, 'ok': 54, 'denied': 54}
+extra {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+enum_order {'schemas': 6, 'controls': 54, 'ok': 72, 'denied': 36}
+enum_narrow {'schemas': 6, 'controls': 54, 'denied': 72, 'ok': 36}
+参考馬の監査と根拠の列挙 {'schemas': 78, 'controls': 702, 'ok': 882, 'denied': 522}
+検査 check_pair28.py 終了値 0
+保存単勝・1頭ずつの黄色欠測・両役・4状態・採点2状態 {'PHP': 3552, '欠測組合せ': 1024, 'ペア移行': 6, '通常': 96, '異常拒否': 528, '復旧': 96, '抜粋停止': 12}
+3,552組の各帯の判定 {'KEEP': 1704, 'SWAP': 1660, 'NO_BOUNDARY': 1544, 'EVIDENCE_BASIS': 1292, 'SELECTION_DISABLED': 2664, 'YELLOW_UNAVAILABLE': 1792}
+全欄を補った試験回答16組でもPHP照合。3規格・2版で旧原本の不変・再出力防止を確認。
+修正版28の追加試験 6 本を実行
+修正版28　指定した試験に合格。実際の運用設定・実回答・配信は対象外です。

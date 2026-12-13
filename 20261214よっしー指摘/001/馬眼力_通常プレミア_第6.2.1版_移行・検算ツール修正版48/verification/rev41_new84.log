@@ -1,0 +1,328 @@
+SHA-256 一致 668 ファイル
+Python 3.12.16 jsonschema 4.26.0 mpmath 1.3.0 PHP CLI 8.4.28
+構文確認　Python 247 本、PHP 99 本
+試験 checks41/h2_cancel.php 終了値 0 (1/20)
+17頭対照 1st checkReply 9分前実順位=7 申告=7 期待=受理 実際=受理
+17頭対照 1st checkRecovery 9分前実順位=7 申告=7 期待=受理 実際=受理
+17頭対照 2nd checkReply 9分前実順位=7 申告=7 期待=受理 実際=受理
+17頭対照 2nd checkRecovery 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭実測対照 1st checkReply 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭実測対照 1st checkRecovery 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭実測対照 2nd checkReply 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭実測対照 2nd checkRecovery 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭同じ順位 1st checkReply 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭同じ順位 1st checkRecovery 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭同じ順位 2nd checkReply 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭同じ順位 2nd checkRecovery 9分前実順位=7 申告=7 期待=受理 実際=受理
+18頭順位変化 1st checkReply 9分前実順位=8 申告=8 期待=受理 実際=受理
+18頭順位変化 1st checkRecovery 9分前実順位=8 申告=8 期待=受理 実際=受理
+18頭順位変化 2nd checkReply 9分前実順位=8 申告=8 期待=受理 実際=受理
+18頭順位変化 2nd checkRecovery 9分前実順位=8 申告=8 期待=受理 実際=受理
+元単勝の親が1頭欠落 1st checkReply 9分前実順位=8 申告=7 期待=BANDS621_MARKET_COMPARISON 実際=BANDS621_MARKET_COMPARISON
+元単勝の親が1頭欠落 1st checkRecovery 9分前実順位=8 申告=7 期待=BANDS621_MARKET_COMPARISON 実際=BANDS621_MARKET_COMPARISON
+元単勝の親が1頭欠落 2nd checkReply 9分前実順位=8 申告=7 期待=BANDS621_MARKET_COMPARISON 実際=BANDS621_MARKET_COMPARISON
+元単勝の親が1頭欠落 2nd checkRecovery 9分前実順位=8 申告=7 期待=BANDS621_MARKET_COMPARISON 実際=BANDS621_MARKET_COMPARISON
+回答の不一致 0 / 20、凍結入力の照合5組はすべて通過
+試験 checks41/h2_raw_cancel.php 終了値 0 (2/20)
+1st checkReply 9分前実測人気=なし H2=欠測 期待=受理 実際=受理
+1st checkRecovery 9分前実測人気=なし H2=欠測 期待=受理 実際=受理
+2nd checkReply 9分前実測人気=なし H2=欠測 期待=受理 実際=受理
+2nd checkRecovery 9分前実測人気=なし H2=欠測 期待=受理 実際=受理
+1st checkReply 9分前実測人気=17 H2=欠測 期待=BANDS621_FALSE_MISSING_H2 実際=BANDS621_FALSE_MISSING_H2
+1st checkRecovery 9分前実測人気=17 H2=欠測 期待=BANDS621_FALSE_MISSING_H2 実際=BANDS621_FALSE_MISSING_H2
+2nd checkReply 9分前実測人気=17 H2=欠測 期待=BANDS621_FALSE_MISSING_H2 実際=BANDS621_FALSE_MISSING_H2
+2nd checkRecovery 9分前実測人気=17 H2=欠測 期待=BANDS621_FALSE_MISSING_H2 実際=BANDS621_FALSE_MISSING_H2
+1st checkReply 9分前実測人気=18 H2=欠測 期待=BANDS621_FALSE_MISSING_H2 実際=BANDS621_FALSE_MISSING_H2
+1st checkRecovery 9分前実測人気=18 H2=欠測 期待=BANDS621_FALSE_MISSING_H2 実際=BANDS621_FALSE_MISSING_H2
+2nd checkReply 9分前実測人気=18 H2=欠測 期待=BANDS621_FALSE_MISSING_H2 実際=BANDS621_FALSE_MISSING_H2
+2nd checkRecovery 9分前実測人気=18 H2=欠測 期待=BANDS621_FALSE_MISSING_H2 実際=BANDS621_FALSE_MISSING_H2
+1st checkReply 9分前実測人気=17 H2=既知 期待=受理 実際=受理
+1st checkRecovery 9分前実測人気=17 H2=既知 期待=受理 実際=受理
+2nd checkReply 9分前実測人気=17 H2=既知 期待=受理 実際=受理
+2nd checkRecovery 9分前実測人気=17 H2=既知 期待=受理 実際=受理
+1st checkReply 9分前実測人気=18 H2=既知 期待=受理 実際=受理
+1st checkRecovery 9分前実測人気=18 H2=既知 期待=受理 実際=受理
+2nd checkReply 9分前実測人気=18 H2=既知 期待=受理 実際=受理
+2nd checkRecovery 9分前実測人気=18 H2=既知 期待=受理 実際=受理
+回答の不一致 0 / 20、凍結入力の照合5組はすべて通過
+試験 checks41/h2_size.php 終了値 0 (3/20)
+直接 N=17 6分前17位 H2=0 期待=受理 実際={"受理":4}
+直接 N=17 6分前17位 H2=null 期待=拒否 実際={"BANDS621_FALSE_MISSING_H2":4}
+直接 N=17 6分前18位 H2=0 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+直接 N=17 6分前18位 H2=null 期待=受理 実際={"受理":4}
+直接 N=17 6分前19位 H2=0 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+直接 N=17 6分前19位 H2=null 期待=受理 実際={"受理":4}
+写し N=17 6分前17位 H2=0 期待=受理 実際={"受理":4}
+写し N=17 6分前17位 H2=null 期待=拒否 実際={"BANDS621_FALSE_MISSING_H2":4}
+写し N=17 6分前18位 H2=0 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+写し N=17 6分前18位 H2=null 期待=受理 実際={"受理":4}
+写し N=17 6分前19位 H2=0 期待=拒否 実際={"BANDS621_MARKET_COMPARISON":4}
+写し N=17 6分前19位 H2=null 期待=受理 実際={"受理":4}
+1st・2nd / 通常・復旧で一致=48 不一致=0
+試験 checks41/h3_last.php 終了値 0 (4/20)
+実測人気あり H3=0 期待=受理 実際={"受理":4}
+実測人気あり H3=null 期待=拒否 実際={"BANDS621_GAP_RANK_REF":4}
+人気なし H3=null 期待=受理 実際={"受理":4}
+補正OPIのみに依存 H3=0 期待=拒否 実際={"BANDS621_SOURCE_OPI":4}
+補正OPIのみに依存 H3=null 期待=受理 実際={"受理":4}
+3分前のみに依存 H3=0 期待=拒否 実際={"BANDS621_SOURCE_LATE_MARKET":4}
+3分前のみに依存 H3=null 期待=受理 実際={"受理":4}
+実測人気に加え補正OPI依存あり H3=0 期待=受理 実際={"受理":4}
+実測人気に加え補正OPI依存あり H3=null 期待=拒否 実際={"BANDS621_GAP_RANK_REF":4}
+1st・2nd / 通常・復旧で一致=36 不一致=0
+試験 checks41/h4_numerator.php 終了値 0 (5/20)
+正常 H4=0 期待=受理 実際={"受理":4}
+正常 H4=null 期待=拒否 実際={"BANDS621_FALSE_MISSING_H4":4}
+分子が別馬 H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+分子が別馬 H4=null 期待=受理 実際={"受理":4}
+分子が別集計 H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+分子が別集計 H4=null 期待=受理 実際={"受理":4}
+分子だけ時刻違い H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+分子だけ時刻違い H4=null 期待=受理 実際={"受理":4}
+母数が別集計 H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+母数が別集計 H4=null 期待=受理 実際={"受理":4}
+分子が母数超過 H4=0 期待=拒否 実際={"BANDS621_SCORE_MATERIAL_SIMILAR":4}
+分子が母数超過 H4=null 期待=受理 実際={"受理":4}
+1st・2nd / 通常・復旧で一致=48 不一致=0
+試験 checks41/live_cancel.php 終了値 0 (6/20)
+OK 正常 明示 受理
+OK 正常 記録 受理
+OK 正常 旧形式 受理
+OK 取消馬が順位に残存 明示 BANDS621_MERGED_ORDER
+OK 取消馬が順位に残存 記録 BANDS621_MERGED_ORDER
+OK 取消馬が順位に残存 旧形式 BANDS621_MERGED_ORDER
+OK 有効馬番の二重登録 明示 BANDS621_ACTIVE_HORSE
+OK 有効馬番の二重登録 記録 BANDS621_ACTIVE_HORSE
+OK 有効馬番の二重登録 旧形式 BANDS621_ACTIVE_HORSE
+OK 取消前の数を維持 明示 BANDS621_LIVE_TARGET
+OK 取消前の数を維持 記録 BANDS621_LIVE_TARGET
+OK 取消前の数を維持 旧形式 BANDS621_LIVE_TARGET
+OK 12番人気を詰めた 明示 BANDS621_MERGED_ORDER
+OK 12番人気を詰めた 記録 BANDS621_MERGED_ORDER
+OK 12番人気を詰めた 旧形式 BANDS621_MERGED_ORDER
+OK 選出停止で候補残存 明示 BANDS621_LIVE_DISABLED
+OK 選出停止で候補残存 記録 BANDS621_LIVE_DISABLED
+OK 選出停止で候補残存 旧形式 BANDS621_LIVE_DISABLED
+OK 順序飛ばし 明示 BANDS621_MERGED_PREFIX_B
+OK 順序飛ばし 記録 BANDS621_MERGED_PREFIX_B
+OK 順序飛ばし 旧形式 BANDS621_MERGED_PREFIX_B
+OK 正しい補充 明示 受理
+OK 正しい補充 記録 受理
+OK 正しい補充 旧形式 受理
+OK 欠員放置 明示 BANDS621_UNFILLED_B
+OK 欠員放置 記録 BANDS621_UNFILLED_B
+OK 欠員放置 旧形式 BANDS621_UNFILLED_B
+OK 満たせない欠員 明示 受理
+OK 満たせない欠員 記録 受理
+OK 満たせない欠員 旧形式 受理
+OK 補充先の誤り 明示 BANDS621_LIVE_QUOTA_A
+OK 補充先の誤り 記録 BANDS621_LIVE_QUOTA_A
+OK 補充先の誤り 旧形式 BANDS621_DIRECT_A
+OK 全馬取消 明示 受理
+OK 全馬取消 記録 受理
+OK 全馬取消 旧形式 受理
+取消時の統合 不一致 0 / 36
+試験 checks41/h4_v5.php 終了値 0 (7/20)
+出典の形式	共通キー	3着内/5着内/母数	V5の資料	期待	1st通常	1st復旧	2nd通常	2nd復旧	不一致数
+圧縮	sample7	0/2/10	類似成績	受理	受理	受理	受理	受理	0
+圧縮	sample7	0/2/10	複勝両端	受理	受理	受理	受理	受理	0
+圧縮	sample7	4/2/10	類似成績	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	0
+圧縮	sample7	4/2/10	複勝両端	受理	受理	受理	受理	受理	0
+圧縮	n7	0/2/10	類似成績	受理	受理	受理	受理	受理	0
+圧縮	n7	0/2/10	複勝両端	受理	受理	受理	受理	受理	0
+圧縮	n7	4/2/10	類似成績	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	0
+圧縮	n7	4/2/10	複勝両端	受理	受理	受理	受理	受理	0
+展開	sample7	0/2/10	類似成績	受理	受理	受理	受理	受理	0
+展開	sample7	0/2/10	複勝両端	受理	受理	受理	受理	受理	0
+展開	sample7	4/2/10	類似成績	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	0
+展開	sample7	4/2/10	複勝両端	受理	受理	受理	受理	受理	0
+展開	n7	0/2/10	類似成績	受理	受理	受理	受理	受理	0
+展開	n7	0/2/10	複勝両端	受理	受理	受理	受理	受理	0
+展開	n7	4/2/10	類似成績	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	BANDS621_SCORE_MATERIAL_V5	0
+展開	n7	4/2/10	複勝両端	受理	受理	受理	受理	受理	0
+判定数 64  不一致 0  一致 64
+試験 checks41/h4_keys.php 終了値 0 (8/20)
+共通キー	3着内/5着内/母数	回答	期待	1st通常	1st復旧	2nd通常	2nd復旧	統合例	不一致数
+sample7	0/2/10	両率あり・採点済	受理	受理	受理	受理	受理	1,2,3,7,8,10,14	0
+sample7	0/2/10	両率あり・引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+sample7	0/2/10	両率あり・未引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+sample7	4/2/10	両率あり・採点済	拒否	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	未実施	0
+sample7	4/2/10	両率あり・引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+sample7	4/2/10	両率あり・未引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+n7	0/2/10	両率あり・採点済	受理	受理	受理	受理	受理	1,2,3,7,8,10,14	0
+n7	0/2/10	両率あり・引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+n7	0/2/10	両率あり・未引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+n7	4/2/10	両率あり・採点済	拒否	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	未実施	0
+n7	4/2/10	両率あり・引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+n7	4/2/10	両率あり・未引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+a7	0/2/10	両率あり・採点済	受理	受理	受理	受理	受理	1,2,3,7,8,10,14	0
+a7	0/2/10	両率あり・引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+a7	0/2/10	両率あり・未引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+a7	4/2/10	両率あり・採点済	拒否	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	未実施	0
+a7	4/2/10	両率あり・引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+a7	4/2/10	両率あり・未引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+b7	0/2/10	両率あり・採点済	受理	受理	受理	受理	受理	1,2,3,7,8,10,14	0
+b7	0/2/10	両率あり・引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+b7	0/2/10	両率あり・未引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+b7	4/2/10	両率あり・採点済	拒否	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	未実施	0
+b7	4/2/10	両率あり・引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+b7	4/2/10	両率あり・未引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+count3	0/2/10	両率あり・採点済	受理	受理	受理	受理	受理	1,2,3,7,8,10,14	0
+count3	0/2/10	両率あり・引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+count3	0/2/10	両率あり・未引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+count3	4/2/10	両率あり・採点済	拒否	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	未実施	0
+count3	4/2/10	両率あり・引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+count3	4/2/10	両率あり・未引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+count5	0/2/10	両率あり・採点済	受理	受理	受理	受理	受理	1,2,3,7,8,10,14	0
+count5	0/2/10	両率あり・引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+count5	0/2/10	両率あり・未引用	拒否	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	未実施	0
+count5	4/2/10	両率あり・採点済	拒否	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	BANDS621_SCORE_MATERIAL_SIMILAR	未実施	0
+count5	4/2/10	両率あり・引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+count5	4/2/10	両率あり・未引用	受理	受理	受理	受理	受理	1,2,3,7,8,9,14	0
+判定数 144  不一致 0  一致 144
+試験 checks41/h2_merge.py 終了値 0 (9/20)
+第6.2版を模した設定を厳密移行。規格 https://json-schema.org/draft/2020-12/schema
+9分前の実測人気 17 ⑦H2 採点済み 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+9分前の実測人気 17 ⑦H2 欠測 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2
+9分前の実測人気 18 ⑦H2 採点済み 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+9分前の実測人気 18 ⑦H2 欠測 両役とも形式検証合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2 BANDS621_FALSE_MISSING_H2
+H2の誤欠測が両役とも通過し、統合例でも候補を受理した条件数 0
+試験 checks41/h4_merge.py 終了値 0 (10/20)
+第6.2版を模した設定を厳密移行。規格 https://json-schema.org/draft/2020-12/schema
+両率あり・採点済 通常・復旧の形式検証は両役とも合格、1st通常/復旧・2nd通常/復旧 受理 受理 受理 受理
+  ⑦H4 0 B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+両率あり・引用 通常・復旧の形式検証は両役とも合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4
+両率あり・未引用 通常・復旧の形式検証は両役とも合格、1st通常/復旧・2nd通常/復旧 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4 BANDS621_FALSE_MISSING_H4
+H4の誤欠測が両役とも通過し、統合例でも候補を受理した条件数 0
+試験 checks41/numeric.py 終了値 0 (11/20)
+保存単勝 {'レース': 15, '頭数': 207, '末席比較': 324, '欠測': 201} 不一致0
+合成データ {'レース': 155, '頭数': 1422, '末席比較': 2190, '欠測': 1368} 不一致0
+試験 checks41/union.py 終了値 0 (12/20)
+実際に⑧が欠測の表 ('YELLOW_UNAVAILABLE', [7, 8, 9])
+履歴を引き継いで欠測を上書きした対照群 拒否
+通常dictを左に置いて結合した対照群 拒否
+帯を左に置いて結合した対照群 拒否
+ChainMap を左に置いて欠測を上書き 拒否
+読取専用ChainMap を左に置いて欠測を上書き 拒否
+OrderedDict を左に置いて欠測を上書き 拒否
+defaultdict を左に置いて欠測を上書き 拒否
+元表の⑧が欠測のままか True
+試験 checks41/fixed_view.py 終了値 0 (13/20)
+直結 ⑧の値 None 読める値で比較 ('YELLOW_UNAVAILABLE', [7, 8, 9]) 実際の比較 拒否
+直結 順位B () 読める値で統合 ((1, 2, 3), (0, 2, 0)) 実際の統合 拒否
+読取専用 ⑧の値 None 読める値で比較 ('YELLOW_UNAVAILABLE', [7, 8, 9]) 実際の比較 拒否
+読取専用 順位B () 読める値で統合 ((1, 2, 3), (0, 2, 0)) 実際の統合 拒否
+試験 checks41/rosters.php 終了値 0 (14/20)
+時点別の正本 252 判定、不一致 0
+試験 checks41/h4_all_keys.php 終了値 0 (15/20)
+展開 120 判定 不一致 0
+混在 512 判定 不一致 0
+H4の出典名と共通キー 合計 632 不一致 0
+試験 checks41/closure.py 終了値 0 (16/20)
+428472 {'許可': 267941, '停止': 160531} 不一致0
+試験 checks41/schema_edges.py 終了値 0 (17/20)
+合計 888 {('方針ID', '許可'): 576, ('方針ID', '停止'): 234, ('馬行', '許可'): 48, ('馬行', '停止'): 30} 不一致 0
+試験 checks41/python41.py 終了値 0 (18/20)
+{'複製の判定': 228, '複製後の原表保持': 228, '読取専用': 114, '削除履歴の保持': 144, '左の欠測を保持して拒否': 1680, '右の欠測を採用': 1680, '同じ固定値の結合': 1680, '元の表を保持': 1680, '参照矛盾を比較前に拒否': 12, '参照矛盾を順位計算前に拒否': 12, '参照矛盾を転記前に拒否': 24, '参照矛盾を統合前に拒否': 12} 合計 7494 不一致 0
+試験 checks41/validate.py 終了値 0 (19/20)
+停止 policy
+24	policy	control	1st	OK	OK
+24	policy	control	2nd	OK	OK
+停止 type
+24	type	control	1st	OK	OK
+24	type	control	2nd	OK	OK
+停止 gap
+24	gap	control	1st	OK	OK
+24	gap	control	2nd	OK	OK
+停止 citations
+24	citations	control	1st	OK	OK
+24	citations	control	2nd	OK	OK
+停止 policy
+6.2	policy	control	1st	OK	OK
+6.2	policy	control	2nd	OK	OK
+停止 type
+6.2	type	control	1st	OK	OK
+6.2	type	control	2nd	OK	OK
+停止 gap
+6.2	gap	control	1st	OK	OK
+6.2	gap	control	2nd	OK	OK
+停止 citations
+6.2	citations	control	1st	OK	OK
+6.2	citations	control	2nd	OK	OK
+試験 checks41/probe.py 終了値 0 (20/20)
+24	http://json-schema.org/draft-07/schema#	policy	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json と recovery_schema.json の共通条件　選出時の復旧条件が通常と両立しません。mode_policy_id の型・範囲・長さ・配列要素に共通の候補がありません
+24	http://json-schema.org/draft-07/schema#	policy	control	0	2	OK	
+24	http://json-schema.org/draft-07/schema#	type	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	http://json-schema.org/draft-07/schema#	type	control	0	2	OK	
+24	http://json-schema.org/draft-07/schema#	gap	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	http://json-schema.org/draft-07/schema#	gap	control	0	2	OK	
+24	http://json-schema.org/draft-07/schema#	citations	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items.scores.H2 と score_evidence.H2.source_refs が両立しません
+24	http://json-schema.org/draft-07/schema#	citations	control	0	2	OK	
+6.2	http://json-schema.org/draft-07/schema#	policy	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json と recovery_schema.json の共通条件　選出時の復旧条件が通常と両立しません。mode_policy_id の型・範囲・長さ・配列要素に共通の候補がありません
+6.2	http://json-schema.org/draft-07/schema#	policy	control	0	2	OK	
+6.2	http://json-schema.org/draft-07/schema#	type	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	http://json-schema.org/draft-07/schema#	type	control	0	2	OK	
+6.2	http://json-schema.org/draft-07/schema#	gap	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	http://json-schema.org/draft-07/schema#	gap	control	0	2	OK	
+6.2	http://json-schema.org/draft-07/schema#	citations	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items.scores.H2 と score_evidence.H2.source_refs が両立しません
+6.2	http://json-schema.org/draft-07/schema#	citations	control	0	2	OK	
+24	https://json-schema.org/draft/2019-09/schema	policy	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json と recovery_schema.json の共通条件　選出時の復旧条件が通常と両立しません。mode_policy_id の型・範囲・長さ・配列要素に共通の候補がありません
+24	https://json-schema.org/draft/2019-09/schema	policy	control	0	2	OK	
+24	https://json-schema.org/draft/2019-09/schema	type	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2019-09/schema	type	control	0	2	OK	
+24	https://json-schema.org/draft/2019-09/schema	gap	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2019-09/schema	gap	control	0	2	OK	
+24	https://json-schema.org/draft/2019-09/schema	citations	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items.scores.H2 と score_evidence.H2.source_refs が両立しません
+24	https://json-schema.org/draft/2019-09/schema	citations	control	0	2	OK	
+6.2	https://json-schema.org/draft/2019-09/schema	policy	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json と recovery_schema.json の共通条件　選出時の復旧条件が通常と両立しません。mode_policy_id の型・範囲・長さ・配列要素に共通の候補がありません
+6.2	https://json-schema.org/draft/2019-09/schema	policy	control	0	2	OK	
+6.2	https://json-schema.org/draft/2019-09/schema	type	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2019-09/schema	type	control	0	2	OK	
+6.2	https://json-schema.org/draft/2019-09/schema	gap	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2019-09/schema	gap	control	0	2	OK	
+6.2	https://json-schema.org/draft/2019-09/schema	citations	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items.scores.H2 と score_evidence.H2.source_refs が両立しません
+6.2	https://json-schema.org/draft/2019-09/schema	citations	control	0	2	OK	
+24	https://json-schema.org/draft/2020-12/schema	policy	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json と recovery_schema.json の共通条件　選出時の復旧条件が通常と両立しません。mode_policy_id の型・範囲・長さ・配列要素に共通の候補がありません
+24	https://json-schema.org/draft/2020-12/schema	policy	control	0	2	OK	
+24	https://json-schema.org/draft/2020-12/schema	type	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2020-12/schema	type	control	0	2	OK	
+24	https://json-schema.org/draft/2020-12/schema	gap	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+24	https://json-schema.org/draft/2020-12/schema	gap	control	0	2	OK	
+24	https://json-schema.org/draft/2020-12/schema	citations	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　horses.items.scores.H2 と score_evidence.H2.source_refs が両立しません
+24	https://json-schema.org/draft/2020-12/schema	citations	control	0	2	OK	
+6.2	https://json-schema.org/draft/2020-12/schema	policy	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json と recovery_schema.json の共通条件　選出時の復旧条件が通常と両立しません。mode_policy_id の型・範囲・長さ・配列要素に共通の候補がありません
+6.2	https://json-schema.org/draft/2020-12/schema	policy	control	0	2	OK	
+6.2	https://json-schema.org/draft/2020-12/schema	type	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2020-12/schema	type	control	0	2	OK	
+6.2	https://json-schema.org/draft/2020-12/schema	gap	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items の tier・eligibility・family_review・evidence が両立しません
+6.2	https://json-schema.org/draft/2020-12/schema	gap	control	0	2	OK	
+6.2	https://json-schema.org/draft/2020-12/schema	citations	invalid	2	0	OK	usage: patch_ref.py [-h] [--strict] source target
+patch_ref.py: error: 作成中止。入力を変更していません。recovery_schema.json　horses.items.scores.H2 と score_evidence.H2.source_refs が両立しません
+6.2	https://json-schema.org/draft/2020-12/schema	citations	control	0	2	OK	
+Cases 48 mismatches 0
+成功 20 / 20 起動単位（重複する試験を含む）

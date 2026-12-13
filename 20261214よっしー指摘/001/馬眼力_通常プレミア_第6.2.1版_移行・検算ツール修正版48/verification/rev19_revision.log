@@ -1,0 +1,54 @@
+検査 verify_branches18.py
+直接禁止 旧回答受理=9 移行停止=9
+対照57字 旧回答受理=9 両出力=9 新回答受理=72
+対照1件 旧回答受理=9 両出力=9 新回答受理=72
+旧版57字 旧回答受理=9 両出力=9 新回答受理=72
+旧版1件 旧回答受理=9 両出力=9 新回答受理=72
+項目名禁止 旧回答受理=9 移行停止=9
+文書内参照 旧回答受理=9 移行停止=9
+anyOf 旧回答受理=9 移行停止=9
+oneOf 旧回答受理=9 移行停止=9
+not-allOf 旧回答受理=9 移行停止=9
+全90構成中、不適合0構成。全構成で原本不変。
+検査 check_conditions18.py
+http://json-schema.org/draft-07/schema# names_then patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/propertyNames が必須欄 ['shortfalls'] を拒否します
+https://json-schema.org/draft/2019-09/schema names_then patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/propertyNames が必須欄 ['shortfalls'] を拒否します
+https://json-schema.org/draft/2020-12/schema names_then patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/propertyNames が必須欄 ['shortfalls'] を拒否します
+names_then {'old_OK': 18, 'stopped': 3}
+http://json-schema.org/draft-07/schema# names_else patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/else/propertyNames が必須欄 ['shortfalls'] を拒否します
+https://json-schema.org/draft/2019-09/schema names_else patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/else/propertyNames が必須欄 ['shortfalls'] を拒否します
+https://json-schema.org/draft/2020-12/schema names_else patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/else/propertyNames が必須欄 ['shortfalls'] を拒否します
+names_else {'old_OK': 18, 'stopped': 3}
+http://json-schema.org/draft-07/schema# names_any patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/anyOf が通常回答の必須23項目を同時に許可しません。診断欄・不足欄を含めた必須欄と排他条件を確認してください
+https://json-schema.org/draft/2019-09/schema names_any patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/anyOf が通常回答の必須23項目を同時に許可しません。診断欄・不足欄を含めた必須欄と排他条件を確認してください
+https://json-schema.org/draft/2020-12/schema names_any patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/anyOf が通常回答の必須23項目を同時に許可しません。診断欄・不足欄を含めた必須欄と排他条件を確認してください
+names_any {'old_OK': 18, 'stopped': 3}
+audit_control {'old_OK': 12, 'written': 3, 'normal_OK': 54, 'recovery_OK': 18}
+audit_any {'old_OK': 12, 'written': 3, 'normal_OK': 54, 'recovery_OK': 18}
+audit_value {'old_OK': 12, 'written': 3, 'normal_OK': 54, 'recovery_OK': 18}
+reason_control {'old_OK': 12, 'written': 3, 'normal_OK': 54}
+reason_else {'old_OK': 12, 'written': 3, 'normal_OK': 54}
+TOTAL {'old_OK': 114, 'stopped': 9, 'blocked_case_written': 0, 'written': 15, 'normal_OK': 270, 'recovery_OK': 54}
+検査 check_saved18.py
+PHP 90組の通常・復旧を受理。検査用の合成回答。旧版・移行後のスキーマ検査には定義対象欄を投影。
+base {'old_ok': 12, 'created': 3, 'normal_ok': 270, 'recovery_ok': 270}
+simple {'old_ok': 12, 'created': 3, 'normal_ok': 270}
+version {'old_ok': 12, 'created': 3, 'normal_ok': 270}
+zero {'old_ok': 12, 'created': 3, 'normal_ok': 270}
+tier {'old_ok': 12, 'created': 3, 'normal_ok': 270, 'recovery_ok': 270}
+検査 check_preserve19.py
+配列条件と旧制限の保持 {'出力前停止': 13, '正常移行': 26, '正常回答受理': 93, '禁止回答拒否': 37} 全構成で原本不変
+検査 check_rows19.py
+empty {'old': 12, 'written': 3, 'normal': 120, 'bad_rejected': 108, 'bad_reason_rejected': 48, 'recovery': 60}
+value {'old': 12, 'written': 3, 'normal': 96, 'audit_rejected': 36, 'bad_rejected': 108, 'bad_reason_rejected': 48, 'recovery': 48}
+required {'old': 12, 'written': 3, 'normal': 96, 'audit_rejected': 36, 'bad_rejected': 108, 'bad_reason_rejected': 48, 'recovery': 48}
+TOTAL {'old': 36, 'written': 9, 'normal': 312, 'bad_rejected': 324, 'bad_reason_rejected': 144, 'recovery': 156, 'audit_rejected': 72}
+検査 check_compat19.py
+{'非適格の参考馬': 36, '順位ID混入を拒否': 36, '選出可否と併記': 36, '順位ID欠落を拒否': 36}
+検査 check_lengths19.py
+配列件数の論理条件864通りが独立検証と一致 {'True': 126, 'False': 96, 'None': 642}
+検査 merged.py
+{"valid":2700,"shortfall_omitted":2369,"cancelled":2017,"order":1665,"fill_order":87,"ref":230}
+検査 scoring.php
+{"partial":{"checkReply":504,"checkRecovery":504},"lost_partial_sum":{"checkReply":504,"checkRecovery":504},"lost_partial_cap":{"checkReply":504,"checkRecovery":504},"zero_as_unknown":{"checkReply":504,"checkRecovery":504},"fake_total":{"checkReply":504,"checkRecovery":504},"wrong_scored_basis":{"checkReply":448,"checkRecovery":448}}
+修正版19の追加試験に合格。検証環境や本番の実データは含みません。

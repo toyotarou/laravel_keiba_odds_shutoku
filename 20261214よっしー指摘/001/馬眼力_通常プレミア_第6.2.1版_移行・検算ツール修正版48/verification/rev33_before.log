@@ -1,0 +1,39 @@
+修正版33の追加試験を添付の修正版32に適用したときの比較用集計。終了値1は意図した不一致の再現。
+
+python -B fix/checks33/check_math33.py orig
+結合前に1帯を削除・順位拒否 一致 402 / 804 不一致 402
+結合前に1帯を削除・末席比較拒否 一致 402 / 804 不一致 402
+結合前に1帯を削除・帯検査拒否 一致 402 / 804 不一致 402
+結合後に1帯を削除・順位拒否 一致 0 / 1206 不一致 1206
+結合後に1帯を削除・末席比較拒否 一致 0 / 1206 不一致 1206
+結合後に1帯を削除・帯検査拒否 一致 0 / 1206 不一致 1206
+同じ凍結表を復元 一致 402 / 402 不一致 0
+空帯へ全馬を集めた順位 一致 582 / 1164 不一致 582
+空帯へ全馬を集めた末席比較 一致 582 / 1164 不一致 582
+空帯へ集めた後の欠落拒否 一致 1146 / 1164 不一致 18
+合計 9924 不一致 6006
+終了値 1
+python -B fix/checks33/check_odds33.py orig
+独立計算120桁　保存単勝 15 レース 207 頭 {'A': 90, 'B': 82, 'D': 31, 'REF': 4} 最大絶対差 1.23923e-119 全体順位・帯内順位・参考上位、全帯結合 360 通り一致
+終了値 0
+bin/php fix/checks33/check_flow33.php orig
+通常・復旧の凍結版と全馬明細、暫定状態、統合時の学習状態 {"checkReply_accept":36,"checkReply_reject":738,"checkRecovery_accept":72,"checkRecovery_reject":810,"checkMerge_accept":45,"checkMerge_reject":405} 合計 2106件、不一致 1719件
+{"checkReply_reject\/BANDS621_PROMPT_TEXT_REVISION\/accept":18,"checkReply_reject\/BANDS621_SCHEMA_VERSION\/accept":18,"checkReply_reject\/BANDS621_HORSE_FIELDS\/accept":540,"checkRecovery_reject\/BANDS621_PROMPT_TEXT_REVISION\/accept":18,"checkRecovery_reject\/BANDS621_HORSE_FIELDS\/accept":630,"checkRecovery_reject\/BANDS621_MODEL_VERSION\/accept":54,"checkMerge_reject\/BANDS621_MODEL_VERSION\/accept":135,"checkMerge_reject\/BANDS621_LEARNING_STAGE\/accept":135,"checkMerge_reject\/BANDS621_MODE_POLICY_ID\/accept":135,"checkRecovery_reject\/BANDS621_PROVISIONAL_S\/accept":36}
+終了値 1
+bin/php fix/checks33/check_input33.php orig
+圧縮出典の適用先と固定隣接ペア {"base_accept":4,"signal_reject":112,"signal_accept":8,"market_accept":112,"market_reject":288,"review_reject":96,"review_accept":48,"gap_accept":16,"gap_reject":96} 合計 780
+不一致 592 {"signal_reject\/SOURCE_SCOPE\/受理":112,"market_reject\/MARKET_TIMES\/受理":288,"review_reject\/SOURCE_SCOPE\/受理":96,"gap_reject\/GAP_SUPPORT\/受理":96}
+終了値 1
+bin/php fix/checks33/check_json33.php orig
+圧縮出典のJSON読戻し 正常 72件、型違い拒否 72件
+終了値 0
+
+check_contract33.py
+復旧時の状態と配分、両回答の文字列 {'正常': 718, '復旧の状態': 432, '暫定値': 54, '復旧の配分': 378, '停止時の配分': 216, '不可視のID': 72, '不可視の説明': 72, '役割違い': 15, '独自制約': 4} 合計 1961 不一致 1215 {'復旧の状態': 432, '暫定値': 54, '復旧の配分': 378, '停止時の配分': 216, '不可視のID': 60, '不可視の説明': 60, '役割違い': 15}
+
+check_pair33.py
+頭数・位置別の必須欄・所属帯・凍結条件 {'原本保持': 252, '正常移行': 126, '両方停止': 12} 不一致 114 {'後続行の型': 6, '後続行の上限': 6, '後続行の点数': 6, '配列長の否定': 6, '配列長の選択': 6, '一帯の実頭数': 6, '二帯の実頭数': 6, '同じ馬番の帯': 6, '凍結時刻': 6, '任意の識別欄': 6, '役割と枠': 6, '停止時の枠': 6, '配分モード': 6, '正式判定': 6, '任意の配分': 6, '役割別の頭数': 6, '役割別のモード': 6, '暫定のS': 6, '収集時のモデル版': 6}
+
+check_schema33.py
+参考馬の共通条件・個別条件 {'原本と共有条件維持': 156, '通常馬': 312, '順位ID異常拒否': 936, '参考馬受理': 456, '独自条件で拒否': 168} 不一致 384 {'合計': 48, '合計分岐': 48, '状態': 48, '採点': 48, '採点根拠': 48, '5系統': 48, '反証': 48, '説明': 48}
+規格別のアンカー {'有効': 3, '非対応のみ': 2, '重複': 3} 全体の不一致 388 {'合計': 48, '合計分岐': 48, '状態': 48, '採点': 48, '採点根拠': 48, '5系統': 48, '反証': 48, '説明': 48, '併記': 3, '非対応のみ': 1}

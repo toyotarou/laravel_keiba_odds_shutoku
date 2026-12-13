@@ -1,0 +1,6 @@
+A ability,market {"accepted":32}
+A ability,ability,market {"BANDS621_EVIDENCE_FAMILY_DUPLICATE":32}
+A ability,ability {"BANDS621_TIER_A_SUPPORT":32}
+B ability,ability {"BANDS621_EVIDENCE_FAMILY_DUPLICATE":32}
+B other {"BANDS621_TIER_B_FAMILY":32}
+A ability,market,gap,win_place,similar_value,ability {"BANDS621_EVIDENCE_LIMIT":32}

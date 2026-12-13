@@ -1,0 +1,40 @@
+馬眼力　通常プレミア 第6.2.1版
+移行・検算ツール修正版26　2026年12月13日
+
+■ 修正版25から更新する方へ
+旧設定の変換用 schema/patch_ref.py と、Laravel側の追加検査用 php/Bands621.php を更新しました。予想本文の再登録は不要です。人気帯・枠数・採点・全頭の強化黄色期待値・末席10％比較は変更していません。
+2ndの旧制限、参考馬の根拠、独自監査の移行と、空白やゼロ幅文字だけの出典・判定のチェックを修正しました。修正前後の比較は「検算結果.txt」を参照してください。
+
+■ 1　新しいフォルダに展開して確認
+以下は展開先直下で実行します。変換には Python 3.10以上の標準ライブラリを使います。試験には jsonschema 4系、mpmath 1.3、PHP CLI 8.0以上を使います。
+
+  python3 -B verify_26.py
+
+追加試験6本を実行します。PHPの実行ファイルを指定する場合は --php、並列数を変える場合は --jobs を使えます。試験は一時フォルダに作った設定を使います。sha256sum のある環境では次のコマンドで展開後のファイルを確認できます。
+
+  sha256sum -c SHA256SUMS
+
+■ 2　通常用と復旧用の設定を作成
+変換前の7項目版の原本 output_schema.json と recovery_schema.json を同じフォルダに用意します。修正版25などで変換済みの設定に重ねて適用しないでください。原本のフォルダが ../current、未作成の出力先が ../review26 の例です。
+
+  python3 -B schema/patch_ref.py ../current ../review26
+
+2本が一緒に出力されます。中止した場合は表示されたファイル名と条件を確認します。通常回答の必須23項目を削ったり、参考馬に架空の順位用IDを加えたりしないでください。詳細は schema/REFスキーマ修正手順.txt にあります。
+
+■ 3　検証環境で追加検査を更新
+同梱の php/Bands621.php を app/Support/Baganriki/Bands621.php に差し替えます。引数は従来どおりです。php/組込み手順.txt に従い、出典辞書の準備と正式判定・判定状態の照合を確認してください。
+運用中の原本を保管し、新旧の設定を混在させず、1stと2ndの選出・暫定・停止・訂正・復旧、保存後の読戻しを確認します。特に17・18番人気がいる場合、診断0件と1件以上、監査の省略・無効・有効を確認します。
+本番の原本、実回答、Laravelプロジェクトはこの一式に含まれません。展開・試験・変換だけで本番に変更は加わりません。
+
+■ 以前の試験を再実行する場合
+  python3 -B verify_25.py
+  python3 -B verify_24.py
+  python3 -B verify_23.py
+  python3 -B verify_22.py
+  python3 -B verify_21.py
+  python3 -B verify_20.py
+  python3 -B verify_19.py
+  python3 -B verify_all.py --matrix
+  python3 -B checks23/rerun_individual.py .
+
+個別試験はPATH上のphpを使います。今回のログは verification 内の rev26_ で始まるファイルです。過去の手順と結果は history に保管しています。

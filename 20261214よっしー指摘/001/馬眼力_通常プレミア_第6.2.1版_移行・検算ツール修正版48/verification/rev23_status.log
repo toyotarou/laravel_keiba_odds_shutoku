@@ -1,0 +1,15 @@
+修正版23　終了値0は合格
+verify_23_package 0
+verify_22 0
+verify_21 0
+verify_20 0
+verify_19 0
+verify_all 0
+individual 0
+php_lint 0
+recheck 0
+verify_23_package は展開先で verify_23.py を実行した結果。verify_all は --matrix 付き。
+individual は従来の個別試験78本。recheck は修正版22の再確認に用いた7本の再実行。
+旧ZIPから予想本文2本、PHP本体、配分、強化値計算、単勝記録、旧試験の変更なし。
+対象の移行処理のSHA-256
+b02bece717fc6692d33029f71c73744edfdc10c85f7bb6a91ada8311417bcc41  schema/patch_ref.py

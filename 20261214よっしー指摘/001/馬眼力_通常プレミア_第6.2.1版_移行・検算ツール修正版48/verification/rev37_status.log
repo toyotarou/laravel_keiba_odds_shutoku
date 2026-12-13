@@ -1,0 +1,75 @@
+馬眼力　第6.2.1版　修正版37の検算記録
+■ 原本ZIPのSHA-256
+39b774a41b21e0a5c15748ecff581cb593c6510945d8d91749aa98289d08f078
+
+■ 変更した実装のSHA-256
+b339793c98e5f8ff502fa2cef0c40afd3365545302adf2f4881b5f896402b826  php/Bands621.php
+f44a18b97a80d04f2d751667edf7cd4d3a852134be35c57d1a61d1455bf6a3a6  schema/patch_ref.py
+9ac9a67d410635d7e0e6523975509efddd7fc020bf1e3f59eefd167bf3d1f4f9  yellow_621.py
+
+■ 修正版36と一致するファイルのSHA-256
+9708c2ed5122525fc4d12e444eeeb6176dc82a4e3ba9ee0e7eede71c9ec0adde  premium_1st_6.2.1.txt
+528ea65ca76abe02051541860faa17a004f371410fcacb33c63eaf43ebb3a5ec  premium_2nd_6.2.1.txt
+37f63114c26e34699ab352a606f7399bf6c096de7867f98c97f103a663a67952  馬眼力_通常予想用_新人気帯と全頭計算_第6.2.1版.txt
+696fd26c9fd8dbf55737bab77fec2c16ed714b2e240f35d38786665d757134b0  odds_15.json
+8da995cba08f3c0a0835ad291aefb0c02b94cdbab2abadd056306f66ae0b5625  quota_checks.py
+
+■ 実行記録の対応
+各ファイル名の先頭は rev37_ です。
+original36.log　添付原本。PHP CLI 8.4.28、python3 -B verify_36.py --integrity --jobs 4
+before.log　追加5本を修正版36に適用。例　php checks37/usage37.php ../v36
+legacy84.log　修正後に従来の156本。python3 -B verify_36.py --full --jobs 8
+new84.log　追加7本。python3 -B verify_37.py --integrity --new-only --jobs 2
+standard80.log　別の検算用フォルダでPHP CLI 8.0.30。python3 -B verify_37.py --integrity --jobs 3
+試験ごとに --php で実行環境を指定しました。legacy84 と new84 の試験名を合算し、verify_37.py --full の163本と重複・不足なく一致することを確認しています。
+旧試験の実行開始後にも、既定値が別表の行を隠す辞書、範囲が無限の倍数の検査と追加試験を補いました。new84 と standard80 は補足後の実装です。検算用フォルダと配布版ですべてのPython・PHPファイルが一致しました。
+検算開始後に手順と実行ログを更新しました。各ログの冒頭のファイル数はその時点でのものです。配布用ZIPの照合表は最終内容から再作成しました。
+pair.log　追加5本とは別に、合成した18頭の断層に使う引用を検査。
+policy.log　方針IDの数値条件の検査と総当たりを比較。
+math.log　同梱の rev36_math.log にある独立計算のコードで、修正版37を照合。
+cli.log　合成設定を使った --strict のコマンド実行とファイル保護。再現用コードは下記。
+saved37.py の比較先は rev36_compare.tsv です。修正版36で rev36_status.log の比較コードを実行し、この表とバイト単位で一致しました。
+
+■ CLI検査のコード
+展開先の外に cli37.py として保存し、python3 -B cli37.py 展開先 で実行します。
+import sys, subprocess,json,tempfile
+from pathlib import Path
+from hashlib import sha256
+d=Path(sys.argv[1]).resolve()
+sys.path.insert(0,str(d/"checks35"))
+from schema_extra import template, DIALECT_CASES, FILES, R24, V62
+def cli(src,dst):
+    ret=subprocess.run([sys.executable,'-B',str(d/'schema/patch_ref.py'),'--strict',str(src),str(dst)],text=True,capture_output=True)
+    assert ret.returncode in (0,2),ret.stderr
+    if ret.returncode:
+        assert '作成中止' in ret.stderr and not ret.stdout,ret
+    return ret.returncode
+def snap(folder):
+    return {p.name:sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
+with tempfile.TemporaryDirectory(prefix="設定の移行 ") as td:
+    tmp=Path(td)
+    for dialect in DIALECT_CASES:
+        for version in R24,V62:
+            outdir=tmp/f'出力 {len(list(tmp.iterdir()))}'
+            source=tmp/'移行元'
+            source.mkdir(exist_ok=True)
+            normal,rec=[template(dialect,version,r) for r in (False, True)]
+            normal['properties']['mode_policy_id']={'type':'number','minimum':0.21,'multipleOf':0.2}
+            rec['properties']['mode_policy_id']={'maximum':0.39}
+            rec['required'].append('mode_policy_id')
+            for file,doc in zip(FILES,(normal,rec)):
+                (source/file).write_text(json.dumps(doc))
+            before=snap(source)
+            assert cli(source,outdir)==2 and not outdir.exists() and snap(source)==before
+            rec['properties']['mode_policy_id']['maximum']=0.4
+            (source/FILES[1]).write_text(json.dumps(rec))
+            before=snap(source)
+            assert cli(source,outdir)==0 and snap(source)==before
+            out=snap(outdir)
+            assert set(out)==set(FILES)
+            for file in FILES:
+                doc=json.loads((outdir/file).read_bytes())
+                dialect[1].check_schema(doc)
+            assert cli(source,outdir)==2 and snap(source)==before and snap(outdir)==out
+            print(dialect[0],version[0],'矛盾時は停止、境界で作成、生成設定2本の再読込、既存出力先の保護、原本保持　合格',flush=True)
+print('CLI　入力6組・起動18回　合格')

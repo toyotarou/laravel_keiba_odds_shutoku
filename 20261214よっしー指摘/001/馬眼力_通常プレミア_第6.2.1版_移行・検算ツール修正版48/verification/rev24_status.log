@@ -1,0 +1,21 @@
+修正版24　終了値0は合格
+verify_24 0
+verify_23 0
+verify_22 0
+verify_21 0
+verify_20 0
+verify_19 0
+verify_all 0
+individual 0
+php_lint 0
+previous 0
+php80 0
+path_check 0
+
+verify_all は --matrix を指定。individual は従来の個別78本。php_lint はPHP 28ファイル。
+previous は修正版23再確認時の追加試験9本を当時のコードで再実行した記録。
+php80 は PHP CLI 8.0.30 での根拠IDの追加試験と従来のTier検査。
+path_check は日本語・空白を含むフォルダにコピーして verify_24.py を再実行した記録。
+主な更新ファイルの SHA-256
+621cb239b713dae83a0aa0b5b441f642fa8f54bf54050bf8974ab1f241b03258  schema/patch_ref.py
+89230019565a12e1b9f1e2c4bdaf2ca1e7820be7cc7aad8b3b5bee2c371af8bf  php/Bands621.php

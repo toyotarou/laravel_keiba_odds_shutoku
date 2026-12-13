@@ -1,0 +1,69 @@
+参考馬の必須欄と共通制約 {'通常馬': 270, '参考馬受理': 72, '参考馬の順位ID拒否': 90, '馬番限定の維持': 18, '矛盾停止': 72, '条件維持': 18} 不一致 0 {}
+配列要素の成立判定 成立 46 不成立 43 不一致 0
+採点と合計の成立判定 成立 454 不成立 314 不一致 0
+http://json-schema.org/draft-07/schema# 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+全組数 36 不一致 0 {('方針ID', True, True): 6, ('方針ID', False, False): 6, ('既知点', True, True): 6, ('既知点', False, False): 6, ('部分欠測', True, True): 6, ('部分欠測', False, False): 6}
+B帯の正常時 ({'incumbent': 9, 'challenger': 10, 'decision': 'SWAP'}, [7, 8, 10, 9, 11, 12], (2488, 2660))
+構造検査の受理状況。元資料の内容はPHP側で別途検査
+complete output_schema.json 受理 6
+complete recovery_schema.json 受理 6
+H2_GENUINE output_schema.json 受理 6
+H2_GENUINE recovery_schema.json 受理 6
+H4 output_schema.json 受理 6
+H4 recovery_schema.json 受理 6
+V2 output_schema.json 受理 6
+V2 recovery_schema.json 受理 6
+H2 output_schema.json 受理 6
+H2 recovery_schema.json 受理 6
+H3 output_schema.json 受理 6
+H3 recovery_schema.json 受理 6
+H5 output_schema.json 受理 6
+H5 recovery_schema.json 受理 6
+ACCEL_RAW output_schema.json 受理 6
+ACCEL_RAW recovery_schema.json 受理 6
+ACCEL_WRONG_SLOT output_schema.json 受理 6
+ACCEL_WRONG_SLOT recovery_schema.json 受理 6
+ACCEL_DERIVED output_schema.json 受理 6
+ACCEL_DERIVED recovery_schema.json 受理 6
+http://json-schema.org/draft-07/schema# baganriki-v041-r12-2-w2-score7-yellow-v2 矛盾3組で停止、正常1組で2本生成、上書き防止、原本保持
+http://json-schema.org/draft-07/schema# baganriki-v041-r12-2-w2-score7-yellow-v2-bands62 矛盾3組で停止、正常1組で2本生成、上書き防止、原本保持
+https://json-schema.org/draft/2019-09/schema baganriki-v041-r12-2-w2-score7-yellow-v2 矛盾3組で停止、正常1組で2本生成、上書き防止、原本保持
+https://json-schema.org/draft/2019-09/schema baganriki-v041-r12-2-w2-score7-yellow-v2-bands62 矛盾3組で停止、正常1組で2本生成、上書き防止、原本保持
+https://json-schema.org/draft/2020-12/schema baganriki-v041-r12-2-w2-score7-yellow-v2 矛盾3組で停止、正常1組で2本生成、上書き防止、原本保持
+https://json-schema.org/draft/2020-12/schema baganriki-v041-r12-2-w2-score7-yellow-v2-bands62 矛盾3組で停止、正常1組で2本生成、上書き防止、原本保持
+厳密移行コマンド 30回、異常18・正常6・既存出力先6、全件一致

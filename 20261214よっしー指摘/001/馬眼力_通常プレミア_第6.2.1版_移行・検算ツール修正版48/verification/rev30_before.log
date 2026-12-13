@@ -1,0 +1,36 @@
+修正版29に新しい試験を適用した結果の抜粋。数は期待した検査結果と一致しなかった条件数です。
+
+■ check_math30.py
+単体値の正常な抜粋順位 一致 324 / 324 不一致 0
+単体値の重複人気・単勝順逆転・同値順逆転を拒否 一致 0 / 459 不一致 459
+他馬が欠測でも既知馬間の矛盾を拒否 一致 0 / 459 不一致 459
+同値の間に入れる馬番の不足を拒否 一致 0 / 154 不一致 154
+強化値2頭の直接比較 一致 414 / 414 不一致 0
+直接比較で元データとの不整合を拒否 一致 0 / 4140 不一致 4140
+欠測の比較保留と順位未確定 一致 203 / 203 不一致 0
+明示した欠測を別計算で補う操作を拒否 一致 0 / 1212 不一致 1212
+全頭欠測の帯への別計算混入を拒否 一致 0 / 123 不一致 123
+参考馬だけ欠測した帯の判定維持 一致 6 / 6 不一致 0
+合計 7494 不一致 6547
+単体順位・強化値の照合・固定後の欠測で不一致あり
+
+■ check_input30.py
+入力の参照・構文・規格 {'両原本保持': 344, '正常移行': 68, '異常で両方停止': 12} 不一致 264 {'参照先が例示': 12, '参照先が定数': 12, '参照先が真偽の注釈': 12, '参照先が定義一覧': 12, '不正な百分率': 12, '空白の参照先': 12, 'anyOf循環': 12, 'oneOf循環': 12, 'then循環': 12, 'else循環': 12, '依存循環': 12, 'pattern': 12, 'patternProperties': 12, '説明の型': 12, '例示の型': 12, 'format': 12, '読取専用': 12, '別規格の名前': 8, '名前': 8, '空の名前': 8, '名前付きID': 8, '内容の型': 8, '語彙の宣言': 8, '再帰アンカー': 4, '動的アンカー': 4, '動的循環': 4}
+
+■ check_layout30.py
+必須欄と共通制約 {'原本保持': 252, '正常移行': 24, '両方停止': 12} 不一致 216 {'馬行上限': 12, '馬行の余分な必須': 12, '馬行の必須禁止': 12, '参照先で馬番を禁止': 12, '馬番の矛盾': 12, '馬行の先頭': 12, '頭数の上限': 12, '採点参照の禁止': 12, '採点上限': 12, '採点型の矛盾': 12, '採点根拠の型': 12, '採点根拠の件数': 12, '採点の必須名': 12, '系統名': 12, '系統件数': 12, '系統必須': 12, '追加欄制限': 12, '順位表': 6, '順位表の型': 6}
+
+■ check_ref30.py
+参考馬・通常馬・独自監査 {'独自制約停止': 6, '厳密移行': 24, '通常馬': 216, '参考馬の順位ID拒否': 72, '馬番限定の維持': 18, '監査受理': 144, '監査拒否': 108} 不一致 {'basis_stop': 6, 'typed_stop': 6, 'absent': 18, 'one': 18, 'common': 18, 'both': 36, 'array': 36}
+
+■ check_contract30.py
+厳密移行後の採点・順位・末席・候補と不足 {'正常': 584, '合計欄': 52, '既知満点': 508, '既知点超過': 508, '順位表': 144, '末席': 24, '候補フラグ': 6, '候補数': 6, '方式と末席': 24, '余分な不足': 6, '不足なしと誤申告': 6, '不足内訳': 18, '不足重複': 6} 計 1892
+不一致 {'合計欄': 52, '既知満点': 508, '既知点超過': 508, '順位表': 144, '末席': 24, '候補フラグ': 6, '候補数': 6, '方式と末席': 24, '余分な不足': 6, '不足なしと誤申告': 6, '不足内訳': 18, '不足重複': 6} 計 1308
+
+■ check_evidence30.php
+試験件数 {"source_reject":22,"source_accept":20,"facts_accept":72,"facts_reject":144,"scores_accept":180,"scores_reject":564,"last_accept":108,"odds_accept":120,"odds_reject":180,"last_reject":12} 合計 1422
+不一致 910 {"source\/SOURCE_DEFAULTS\/受理":12,"source\/SOURCE_DEPENDENCY\/受理":6,"source\/SOURCE_VALUE\/受理":4,"facts\/FACT_CONFLICT\/受理":144,"scores\/FAMILY_SCORE_H2\/受理":144,"scores\/FAMILY_SCORE_H3\/受理":132,"scores\/FAMILY_SCORE_H5\/受理":144,"scores\/FAMILY_SCORE_H4\/受理":60,"odds\/MARKET_ODDS\/受理":180,"scores\/FAMILY_SCORE_V5\/受理":24,"scores\/FAMILY_SCORE_H1\/受理":24,"scores\/FAMILY_SCORE_V2\/受理":24,"last\/GAP_RANK_REF\/受理":12}
+
+■ check_reply30.php
+検査結果 {"checkFrozenPair_ok":9,"checkFrozenPair_reject":27,"checkReply_ok":18,"checkYellowInput_ok":54,"checkRecovery_ok":54,"checkYellowInput_reject":270,"checkRecovery_reject":576,"checkReply_reject":378,"checkMerge_ok":27,"checkMerge_reject":36} 合計 1449件、不一致 1275件
+{"checkFrozenPair_reject expected=PAIR_PROMPT_TEXT_REVISION got=accepted":27,"checkYellowInput_reject expected=TARGET_COUNT got=accepted":36,"checkRecovery_reject expected=TARGET_COUNT got=accepted":54,"checkYellowInput_reject expected=ROLE_CAP got=accepted":48,"checkRecovery_reject expected=ROLE_CAP got=accepted":66,"checkYellowInput_reject expected=ALLOCATION_MODE got=accepted":36,"checkRecovery_reject expected=ALLOCATION_MODE got=accepted":36,"checkYellowInput_reject expected=MODE got=accepted":30,"checkRecovery_reject expected=MODE got=accepted":48,"checkYellowInput_reject expected=MODE_STATUS got=accepted":36,"checkRecovery_reject expected=MODE_STATUS got=accepted":36,"checkYellowInput_reject expected=RACE_QUOTA got=accepted":36,"checkRecovery_reject expected=RACE_QUOTA got=accepted":36,"checkReply_reject expected=TARGET_COUNT got=accepted":18,"checkReply_reject expected=ROLE_CAP got=accepted":18,"checkReply_reject expected=ALLOCATION_MODE got=accepted":18,"checkReply_reject expected=RACE_QUOTA got=accepted":18,"checkReply_reject expected=MODE got=accepted":18,"checkReply_reject expected=MODE_STATUS got=accepted":18,"checkReply_reject expected=MODE_POLICY_ID got=accepted":18,"checkRecovery_reject expected=MODE_POLICY_ID got=accepted":36,"checkYellowInput_reject expected=MODE_POLICY_ID got=accepted":18,"checkReply_reject expected=LEARNING_STAGE got=accepted":18,"checkRecovery_reject expected=LEARNING_STAGE got=accepted":18,"checkYellowInput_reject expected=LEARNING_STAGE got=accepted":18,"checkRecovery_reject expected=ENABLED got=accepted":18,"checkReply_reject expected=INPUT_FREEZE_AT got=accepted":18,"checkRecovery_reject expected=INPUT_FREEZE_AT got=accepted":18,"checkReply_reject expected=REPLY_FIELDS got=accepted":162,"checkReply_reject expected=REVIEW_A got=accepted":18,"checkReply_reject expected=REVIEW_B got=accepted":18,"checkReply_reject expected=REVIEW_D got=accepted":18,"checkRecovery_reject expected=RECOVERY_PUBLIC got=accepted":198,"checkMerge_reject expected=LIVE_DISABLED got=accepted":18,"checkMerge_reject expected=LIVE_ENABLED got=accepted":18,"checkYellowInput_reject expected=DISABLED_QUOTA got=accepted":6,"checkRecovery_reject expected=DISABLED_QUOTA got=accepted":6}

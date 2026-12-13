@@ -1,0 +1,172 @@
+SHA-256 一致 571 ファイル
+Python 3.12.16 jsonschema 4.26.0 mpmath 1.3.0 PHP CLI 8.4.28
+構文確認　Python 219 本、PHP 73 本
+試験 checks38/regression.php 終了値 0 (1/18)
+complete 1st 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+complete 2nd 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+H2_GENUINE 1st 期待=受理 B帯候補=7,8,9 checkReply=受理 checkRecovery=受理
+H2_GENUINE 2nd 期待=受理 B帯候補=7,8,9 checkReply=受理 checkRecovery=受理
+H4 1st 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_H4 checkRecovery=BANDS621_FALSE_MISSING_H4
+H4 2nd 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_H4 checkRecovery=BANDS621_FALSE_MISSING_H4
+V2 1st 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_V2 checkRecovery=BANDS621_FALSE_MISSING_V2
+V2 2nd 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_V2 checkRecovery=BANDS621_FALSE_MISSING_V2
+H2 1st 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_H2 checkRecovery=BANDS621_FALSE_MISSING_H2
+H2 2nd 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_H2 checkRecovery=BANDS621_FALSE_MISSING_H2
+H3 1st 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_H3 checkRecovery=BANDS621_FALSE_MISSING_H3
+H3 2nd 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_H3 checkRecovery=BANDS621_FALSE_MISSING_H3
+H5 1st 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_H5 checkRecovery=BANDS621_FALSE_MISSING_H5
+H5 2nd 期待=拒否 B帯候補=7,8,9 checkReply=BANDS621_FALSE_MISSING_H5 checkRecovery=BANDS621_FALSE_MISSING_H5
+ACCEL_RAW 1st 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+ACCEL_RAW 2nd 期待=受理 B帯候補=7,8,10 checkReply=受理 checkRecovery=受理
+ACCEL_WRONG_SLOT 1st 期待=拒否 B帯候補=7,8,10 checkReply=BANDS621_MARKET_TIMES checkRecovery=BANDS621_MARKET_TIMES
+ACCEL_WRONG_SLOT 2nd 期待=拒否 B帯候補=7,8,10 checkReply=BANDS621_MARKET_TIMES checkRecovery=BANDS621_MARKET_TIMES
+ACCEL_DERIVED 1st 期待=拒否 B帯候補=7,8,10 checkReply=BANDS621_MARKET_TIMES checkRecovery=BANDS621_MARKET_TIMES
+ACCEL_DERIVED 2nd 期待=拒否 B帯候補=7,8,10 checkReply=BANDS621_MARKET_TIMES checkRecovery=BANDS621_MARKET_TIMES
+通常・復旧の判定 40 件、期待と異なる判定 0 件
+試験 checks38/missing_extra.php 終了値 0 (2/18)
+参考馬の欠測と引用 {"誤欠測":28,"正当欠測":28} 不一致 0
+試験 checks38/statistics38.php 終了値 0 (3/18)
+集計と母数の照合 128 件、不一致 0 件
+試験 checks38/acceleration_extra.php 終了値 0 (4/18)
+支持加速の元オッズ {"accept":48,"reject":228} 合計 276 不一致 0
+試験 checks38/gate38.php 終了値 0 (5/18)
+通常・復旧の統合前検査 正常組 4 事前停止 30 訂正後の両役受理 30
+試験 checks38/missing_tied_odds.php 終了値 0 (6/18)
+OK 同値の間が昇順 1st 期待=受理 実際=受理
+OK 同値の間が昇順 2nd 期待=受理 実際=受理
+OK 同値の間が昇順 pair 期待=受理 実際=受理
+OK 異値の間に③を置ける 1st 期待=受理 実際=受理
+OK 異値の間に③を置ける 2nd 期待=受理 実際=受理
+OK 異値の間に③を置ける pair 期待=受理 実際=受理
+OK 同値の間が降順・全頭値あり 1st 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK 同値の間が降順・全頭値あり 2nd 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK 同値の間が降順・全頭値あり pair 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK 同値の間が降順・③欠測 1st 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK 同値の間が降順・③欠測 2nd 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK 同値の間が降順・③欠測 pair 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK １倍の前に③を置けない 1st 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK １倍の前に③を置けない 2nd 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+OK １倍の前に③を置けない pair 期待=拒否 実際=BANDS621_SOURCE_WIN_ORDER
+不一致 0/15
+試験 checks38/missing_ties_grid.php 終了値 0 (7/18)
+欠測頭数	判定数	成立可能	成立不能	誤受理	誤拒否
+0	57624	12672	44952	0	0
+1	32928	12704	20224	0	0
+2	7056	4532	2524	0	0
+3	672	617	55	0	0
+4	24	24	0	0	0
+通算 98304 判定、誤受理 0、誤拒否 0
+試験 checks38/market_extra.php 終了値 0 (8/18)
+固定人気の欠測・小数・複数候補・入力順を照合 32 件一致
+試験 checks38/market_source38.php 終了値 0 (9/18)
+市場の元資料と派生値 80 件、不一致 0 件
+試験 checks38/band_overlay.py 終了値 0 (10/18)
+missing ⑧の実際の読出値 None
+missing direct REJECT
+missing update REJECT
+missing ior REJECT
+missing or REJECT
+missing items REJECT
+missing proxy REJECT
+zero ⑧の実際の読出値 0
+zero direct REJECT
+zero update REJECT
+zero ior REJECT
+zero or REJECT
+zero items REJECT
+zero proxy REJECT
+期待する拒否と不一致 0 / 12
+試験 checks38/overlay_extra.py 終了値 0 (11/18)
+帯の結合・既定値・入力不変性 {'更新前に拒否': 888, '正常受理': 1416} 合計 2304
+試験 checks38/schema_extra.py 終了値 0 (12/18)
+配列要素の成立判定 成立 46 不成立 43 不一致 0
+採点と合計の成立判定 成立 454 不成立 314 不一致 0
+試験 checks38/independent.py 終了値 0 (13/18)
+保存単勝 15 レース 207 頭、末席判定 324 件
+合成216レース 2052 頭、末席判定 3168 件
+配分・帯別残数 6384
+試験 checks38/check_schema37.py 終了値 0 (14/18)
+http://json-schema.org/draft-07/schema# 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 第24稿 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+http://json-schema.org/draft-07/schema# 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+http://json-schema.org/draft-07/schema# 6.2版 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 第24稿 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2019-09/schema 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2019-09/schema 6.2版 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 第24稿 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 第24稿 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 第24稿 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 第24稿 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 6.2版 方針ID 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 方針ID 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 6.2版 既知点 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 既知点 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+https://json-schema.org/draft/2020-12/schema 6.2版 部分欠測 作成期待 True 作成実績 True 通常・復旧の回答受理 (True, True)
+https://json-schema.org/draft/2020-12/schema 6.2版 部分欠測 作成期待 False 作成実績 False 通常・復旧の回答受理 None
+全組数 36 不一致 0 {('方針ID', True, True): 6, ('方針ID', False, False): 6, ('既知点', True, True): 6, ('既知点', False, False): 6, ('部分欠測', True, True): 6, ('部分欠測', False, False): 6}
+試験 checks38/clock38.py 終了値 0 (15/18)
+絶対時刻の比較 合計 13440 期限内 8064 期限超過 5376 不一致 0
+試験 checks38/live_merge.php 終了値 0 (16/18)
+取消後の配分・補充・欠員　正常受理 105840　正常拒否 0　異常拒否 105840　異常受理 0
+試験 checks38/merge_impact.py 終了値 0 (17/18)
+個別回答の検査を意図的に省いた対照実験。採否の検査は gate38.php で実施。独立根拠数は同じ、一致加点0
+1st complete 2nd complete 候補 (1, 2, 3, 7, 8, 10, 14) 統合の形式のみ受理
+1st H2_GENUINE 2nd H2_GENUINE 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st H2 2nd complete 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st complete 2nd H2 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st H2 2nd H2 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st H3 2nd complete 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st complete 2nd H3 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st H3 2nd H3 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st H4 2nd complete 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st complete 2nd H4 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st H4 2nd H4 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st H5 2nd complete 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st complete 2nd H5 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st H5 2nd H5 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st V2 2nd complete 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st complete 2nd V2 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+1st V2 2nd V2 候補 (1, 2, 3, 7, 8, 9, 14) 統合の形式のみ受理
+試験 checks38/cross_reply.py 終了値 0 (18/18)
+B帯の正常時 ({'incumbent': 9, 'challenger': 10, 'decision': 'SWAP'}, [7, 8, 10, 9, 11, 12], (2488, 2660))
+構造検査の受理状況。元資料の内容はPHP側で別途検査
+complete output_schema.json 受理 6
+complete recovery_schema.json 受理 6
+H2_GENUINE output_schema.json 受理 6
+H2_GENUINE recovery_schema.json 受理 6
+H4 output_schema.json 受理 6
+H4 recovery_schema.json 受理 6
+V2 output_schema.json 受理 6
+V2 recovery_schema.json 受理 6
+H2 output_schema.json 受理 6
+H2 recovery_schema.json 受理 6
+H3 output_schema.json 受理 6
+H3 recovery_schema.json 受理 6
+H5 output_schema.json 受理 6
+H5 recovery_schema.json 受理 6
+ACCEL_RAW output_schema.json 受理 6
+ACCEL_RAW recovery_schema.json 受理 6
+ACCEL_WRONG_SLOT output_schema.json 受理 6
+ACCEL_WRONG_SLOT recovery_schema.json 受理 6
+ACCEL_DERIVED output_schema.json 受理 6
+ACCEL_DERIVED recovery_schema.json 受理 6
+成功 18 / 18 起動単位（重複する試験を含む）

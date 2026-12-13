@@ -1,0 +1,251 @@
+﻿試験名	区分	PHP 8.4 従来244本の初回終了値	PHP 8.4 関連114本の再試験終了値	PHP 8.4 追加6本の終了値	PHP 8.0 追加6本の終了値	判定
+checks43/ability43.php	追加		0	0	0	合格
+checks43/market43.php	追加		0	0	0	合格
+checks43/sources43.php	追加		0	0	0	合格
+checks43/freeze43.php	追加		0	0	0	合格
+checks43/math43.py	追加			0	0	合格
+checks43/schema43.py	追加			0	0	合格
+checks42/normal41.py	従来	0				合格
+checks42/ability_verify.py	従来	0	0			合格
+checks42/saved_case.py	従来	0	0			合格
+checks42/alias_verify.py	従来	0	0			合格
+checks42/alias_v5.php	従来	0	0			合格
+checks42/odds_case.py	従来	0	0			合格
+checks42/roster.php	従来	0	0			合格
+checks42/units.php	従来	0	0			合格
+checks42/ranges.php	従来	0	0			合格
+checks42/numerator_unit.php	従来	0	0			合格
+checks42/band41.py	従来	0				合格
+checks42/view41.py	従来	0				合格
+checks42/check_migration.py	従来	0	0			合格
+checks42/ability_edges.php	従来	0	0			合格
+checks42/alias_edges.php	従来	0	0			合格
+checks42/chronology.php	従来	0	0			合格
+checks42/overlay42.py	従来	0				合格
+checks42/related42.py	従来	0				合格
+checks41/h2_cancel.php	従来	0	0			合格
+checks41/h2_raw_cancel.php	従来	0	0			合格
+checks41/h2_size.php	従来	0	0			合格
+checks41/h3_last.php	従来	0	0			合格
+checks41/h4_keys.php	従来	0	0			合格
+checks41/h4_numerator.php	従来	0	0			合格
+checks41/h4_v5.php	従来	0	0			合格
+checks41/live_cancel.php	従来	0	0			合格
+checks41/h2_merge.py	従来	0	0			合格
+checks41/h4_merge.py	従来	0	0			合格
+checks41/probe.py	従来	0				合格
+checks41/validate.py	従来	0	0			合格
+checks41/numeric.py	従来	0				合格
+checks41/union.py	従来	0				合格
+checks41/fixed_view.py	従来	0				合格
+checks41/rosters.php	従来	0	0			合格
+checks41/h4_all_keys.php	従来	0	0			合格
+checks41/closure.py	従来	0				合格
+checks41/schema_edges.py	従来	0				合格
+checks41/python41.py	従来	0				合格
+checks40/h4_matrix.php	従来	0	0			合格
+checks40/h4_follow.py	従来	0	0			合格
+checks40/h4_conflict.php	従来	0	0			合格
+checks40/h2_ranks.php	従来	0	0			合格
+checks40/rank_copy.php	従来	0	0			合格
+checks40/market_derived.php	従来	0	0			合格
+checks40/gap_ancestry.php	従来	0	0			合格
+checks40/h3_gap.php	従来	0	0			合格
+checks40/material40.php	従来	0	0			合格
+checks40/schema_probe.py	従来	0	0			合格
+checks40/schema_cli.py	従来	0				合格
+checks40/probe_static.py	従来	0				合格
+checks40/probe_mapping.py	従来	0				合格
+checks40/policy_controls.py	従来	0				合格
+checks40/overlay40.py	従来	0				合格
+checks39/market.php	従来	0	0			合格
+checks39/score.php	従来	0	0			合格
+checks39/references.php	従来	0	0			合格
+checks39/source.php	従来	0	0			合格
+checks39/policy.php	従来	0	0			合格
+checks39/merge.php	従来	0	0			合格
+checks39/clock.py	従来	0	0			合格
+checks39/yellow.py	従来	0				合格
+checks39/schema.py	従来	0	0			合格
+verification/rev38_cli.py	従来	0				合格
+checks38/regression.php	従来	0	0			合格
+checks38/missing_extra.php	従来	0	0			合格
+checks38/statistics38.php	従来	0	0			合格
+checks38/acceleration_extra.php	従来	0	0			合格
+checks38/gate38.php	従来	0	0			合格
+checks38/missing_tied_odds.php	従来	0	0			合格
+checks38/missing_ties_grid.php	従来	0	0			合格
+checks38/market_extra.php	従来	0	0			合格
+checks38/market_source38.php	従来	0	0			合格
+checks38/band_overlay.py	従来	0				合格
+checks38/overlay_extra.py	従来	0				合格
+checks38/check_schema37.py	従来	0				合格
+checks38/schema_extra.py	従来	0				合格
+checks38/independent.py	従来	0				合格
+checks38/live_merge.php	従来	0	0			合格
+checks38/clock38.py	従来	0	0			合格
+checks38/cross_reply.py	従来	0	0			合格
+checks38/merge_impact.py	従来	0	0			合格
+checks37/schema37.py	従来	0				合格
+checks37/frozen37.php	従来	0	0			合格
+checks37/order37.php	従来	0	0			合格
+checks37/usage37.php	従来	0	0			合格
+checks37/evidence37.php	従来	0	0			合格
+checks37/yellow37.py	従来	0				合格
+checks37/saved37.py	従来	0				合格
+checks36/frozen36.php	従来	0	0			合格
+checks36/saved36.py	従来	0	0			合格
+checks36/gap36.php	従来	0	0			合格
+checks36/evidence36.php	従来	0	0			合格
+checks36/flow36.php	従来	0	0			合格
+checks36/yellow36.py	従来	0				合格
+checks36/schema36.py	従来	0				合格
+checks35/combined_extra.py	従来	0	0			合格
+checks35/evidence_extra.php	従来	0	0			合格
+checks35/flow_extra.php	従来	0	0			合格
+checks35/flow_merge.php	従来	0	0			合格
+checks35/schema_extra.py	従来	0				合格
+checks35/yellow_extra.py	従来	0				合格
+checks35/flow_strict.py	従来	0	0			合格
+checks35/schema_witness.py	従来	0				合格
+checks35/check_market35.php	従来	0	0			合格
+checks35/evidence_more.php	従来	0	0			合格
+checks35/flow_more.php	従来	1	0			再試験合格
+checks35/schema_more.py	従来	0				合格
+checks35/policy_more.py	従来	0				合格
+verification/recheck34.py	従来	0	0			合格
+check_frozen34.php	従来	0	0			合格
+check_flow34.php	従来	0	0			合格
+check_evidence34.php	従来	0	0			合格
+check_pair34.py	従来	0				合格
+check_schema34.py	従来	0				合格
+check_math34.py	従来	0				合格
+check_contract33.py	従来	0				合格
+check_pair33.py	従来	0				合格
+check_schema33.py	従来	0				合格
+check_math33.py	従来	0				合格
+check_input33.php	従来	0	0			合格
+check_flow33.php	従来	0	0			合格
+check_json33.php	従来	0	0			合格
+check_odds33.py	従来	0				合格
+verify_all.py	従来	0				合格
+check_contract32.py	従来	0				合格
+check_state32.py	従来	0				合格
+check_pair32.py	従来	0				合格
+check_pointer32.py	従来	0				合格
+check_math32.py	従来	0				合格
+check_evidence32.php	従来	0	0			合格
+check_flow32.php	従来	0	0			合格
+check_sources32.php	従来	0	0			合格
+check_input31.py	従来	0				合格
+check_contract31.py	従来	0				合格
+check_ref31.py	従来	0				合格
+check_pair31.py	従来	0				合格
+check_math31.py	従来	0				合格
+check_evidence31.php	従来	0	0			合格
+check_reply31.php	従来	0	0			合格
+check_merge31.php	従来	0	0			合格
+check_joint30.py	従来	0				合格
+check_contract30.py	従来	0				合格
+check_input30.py	従来	0				合格
+check_layout30.py	従来	0				合格
+check_ref30.py	従来	0				合格
+check_math30.py	従来	0				合格
+check_evidence30.php	従来	0	0			合格
+check_reply30.php	従来	0	0			合格
+check_input29.py	従来	0				合格
+check_contract29.py	従来	0				合格
+check_state29.py	従来	0				合格
+check_ref29.py	従来	0				合格
+check_math29.py	従来	0				合格
+check_front29.php	従来	0	0			合格
+check_back29.php	従来	0	0			合格
+check_saved29.py	従来	0				合格
+verify_28.py	従来	0				合格
+verify_27.py	従来	0				合格
+verify_26.py	従来	0				合格
+verify_25.py	従来	0				合格
+verify_24.py	従来	0				合格
+verify_23.py	従来	0				合格
+verify_22.py	従来	0				合格
+verify_21.py	従来	0				合格
+verify_20.py	従来	0				合格
+verify_19.py	従来	0				合格
+checks/check_adjacent14.py	従来	0				合格
+checks/check_annotated13.py	従来	0				合格
+checks/check_array_branch17.py	従来	0				合格
+checks/check_array_branch18.py	従来	0				合格
+checks/check_cancel14.php	従来	0	0			合格
+checks/check_cli11.py	従来	0				合格
+checks/check_combined12.py	従来	0				合格
+checks/check_compat19.py	従来	0				合格
+checks/check_conditions18.py	従来	0				合格
+checks/check_cross15.py	従来	0				合格
+checks/check_disable14.php	従来	0	0			合格
+checks/check_enclosing14.py	従来	0				合格
+checks/check_exclusion16.py	従来	0				合格
+checks/check_family_all13.php	従来	0	0			合格
+checks/check_guards.py	従来	0				合格
+checks/check_independent13.py	従来	0				合格
+checks/check_integration8.php	従来	0	0			合格
+checks/check_joint14.py	従来	0				合格
+checks/check_joint15.py	従来	0				合格
+checks/check_joint16.py	従来	0				合格
+checks/check_layers13.py	従来	0				合格
+checks/check_lengths19.py	従来	0				合格
+checks/check_limits14.py	従来	0				合格
+checks/check_live_matrix12.php	従来	0	0			合格
+checks/check_migration12.py	従来	0				合格
+checks/check_mixed16.py	従来	0				合格
+checks/check_mode_copy15.php	従来	0	0			合格
+checks/check_modes9.php	従来	0	0			合格
+checks/check_more15.py	従来	0				合格
+checks/check_names15.py	従来	0				合格
+checks/check_nested12.py	従来	0				合格
+checks/check_null15.py	従来	0				合格
+checks/check_nullable14.py	従来	0				合格
+checks/check_numeric7.py	従来	0				合格
+checks/check_numeric8.py	従来	0				合格
+checks/check_numeric9.py	従来	0				合格
+checks/check_order16.py	従来	0				合格
+checks/check_original10.php	従来	0	0			合格
+checks/check_points.py	従来	0				合格
+checks/check_policy16.php	従来	0	0			合格
+checks/check_presence15.py	従来	0				合格
+checks/check_preserve19.py	従来	0				合格
+checks/check_ranges13.py	従来	0				合格
+checks/check_ranges14.py	従来	0				合格
+checks/check_repeat15.py	従来	0				合格
+checks/check_reply.php	従来	0	0			合格
+checks/check_required14.py	従来	0				合格
+checks/check_results8.py	従来	0				合格
+checks/check_roles8.py	従来	0				合格
+checks/check_rows19.py	従来	0				合格
+checks/check_saved18.py	従来	0				合格
+checks/check_selection7.py	従来	0				合格
+checks/check_shape15.py	従来	0				合格
+checks/check_shared11.py	従来	0				合格
+checks/check_stop14.py	従来	0				合格
+checks/check_structure7.php	従来	0	0			合格
+checks/check_tier11.php	従来	0	0			合格
+checks/check_tier12.php	従来	0	0			合格
+checks/check_tier16.py	従来	0				合格
+checks/check_tier_compare12.php	従来	0	0			合格
+checks/check_types16.php	従来	0	0			合格
+checks/check_yellow.py	従来	0				合格
+checks/check_yellow_extra12.py	従来	0				合格
+checks/merged.py	従来	0				合格
+checks/near.py	従来	0				合格
+checks/reply_merge.php	従来	0	0			合格
+checks/scoring.php	従来	0	0			合格
+checks/verify_branches18.py	従来	0				合格
+checks/yellow_recovery.php	従来	0	0			合格
+php/test_bands621.php	従来	0	0			合格
+schema/test_migration10.py	従来	0				合格
+schema/test_migration11.py	従来	0				合格
+schema/test_migration7.py	従来	0				合格
+schema/test_migration8.py	従来	0				合格
+schema/test_migration9.py	従来	0				合格
+schema/test_patterns10.py	従来	0				合格
+schema/test_ref.py	従来	0				合格
+verify_62.py	従来	0				合格

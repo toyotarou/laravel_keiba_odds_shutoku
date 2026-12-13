@@ -1,0 +1,820 @@
+修正版39での再現試験。以下は修正前の結果。修正版40の結果は rev40_full84.log に収録。
+
+■ php_h4_matrix.tsv
+馬番	帯	役	検査	資料	H4	期待	実際	結果	回答の候補	Bの判定
+1	A	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+1	A	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+1	A	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+1	A	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+1	A	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+1	A	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+1	A	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+1	A	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+1	A	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+1	A	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+1	A	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+1	A	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+1	A	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+1	A	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+1	A	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+1	A	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+1	A	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+1	A	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+1	A	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+1	A	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+1	A	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+1	A	1st	checkRecovery	資料なし	null	OK	OK	一致		
+1	A	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,14	SWAP
+1	A	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+2	A	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+2	A	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+2	A	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+2	A	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+2	A	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+2	A	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+2	A	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+2	A	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+2	A	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+2	A	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+2	A	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+2	A	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+2	A	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+2	A	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+2	A	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+2	A	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+2	A	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+2	A	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+2	A	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+2	A	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+2	A	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+2	A	1st	checkRecovery	資料なし	null	OK	OK	一致		
+2	A	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,14	SWAP
+2	A	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+3	A	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+3	A	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+3	A	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+3	A	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+3	A	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+3	A	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+3	A	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+3	A	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+3	A	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+3	A	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+3	A	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+3	A	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+3	A	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+3	A	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+3	A	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+3	A	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+3	A	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+3	A	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+3	A	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+3	A	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+3	A	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+3	A	1st	checkRecovery	資料なし	null	OK	OK	一致		
+3	A	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,14	SWAP
+3	A	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+4	A	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+4	A	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+4	A	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+4	A	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+4	A	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+4	A	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+4	A	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+4	A	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+4	A	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+4	A	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+4	A	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+4	A	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+4	A	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+4	A	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+4	A	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+4	A	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+4	A	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+4	A	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+4	A	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+4	A	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+4	A	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+4	A	1st	checkRecovery	資料なし	null	OK	OK	一致		
+4	A	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,14	SWAP
+4	A	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+5	A	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+5	A	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+5	A	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+5	A	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+5	A	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+5	A	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+5	A	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+5	A	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+5	A	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+5	A	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+5	A	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+5	A	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+5	A	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+5	A	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+5	A	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+5	A	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+5	A	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+5	A	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+5	A	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+5	A	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+5	A	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+5	A	1st	checkRecovery	資料なし	null	OK	OK	一致		
+5	A	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,14	SWAP
+5	A	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+6	A	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+6	A	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+6	A	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+6	A	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+6	A	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+6	A	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+6	A	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+6	A	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+6	A	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+6	A	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+6	A	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+6	A	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+6	A	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+6	A	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+6	A	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+6	A	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+6	A	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+6	A	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+6	A	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+6	A	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+6	A	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+6	A	1st	checkRecovery	資料なし	null	OK	OK	一致		
+6	A	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,14	SWAP
+6	A	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+7	B	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+7	B	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+7	B	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+7	B	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+7	B	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+7	B	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+7	B	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+7	B	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+7	B	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+7	B	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+7	B	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+7	B	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+7	B	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+7	B	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+7	B	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+7	B	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+7	B	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+7	B	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+7	B	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+7	B	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+7	B	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+7	B	1st	checkRecovery	資料なし	null	OK	OK	一致		
+7	B	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,9,14	EVIDENCE_BASIS
+7	B	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+8	B	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+8	B	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+8	B	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+8	B	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+8	B	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+8	B	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+8	B	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+8	B	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+8	B	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+8	B	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+8	B	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+8	B	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+8	B	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+8	B	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+8	B	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+8	B	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+8	B	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+8	B	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+8	B	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+8	B	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+8	B	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+8	B	1st	checkRecovery	資料なし	null	OK	OK	一致		
+8	B	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,9,14	EVIDENCE_BASIS
+8	B	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+9	B	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+9	B	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+9	B	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+9	B	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+9	B	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+9	B	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+9	B	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+9	B	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+9	B	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+9	B	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+9	B	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+9	B	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+9	B	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+9	B	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+9	B	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+9	B	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+9	B	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+9	B	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+9	B	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+9	B	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+9	B	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+9	B	1st	checkRecovery	資料なし	null	OK	OK	一致		
+9	B	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,9,14	EVIDENCE_BASIS
+9	B	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+10	B	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+10	B	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+10	B	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+10	B	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+10	B	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+10	B	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+10	B	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+10	B	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+10	B	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+10	B	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+10	B	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+10	B	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+10	B	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+10	B	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+10	B	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+10	B	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+10	B	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+10	B	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+10	B	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+10	B	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+10	B	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+10	B	1st	checkRecovery	資料なし	null	OK	OK	一致		
+10	B	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,9,14	EVIDENCE_BASIS
+10	B	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+11	B	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+11	B	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+11	B	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+11	B	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+11	B	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+11	B	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+11	B	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+11	B	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+11	B	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+11	B	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+11	B	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+11	B	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+11	B	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+11	B	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+11	B	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+11	B	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+11	B	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+11	B	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+11	B	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+11	B	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+11	B	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+11	B	1st	checkRecovery	資料なし	null	OK	OK	一致		
+11	B	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,9,14	EVIDENCE_BASIS
+11	B	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+12	B	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+12	B	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+12	B	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+12	B	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+12	B	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+12	B	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+12	B	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,9,14	EVIDENCE_BASIS
+12	B	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+12	B	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+12	B	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+12	B	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+12	B	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+12	B	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+12	B	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+12	B	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,9,14	EVIDENCE_BASIS
+12	B	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+12	B	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+12	B	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+12	B	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+12	B	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+12	B	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,9,14	EVIDENCE_BASIS
+12	B	1st	checkRecovery	資料なし	null	OK	OK	一致		
+12	B	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,9,14	EVIDENCE_BASIS
+12	B	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+13	D	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,13	SWAP
+13	D	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+13	D	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,13	SWAP
+13	D	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+13	D	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,13	SWAP
+13	D	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+13	D	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,13	SWAP
+13	D	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+13	D	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,13	SWAP
+13	D	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+13	D	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,13	SWAP
+13	D	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+13	D	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,13	SWAP
+13	D	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+13	D	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,13	SWAP
+13	D	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+13	D	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+13	D	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+13	D	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+13	D	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+13	D	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,13	SWAP
+13	D	1st	checkRecovery	資料なし	null	OK	OK	一致		
+13	D	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,13	SWAP
+13	D	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+14	D	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,13	SWAP
+14	D	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+14	D	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,13	SWAP
+14	D	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+14	D	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,13	SWAP
+14	D	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+14	D	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,13	SWAP
+14	D	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+14	D	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,13	SWAP
+14	D	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+14	D	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,13	SWAP
+14	D	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+14	D	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,13	SWAP
+14	D	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+14	D	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,13	SWAP
+14	D	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+14	D	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+14	D	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+14	D	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+14	D	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+14	D	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,13	SWAP
+14	D	1st	checkRecovery	資料なし	null	OK	OK	一致		
+14	D	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,13	SWAP
+14	D	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+15	D	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,13	SWAP
+15	D	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+15	D	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,13	SWAP
+15	D	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+15	D	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,13	SWAP
+15	D	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+15	D	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,13	SWAP
+15	D	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+15	D	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,13	SWAP
+15	D	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+15	D	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,13	SWAP
+15	D	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+15	D	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,13	SWAP
+15	D	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+15	D	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,13	SWAP
+15	D	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+15	D	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+15	D	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+15	D	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+15	D	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+15	D	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,13	SWAP
+15	D	1st	checkRecovery	資料なし	null	OK	OK	一致		
+15	D	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,13	SWAP
+15	D	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+16	D	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,13	SWAP
+16	D	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+16	D	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,13	SWAP
+16	D	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+16	D	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,13	SWAP
+16	D	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+16	D	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,13	SWAP
+16	D	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+16	D	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,13	SWAP
+16	D	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+16	D	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,13	SWAP
+16	D	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+16	D	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,13	SWAP
+16	D	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+16	D	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,13	SWAP
+16	D	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+16	D	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+16	D	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+16	D	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+16	D	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+16	D	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,13	SWAP
+16	D	1st	checkRecovery	資料なし	null	OK	OK	一致		
+16	D	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,13	SWAP
+16	D	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+17	REF	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+17	REF	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+17	REF	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+17	REF	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+17	REF	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+17	REF	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+17	REF	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+17	REF	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+17	REF	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+17	REF	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+17	REF	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+17	REF	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+17	REF	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+17	REF	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+17	REF	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+17	REF	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+17	REF	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+17	REF	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+17	REF	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+17	REF	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+17	REF	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+17	REF	1st	checkRecovery	資料なし	null	OK	OK	一致		
+17	REF	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,14	SWAP
+17	REF	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+18	REF	1st	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+18	REF	1st	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+18	REF	2nd	checkReply	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+18	REF	2nd	checkRecovery	3着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+18	REF	1st	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,2,3,7,8,10,14	SWAP
+18	REF	1st	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+18	REF	2nd	checkReply	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致	1,7,8,10,14	SWAP
+18	REF	2nd	checkRecovery	5着内のみ	null	BANDS621_FALSE_MISSING_H4	BANDS621_FALSE_MISSING_H4	一致		
+18	REF	1st	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+18	REF	1st	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+18	REF	2nd	checkReply	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+18	REF	2nd	checkRecovery	両率あり・引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+18	REF	1st	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,2,3,7,8,10,14	SWAP
+18	REF	1st	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+18	REF	2nd	checkReply	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致	1,7,8,10,14	SWAP
+18	REF	2nd	checkRecovery	両率あり・未引用	null	BANDS621_FALSE_MISSING_H4	OK	不一致		
+18	REF	1st	checkReply	両率あり・採点済	0	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+18	REF	1st	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+18	REF	2nd	checkReply	両率あり・採点済	0	OK	OK	一致	1,7,8,10,14	SWAP
+18	REF	2nd	checkRecovery	両率あり・採点済	0	OK	OK	一致		
+18	REF	1st	checkReply	資料なし	null	OK	OK	一致	1,2,3,7,8,10,14	SWAP
+18	REF	1st	checkRecovery	資料なし	null	OK	OK	一致		
+18	REF	2nd	checkReply	資料なし	null	OK	OK	一致	1,7,8,10,14	SWAP
+18	REF	2nd	checkRecovery	資料なし	null	OK	OK	一致		
+
+■ h4_follow.log
+第6.2版を模した設定を厳密移行。規格 https://json-schema.org/draft/2020-12/schema
+両率あり・採点済 通常・復旧の形式検証は両役とも合格、1st通常/復旧・2nd通常/復旧 OK OK OK OK
+  ⑦H4 0 B帯 SWAP 両役を統合した例 (1, 2, 3, 7, 8, 10, 14) checkMerge 合格
+両率あり・引用 通常・復旧の形式検証は両役とも合格、1st通常/復旧・2nd通常/復旧 OK OK OK OK
+  ⑦H4 None B帯 EVIDENCE_BASIS 両役を統合した例 (1, 2, 3, 7, 8, 9, 14) checkMerge 合格
+両率あり・未引用 通常・復旧の形式検証は両役とも合格、1st通常/復旧・2nd通常/復旧 OK OK OK OK
+  ⑦H4 None B帯 EVIDENCE_BASIS 両役を統合した例 (1, 2, 3, 7, 8, 9, 14) checkMerge 合格
+H4の誤欠測が両役とも通過し、統合例でも候補を受理した条件数 2
+
+■ php_h2_ranks.log
+RAW/RAW 1st checkReply 期待=受理 実際=受理
+RAW/RAW 1st checkRecovery 期待=受理 実際=受理
+RAW/RAW 2nd checkReply 期待=受理 実際=受理
+RAW/RAW 2nd checkRecovery 期待=受理 実際=受理
+RAW/DERIVED 1st checkReply 期待=受理 実際=BANDS621_MARKET_COMPARISON
+RAW/DERIVED 1st checkRecovery 期待=受理 実際=BANDS621_MARKET_COMPARISON
+RAW/DERIVED 2nd checkReply 期待=受理 実際=BANDS621_MARKET_COMPARISON
+RAW/DERIVED 2nd checkRecovery 期待=受理 実際=BANDS621_MARKET_COMPARISON
+DERIVED/RAW 1st checkReply 期待=受理 実際=BANDS621_MARKET_COMPARISON
+DERIVED/RAW 1st checkRecovery 期待=受理 実際=BANDS621_MARKET_COMPARISON
+DERIVED/RAW 2nd checkReply 期待=受理 実際=BANDS621_MARKET_COMPARISON
+DERIVED/RAW 2nd checkRecovery 期待=受理 実際=BANDS621_MARKET_COMPARISON
+DERIVED/DERIVED 1st checkReply 期待=受理 実際=受理
+DERIVED/DERIVED 1st checkRecovery 期待=受理 実際=受理
+DERIVED/DERIVED 2nd checkReply 期待=受理 実際=受理
+DERIVED/DERIVED 2nd checkRecovery 期待=受理 実際=受理
+不一致 8 / 16
+
+■ php_market_derived.log
+1st checkReply variant=original target=market expected=OK actual=OK
+1st checkRecovery variant=original target=market expected=OK actual=OK
+2nd checkReply variant=original target=market expected=OK actual=OK
+2nd checkRecovery variant=original target=market expected=OK actual=OK
+1st checkReply variant=original target=H2 expected=OK actual=OK
+1st checkRecovery variant=original target=H2 expected=OK actual=OK
+2nd checkReply variant=original target=H2 expected=OK actual=OK
+2nd checkRecovery variant=original target=H2 expected=OK actual=OK
+1st checkReply variant=single target=market expected=BANDS621_MARKET_COMPARISON actual=BANDS621_MARKET_COMPARISON
+1st checkRecovery variant=single target=market expected=BANDS621_MARKET_COMPARISON actual=BANDS621_MARKET_COMPARISON
+2nd checkReply variant=single target=market expected=BANDS621_MARKET_COMPARISON actual=BANDS621_MARKET_COMPARISON
+2nd checkRecovery variant=single target=market expected=BANDS621_MARKET_COMPARISON actual=BANDS621_MARKET_COMPARISON
+1st checkReply variant=single target=H2 expected=BANDS621_MARKET_COMPARISON actual=BANDS621_MARKET_COMPARISON
+1st checkRecovery variant=single target=H2 expected=BANDS621_MARKET_COMPARISON actual=BANDS621_MARKET_COMPARISON
+2nd checkReply variant=single target=H2 expected=BANDS621_MARKET_COMPARISON actual=BANDS621_MARKET_COMPARISON
+2nd checkRecovery variant=single target=H2 expected=BANDS621_MARKET_COMPARISON actual=BANDS621_MARKET_COMPARISON
+1st checkReply variant=SIGNAL target=market expected=OK actual=OK
+1st checkRecovery variant=SIGNAL target=market expected=OK actual=OK
+2nd checkReply variant=SIGNAL target=market expected=OK actual=OK
+2nd checkRecovery variant=SIGNAL target=market expected=OK actual=OK
+1st checkReply variant=SIGNAL target=H2 expected=OK actual=OK
+1st checkRecovery variant=SIGNAL target=H2 expected=OK actual=OK
+2nd checkReply variant=SIGNAL target=H2 expected=OK actual=OK
+2nd checkRecovery variant=SIGNAL target=H2 expected=OK actual=OK
+1st checkReply variant=CONTEXT target=market expected=OK actual=BANDS621_MARKET_COMPARISON MISMATCH
+1st checkRecovery variant=CONTEXT target=market expected=OK actual=BANDS621_MARKET_COMPARISON MISMATCH
+2nd checkReply variant=CONTEXT target=market expected=OK actual=BANDS621_MARKET_COMPARISON MISMATCH
+2nd checkRecovery variant=CONTEXT target=market expected=OK actual=BANDS621_MARKET_COMPARISON MISMATCH
+1st checkReply variant=CONTEXT target=H2 expected=OK actual=BANDS621_MARKET_COMPARISON MISMATCH
+1st checkRecovery variant=CONTEXT target=H2 expected=OK actual=BANDS621_MARKET_COMPARISON MISMATCH
+2nd checkReply variant=CONTEXT target=H2 expected=OK actual=BANDS621_MARKET_COMPARISON MISMATCH
+2nd checkRecovery variant=CONTEXT target=H2 expected=OK actual=BANDS621_MARKET_COMPARISON MISMATCH
+checks=32 mismatches=8
+
+■ php_gap_ancestry.log
+1st checkReply P7=valid H3=null expected=BANDS621_FALSE_MISSING_H3 actual=BANDS621_FALSE_MISSING_H3
+1st checkRecovery P7=valid H3=null expected=BANDS621_FALSE_MISSING_H3 actual=BANDS621_FALSE_MISSING_H3
+2nd checkReply P7=valid H3=null expected=BANDS621_FALSE_MISSING_H3 actual=BANDS621_FALSE_MISSING_H3
+2nd checkRecovery P7=valid H3=null expected=BANDS621_FALSE_MISSING_H3 actual=BANDS621_FALSE_MISSING_H3
+1st checkReply P7=valid H3=0 expected=OK actual=OK
+1st checkRecovery P7=valid H3=0 expected=OK actual=OK
+2nd checkReply P7=valid H3=0 expected=OK actual=OK
+2nd checkRecovery P7=valid H3=0 expected=OK actual=OK
+1st checkReply P7=absent H3=null expected=OK actual=OK
+1st checkRecovery P7=absent H3=null expected=OK actual=OK
+2nd checkReply P7=absent H3=null expected=OK actual=OK
+2nd checkRecovery P7=absent H3=null expected=OK actual=OK
+1st checkReply P7=adjusted_opi H3=null expected=OK actual=BANDS621_FALSE_MISSING_H3 MISMATCH
+1st checkRecovery P7=adjusted_opi H3=null expected=OK actual=BANDS621_FALSE_MISSING_H3 MISMATCH
+2nd checkReply P7=adjusted_opi H3=null expected=OK actual=BANDS621_FALSE_MISSING_H3 MISMATCH
+2nd checkRecovery P7=adjusted_opi H3=null expected=OK actual=BANDS621_FALSE_MISSING_H3 MISMATCH
+1st checkReply P7=adjusted_opi H3=0 expected=BANDS621_SOURCE_OPI actual=BANDS621_SOURCE_OPI
+1st checkRecovery P7=adjusted_opi H3=0 expected=BANDS621_SOURCE_OPI actual=BANDS621_SOURCE_OPI
+2nd checkReply P7=adjusted_opi H3=0 expected=BANDS621_SOURCE_OPI actual=BANDS621_SOURCE_OPI
+2nd checkRecovery P7=adjusted_opi H3=0 expected=BANDS621_SOURCE_OPI actual=BANDS621_SOURCE_OPI
+1st checkReply P7=late H3=null expected=OK actual=BANDS621_FALSE_MISSING_H3 MISMATCH
+1st checkRecovery P7=late H3=null expected=OK actual=BANDS621_FALSE_MISSING_H3 MISMATCH
+2nd checkReply P7=late H3=null expected=OK actual=BANDS621_FALSE_MISSING_H3 MISMATCH
+2nd checkRecovery P7=late H3=null expected=OK actual=BANDS621_FALSE_MISSING_H3 MISMATCH
+1st checkReply P7=late H3=0 expected=BANDS621_SOURCE_LATE_MARKET actual=BANDS621_SOURCE_LATE_MARKET
+1st checkRecovery P7=late H3=0 expected=BANDS621_SOURCE_LATE_MARKET actual=BANDS621_SOURCE_LATE_MARKET
+2nd checkReply P7=late H3=0 expected=BANDS621_SOURCE_LATE_MARKET actual=BANDS621_SOURCE_LATE_MARKET
+2nd checkRecovery P7=late H3=0 expected=BANDS621_SOURCE_LATE_MARKET actual=BANDS621_SOURCE_LATE_MARKET
+checks=28 mismatches=8
+
+■ php_h3_gap.log
+3 点 P7 1st checkReply 期待=受理 実際=受理
+3 点 P7 1st checkRecovery 期待=受理 実際=受理
+3 点 P7 2nd checkReply 期待=受理 実際=受理
+3 点 P7 2nd checkRecovery 期待=受理 実際=受理
+3 点 r7 1st checkReply 期待=拒否 実際=BANDS621_SCORE_MATERIAL_H3
+3 点 r7 1st checkRecovery 期待=拒否 実際=BANDS621_SCORE_MATERIAL_H3
+3 点 r7 2nd checkReply 期待=拒否 実際=BANDS621_SCORE_MATERIAL_H3
+3 点 r7 2nd checkRecovery 期待=拒否 実際=BANDS621_SCORE_MATERIAL_H3
+0 点 r7 1st checkReply 期待=拒否 実際=受理
+0 点 r7 1st checkRecovery 期待=拒否 実際=受理
+0 点 r7 2nd checkReply 期待=拒否 実際=受理
+0 点 r7 2nd checkRecovery 期待=拒否 実際=受理
+順位だけの引用を受理又は正常な加点を拒否 4 / 12
+
+■ schema_probe.tsv
+規格	旧版	条件	期待	実際	結果	18頭の合成回答の検査または停止理由
+http://json-schema.org/draft-07/schema#	24	既知点_空配列のみ	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	既知点_空配列のみ	停止	作成	不一致	output_schema.json $.horses[0].score_evidence.H2.source_refs not
+http://json-schema.org/draft-07/schema#	24	既知点_文字列禁止	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	既知点_文字列禁止	停止	作成	不一致	output_schema.json $.horses[0].score_evidence.H2.source_refs[0] not
+http://json-schema.org/draft-07/schema#	24	支持あり_ID上限	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	支持あり_ID上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+http://json-schema.org/draft-07/schema#	24	支持なし_参照上限	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	支持なし_参照上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.market.source_refs maxItems
+http://json-schema.org/draft-07/schema#	24	TierB_根拠要素	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	TierB_根拠要素	停止	作成	不一致	output_schema.json $.horses[0].evidence None
+http://json-schema.org/draft-07/schema#	24	適格_全系統ID上限	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	適格_全系統ID上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+http://json-schema.org/draft-07/schema#	24	支持あり_別系統限定	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	支持あり_別系統限定	停止	作成	不一致	output_schema.json $.horses[0].evidence[0].family const
+http://json-schema.org/draft-07/schema#	24	方針ID_必須数	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	方針ID_必須数	停止	作成	不一致	recovery_schema.json $.mode_policy_id.id type
+http://json-schema.org/draft-07/schema#	24	方針ID_依存	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	24	方針ID_依存	停止	作成	不一致	recovery_schema.json $.mode_policy_id.version type
+http://json-schema.org/draft-07/schema#	6.2	既知点_空配列のみ	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	既知点_空配列のみ	停止	作成	不一致	recovery_schema.json $.horses[0].score_evidence.H2.source_refs not
+http://json-schema.org/draft-07/schema#	6.2	既知点_文字列禁止	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	既知点_文字列禁止	停止	作成	不一致	recovery_schema.json $.horses[0].score_evidence.H2.source_refs[0] not
+http://json-schema.org/draft-07/schema#	6.2	支持あり_ID上限	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	支持あり_ID上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+http://json-schema.org/draft-07/schema#	6.2	支持なし_参照上限	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	支持なし_参照上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.market.source_refs maxItems
+http://json-schema.org/draft-07/schema#	6.2	TierB_根拠要素	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	TierB_根拠要素	停止	作成	不一致	recovery_schema.json $.horses[0].evidence None
+http://json-schema.org/draft-07/schema#	6.2	適格_全系統ID上限	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	適格_全系統ID上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+http://json-schema.org/draft-07/schema#	6.2	支持あり_別系統限定	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	支持あり_別系統限定	停止	作成	不一致	recovery_schema.json $.horses[0].evidence[0].family const
+http://json-schema.org/draft-07/schema#	6.2	方針ID_必須数	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	方針ID_必須数	停止	作成	不一致	recovery_schema.json $.mode_policy_id.id type
+http://json-schema.org/draft-07/schema#	6.2	方針ID_依存	作成	作成	一致	18頭の通常・復旧を受理
+http://json-schema.org/draft-07/schema#	6.2	方針ID_依存	停止	作成	不一致	recovery_schema.json $.mode_policy_id.version type
+https://json-schema.org/draft/2019-09/schema	24	既知点_空配列のみ	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	既知点_空配列のみ	停止	作成	不一致	output_schema.json $.horses[0].score_evidence.H2.source_refs not
+https://json-schema.org/draft/2019-09/schema	24	既知点_文字列禁止	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	既知点_文字列禁止	停止	作成	不一致	output_schema.json $.horses[0].score_evidence.H2.source_refs[0] not
+https://json-schema.org/draft/2019-09/schema	24	支持あり_ID上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	支持あり_ID上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+https://json-schema.org/draft/2019-09/schema	24	支持なし_参照上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	支持なし_参照上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.market.source_refs maxItems
+https://json-schema.org/draft/2019-09/schema	24	TierB_根拠要素	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	TierB_根拠要素	停止	作成	不一致	output_schema.json $.horses[0].evidence None
+https://json-schema.org/draft/2019-09/schema	24	適格_全系統ID上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	適格_全系統ID上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+https://json-schema.org/draft/2019-09/schema	24	支持あり_別系統限定	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	支持あり_別系統限定	停止	作成	不一致	output_schema.json $.horses[0].evidence[0].family const
+https://json-schema.org/draft/2019-09/schema	24	方針ID_必須数	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	方針ID_必須数	停止	作成	不一致	recovery_schema.json $.mode_policy_id.id type
+https://json-schema.org/draft/2019-09/schema	24	方針ID_依存	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	24	方針ID_依存	停止	作成	不一致	recovery_schema.json $.mode_policy_id.version type
+https://json-schema.org/draft/2019-09/schema	6.2	既知点_空配列のみ	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	既知点_空配列のみ	停止	作成	不一致	recovery_schema.json $.horses[0].score_evidence.H2.source_refs not
+https://json-schema.org/draft/2019-09/schema	6.2	既知点_文字列禁止	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	既知点_文字列禁止	停止	作成	不一致	recovery_schema.json $.horses[0].score_evidence.H2.source_refs[0] not
+https://json-schema.org/draft/2019-09/schema	6.2	支持あり_ID上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	支持あり_ID上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+https://json-schema.org/draft/2019-09/schema	6.2	支持なし_参照上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	支持なし_参照上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.market.source_refs maxItems
+https://json-schema.org/draft/2019-09/schema	6.2	TierB_根拠要素	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	TierB_根拠要素	停止	作成	不一致	recovery_schema.json $.horses[0].evidence None
+https://json-schema.org/draft/2019-09/schema	6.2	適格_全系統ID上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	適格_全系統ID上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+https://json-schema.org/draft/2019-09/schema	6.2	支持あり_別系統限定	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	支持あり_別系統限定	停止	作成	不一致	recovery_schema.json $.horses[0].evidence[0].family const
+https://json-schema.org/draft/2019-09/schema	6.2	方針ID_必須数	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	方針ID_必須数	停止	作成	不一致	recovery_schema.json $.mode_policy_id.id type
+https://json-schema.org/draft/2019-09/schema	6.2	方針ID_依存	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2019-09/schema	6.2	方針ID_依存	停止	作成	不一致	recovery_schema.json $.mode_policy_id.version type
+https://json-schema.org/draft/2020-12/schema	24	既知点_空配列のみ	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	既知点_空配列のみ	停止	作成	不一致	output_schema.json $.horses[0].score_evidence.H2.source_refs not
+https://json-schema.org/draft/2020-12/schema	24	既知点_文字列禁止	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	既知点_文字列禁止	停止	作成	不一致	output_schema.json $.horses[0].score_evidence.H2.source_refs[0] not
+https://json-schema.org/draft/2020-12/schema	24	支持あり_ID上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	支持あり_ID上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+https://json-schema.org/draft/2020-12/schema	24	支持なし_参照上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	支持なし_参照上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.market.source_refs maxItems
+https://json-schema.org/draft/2020-12/schema	24	TierB_根拠要素	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	TierB_根拠要素	停止	作成	不一致	output_schema.json $.horses[0].evidence items
+https://json-schema.org/draft/2020-12/schema	24	適格_全系統ID上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	適格_全系統ID上限	停止	作成	不一致	output_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+https://json-schema.org/draft/2020-12/schema	24	支持あり_別系統限定	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	支持あり_別系統限定	停止	作成	不一致	output_schema.json $.horses[0].evidence[0].family const
+https://json-schema.org/draft/2020-12/schema	24	方針ID_必須数	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	方針ID_必須数	停止	作成	不一致	recovery_schema.json $.mode_policy_id.id type
+https://json-schema.org/draft/2020-12/schema	24	方針ID_依存	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	24	方針ID_依存	停止	作成	不一致	recovery_schema.json $.mode_policy_id.version type
+https://json-schema.org/draft/2020-12/schema	6.2	既知点_空配列のみ	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	既知点_空配列のみ	停止	作成	不一致	recovery_schema.json $.horses[0].score_evidence.H2.source_refs not
+https://json-schema.org/draft/2020-12/schema	6.2	既知点_文字列禁止	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	既知点_文字列禁止	停止	作成	不一致	recovery_schema.json $.horses[0].score_evidence.H2.source_refs[0] not
+https://json-schema.org/draft/2020-12/schema	6.2	支持あり_ID上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	支持あり_ID上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+https://json-schema.org/draft/2020-12/schema	6.2	支持なし_参照上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	支持なし_参照上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.market.source_refs maxItems
+https://json-schema.org/draft/2020-12/schema	6.2	TierB_根拠要素	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	TierB_根拠要素	停止	作成	不一致	recovery_schema.json $.horses[0].evidence items
+https://json-schema.org/draft/2020-12/schema	6.2	適格_全系統ID上限	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	適格_全系統ID上限	停止	作成	不一致	recovery_schema.json $.horses[0].family_review.ability.evidence_ids maxItems
+https://json-schema.org/draft/2020-12/schema	6.2	支持あり_別系統限定	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	支持あり_別系統限定	停止	作成	不一致	recovery_schema.json $.horses[0].evidence[0].family const
+https://json-schema.org/draft/2020-12/schema	6.2	方針ID_必須数	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	方針ID_必須数	停止	作成	不一致	recovery_schema.json $.mode_policy_id.id type
+https://json-schema.org/draft/2020-12/schema	6.2	方針ID_依存	作成	作成	一致	18頭の通常・復旧を受理
+https://json-schema.org/draft/2020-12/schema	6.2	方針ID_依存	停止	作成	不一致	recovery_schema.json $.mode_policy_id.version type
+
+■ schema_cli.tsv
+旧版	条件	期待	終了値	出力数	原本不変	結果
+第24稿	既知点_空配列のみ	作成	0	2	True	一致
+第24稿	既知点_空配列のみ	停止	0	2	True	不一致
+第24稿	既知点_文字列禁止	作成	0	2	True	一致
+第24稿	既知点_文字列禁止	停止	0	2	True	不一致
+第24稿	支持あり_ID上限	作成	0	2	True	一致
+第24稿	支持あり_ID上限	停止	0	2	True	不一致
+第24稿	支持なし_参照上限	作成	0	2	True	一致
+第24稿	支持なし_参照上限	停止	0	2	True	不一致
+第24稿	TierB_根拠要素	作成	0	2	True	一致
+第24稿	TierB_根拠要素	停止	0	2	True	不一致
+第24稿	適格_全系統ID上限	作成	0	2	True	一致
+第24稿	適格_全系統ID上限	停止	0	2	True	不一致
+第24稿	支持あり_別系統限定	作成	0	2	True	一致
+第24稿	支持あり_別系統限定	停止	0	2	True	不一致
+第24稿	方針ID_必須数	作成	0	2	True	一致
+第24稿	方針ID_必須数	停止	0	2	True	不一致
+第24稿	方針ID_依存	作成	0	2	True	一致
+第24稿	方針ID_依存	停止	0	2	True	不一致
+第6.2版	既知点_空配列のみ	作成	0	2	True	一致
+第6.2版	既知点_空配列のみ	停止	0	2	True	不一致
+第6.2版	既知点_文字列禁止	作成	0	2	True	一致
+第6.2版	既知点_文字列禁止	停止	0	2	True	不一致
+第6.2版	支持あり_ID上限	作成	0	2	True	一致
+第6.2版	支持あり_ID上限	停止	0	2	True	不一致
+第6.2版	支持なし_参照上限	作成	0	2	True	一致
+第6.2版	支持なし_参照上限	停止	0	2	True	不一致
+第6.2版	TierB_根拠要素	作成	0	2	True	一致
+第6.2版	TierB_根拠要素	停止	0	2	True	不一致
+第6.2版	適格_全系統ID上限	作成	0	2	True	一致
+第6.2版	適格_全系統ID上限	停止	0	2	True	不一致
+第6.2版	支持あり_別系統限定	作成	0	2	True	一致
+第6.2版	支持あり_別系統限定	停止	0	2	True	不一致
+第6.2版	方針ID_必須数	作成	0	2	True	一致
+第6.2版	方針ID_必須数	停止	0	2	True	不一致
+第6.2版	方針ID_依存	作成	0	2	True	一致
+第6.2版	方針ID_依存	停止	0	2	True	不一致
+
+■ probe_static.log
+通常 直結 ⑧ 既知 B帯の読出し [7, 8, 9] 直接比較／転記／統合 (('SWAP', [8, 7, 9]), ('SWAP', [8, 7, 9]), ((1, 2, 3, 7, 8), (0, 0, 0)))
+通常 読取専用 ⑧ 既知 B帯の読出し [7, 8, 9] 直接比較／転記／統合 (('SWAP', [8, 7, 9]), ('SWAP', [8, 7, 9]), ((1, 2, 3, 7, 8), (0, 0, 0)))
+辞書の既定値 直結 ⑧ 欠測 B帯の読出し () 直接比較／転記／統合 ('拒否', '拒否', '拒否')
+辞書の既定値 読取専用 ⑧ 欠測 B帯の読出し () 直接比較／転記／統合 ('拒否', '拒否', '拒否')
+結合表の既定値 直結 ⑧ 欠測 B帯の読出し () 直接比較／転記／統合 (('SWAP', [8, 7, 9]), ('SWAP', [8, 7, 9]), ((1, 2, 3, 7, 8), (0, 0, 0)))
+結合表の既定値 読取専用 ⑧ 欠測 B帯の読出し () 直接比較／転記／統合 (('SWAP', [8, 7, 9]), ('SWAP', [8, 7, 9]), ((1, 2, 3, 7, 8), (0, 0, 0)))
+不一致 6 / 18
+
+■ probe_mapping.log
+正常な重ね合わせ ('SWAP', [8, 7, 9])
+明示した欠測 ('YELLOW_UNAVAILABLE', [7, 8, 9])
+標準defaultdict＋読取専用 元のキー (7, 9) 初回 拒否 初回直後 (7, 9) 再試験 拒否
+欠測を記録する辞書 元のキー (7, 9) 初回 拒否 初回直後 (7, 9) 再試験 拒否
+同じ辞書＋読取専用 元のキー (7, 9) 初回 拒否 初回直後 (7, 9, 8) 再試験 ('YELLOW_UNAVAILABLE', [7, 8, 9])
+不一致 1 / 3
+
+■ material40.php
+H2 9分のみ算出/確認 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 9分のみ算出/採点 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 6分のみ算出/確認 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 6分のみ算出/採点 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 馬番順の同値/確認 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 馬番順の同値/採点 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 9分の実測から6位/確認 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 9分の実測から6位/採点 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 親一覧なし/確認 期待=MARKET_COMPARISON 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 親一覧なし/採点 期待=MARKET_COMPARISON 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 両方算出で9分誤順位/確認 期待=MARKET_COMPARISON 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 両方算出で9分誤順位/採点 期待=MARKET_COMPARISON 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 両方算出で9分頭数不足/確認 期待=MARKET_COMPARISON 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 両方算出で9分頭数不足/採点 期待=MARKET_COMPARISON 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 両時点/確認 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H2 両時点/採点 期待=受理 実際=BANDS621_MARKET_COMPARISON 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H3 支持あり 0 点 r7 期待=SCORE_MATERIAL_H3 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H3 支持あり 0 点 W7 期待=SCORE_MATERIAL_H3 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H3 支持あり 0 点 p7 期待=SCORE_MATERIAL_H3 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H3 未達と欠測 補正OPI 期待=受理 実際=BANDS621_FALSE_MISSING_H3 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H3 未達と欠測 3分前 期待=受理 実際=BANDS621_FALSE_MISSING_H3 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H3 未達と欠測 間接禁止 期待=受理 実際=BANDS621_FALSE_MISSING_H3 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H4 共通母数 未引用 期待=FALSE_MISSING_H4 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H4 共通母数 引用 期待=FALSE_MISSING_H4 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H4 同一標本の実測率 未引用 期待=FALSE_MISSING_H4 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H4 同一標本の実測率 引用 期待=FALSE_MISSING_H4 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H4 別の母数もあるが親は特定済み 未引用 期待=FALSE_MISSING_H4 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H4 別の母数もあるが親は特定済み 引用 期待=FALSE_MISSING_H4 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H4 5着内の分子だけ過大 未引用 期待=FALSE_MISSING_H4 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+H4 5着内の分子だけ過大 引用 期待=FALSE_MISSING_H4 実際=受理 8件 1st/圧縮/checkReply,1st/圧縮/checkRecovery,2nd/圧縮/checkReply,2nd/圧縮/checkRecovery,1st/展開/checkReply,1st/展開/checkRecovery,2nd/展開/checkReply,2nd/展開/checkRecovery
+採点の根拠 {"H2":416,"H3":168,"H4":264} 計 848 不一致 240
+
+■ rank_copy.php
+1st checkReply win_rank wrong 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkRecovery win_rank wrong 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkReply win_rank wrong 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkRecovery win_rank wrong 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkReply win_rank slot 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkRecovery win_rank slot 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkReply win_rank slot 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkRecovery win_rank slot 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkReply win_rank absent 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkRecovery win_rank absent 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkReply win_rank absent 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkRecovery win_rank absent 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkReply place_rank wrong 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkRecovery place_rank wrong 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkReply place_rank wrong 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkRecovery place_rank wrong 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkReply place_rank slot 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkRecovery place_rank slot 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkReply place_rank slot 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkRecovery place_rank slot 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkReply place_rank absent 期待=BANDS621_MARKET_COMPARISON 実際=OK
+1st checkRecovery place_rank absent 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkReply place_rank absent 期待=BANDS621_MARKET_COMPARISON 実際=OK
+2nd checkRecovery place_rank absent 期待=BANDS621_MARKET_COMPARISON 実際=OK
+H2の実測人気と写し 計 56 受理 40 拒否 16 不一致 24
+
+■ h4_conflict.php
+両率あり・未引用 両方0 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 両方0 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 両方0 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 両方0 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 3着内0件 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 3着内0件 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 3着内0件 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 3着内0件 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 正常な大小 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 正常な大小 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 正常な大小 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 正常な大小 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 同数 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 同数 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 同数 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 同数 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 母数別 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 母数別 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 母数別 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・未引用 母数別 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 両方0 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 両方0 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 両方0 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 両方0 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 3着内0件 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 3着内0件 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 3着内0件 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 3着内0件 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 正常な大小 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 正常な大小 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 正常な大小 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 正常な大小 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 同数 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 同数 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 同数 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 同数 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 母数別 1st checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 母数別 1st checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 母数別 2nd checkReply 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・引用 母数別 2nd checkRecovery 期待=BANDS621_FALSE_MISSING_H4 実際=受理
+両率あり・採点済 同一母数の逆転 1st checkReply 期待=BANDS621_SCORE_MATERIAL_SIMILAR または BANDS621_SCORE_MATERIAL_H4 実際=受理
+両率あり・採点済 同一母数の逆転 1st checkRecovery 期待=BANDS621_SCORE_MATERIAL_SIMILAR または BANDS621_SCORE_MATERIAL_H4 実際=受理
+両率あり・採点済 同一母数の逆転 2nd checkReply 期待=BANDS621_SCORE_MATERIAL_SIMILAR または BANDS621_SCORE_MATERIAL_H4 実際=受理
+両率あり・採点済 同一母数の逆転 2nd checkRecovery 期待=BANDS621_SCORE_MATERIAL_SIMILAR または BANDS621_SCORE_MATERIAL_H4 実際=受理
+3着内と5着内の実測件数 計 96 不一致 44

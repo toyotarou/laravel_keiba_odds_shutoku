@@ -1,0 +1,10 @@
+single {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+mixed {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+split {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+typed {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+inverse {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+tiers_only {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+audit {'old': 12, 'written': 3, 'normal': 36, 'blocked': 54, 'audit_rejected': 36, 'recovery': 18}
+audit_split {'old': 12, 'written': 3, 'normal': 36, 'blocked': 54, 'audit_rejected': 36, 'recovery': 18}
+audit_value {'old': 12, 'written': 3, 'normal': 36, 'blocked': 54, 'audit_rejected': 36, 'recovery': 18}
+TOTAL {'old': 108, 'written': 27, 'normal': 324, 'blocked': 378, 'reason_rejected': 144, 'audit_rejected': 108, 'recovery': 54}

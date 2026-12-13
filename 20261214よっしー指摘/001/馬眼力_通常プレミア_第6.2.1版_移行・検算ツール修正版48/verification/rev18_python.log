@@ -1,0 +1,124 @@
+>> checks/check_array_branch18.py
+必須配列との矛盾 54 構成では両設定未出力。対照 36 構成で 384 件を受理、値が禁止条件に合う 48 件を拒否。原本不変。
+>> checks/check_array_branch17.py
+必須配列との矛盾 27 構成は通常・復旧とも未出力。対照 18 構成を移行、正常回答 216 件を受理。全構成で原本不変。
+>> schema/test_migration10.py
+依存必須・旧任意欄・動的参照の上限22で7構成停止、上限23で7構成の16～18頭を受理。
+部分定義の直接・連鎖・参照先の依存必須は上限7で9構成停止、上限8で9構成受理。任意欄だけに適用する条件3構成も受理。
+通常・復旧の帯別キーは if 直下・if 内の allOf・not 内の参照12構成で停止、直接参照・独立した定義の12構成でC・REFを拒否。両原本不変。
+>> schema/test_migration11.py
+修正版11　3規格・60構成で16～18頭の通常1,008件と復旧108件を受理、不正729件を拒否。
+追加必須欄と外部参照の15構成はペア出力前に停止。移行元2ファイルは全構成で不変。
+>> schema/test_migration7.py
+移行52構成で17・18頭の正常応答624件と根拠なし・未確認208件を受理。不整合832件を拒否。
+独自制約・別欄への波及・識別子重複の28構成で出力前に停止。両原本は不変。
+>> schema/test_migration8.py
+移行40構成で正常応答152件を受理、不正応答200件と件数の下限違反18件・上限違反8件を拒否。
+規格混在・独自の件数条件・参照の問題など32構成で出力前に停止。両原本は不変。
+>> schema/test_migration9.py
+項目上限7・22は6構成で停止、8・23は6構成で16～18頭を受理。
+allOf・連鎖参照・別欄・条件付き制約などで項目数を照合　18構成合格。
+順位表・枠への影響を8構成で検出、独立した参照6構成を維持。通常・復旧とも原本不変。
+>> schema/test_patterns10.py
+診断・所属・順位IDの重複制約36構成。24構成で正常456件を受理、不正252件を拒否。独自制約12構成で出力前停止。
+>> schema/test_ref.py
+REF部分修正の構造試験に合格。
+通常・復旧のREF適合試験 126 条件に合格。
+3方言・旧所属制約の移行試験 64 条件（構造・適合）、不正な識別子 4 条件の拒否に合格。
+未登録の末尾 /・/# 12 件、Draft 7 の未登録の https 表記 4 件の拒否に合格。
+Tier A/B の移行（追加制限なし）　12 構成合格（正常例 48 件を受理、不正な順位ID 48 件を拒否）。
+Tier A/B の移行（additionalProperties）　12 構成合格（正常例 48 件を受理、不正な順位ID 48 件を拒否）。
+Tier A/B の移行（unevaluatedProperties）　8 構成合格（正常例 32 件を受理、不正な順位ID 32 件を拒否）。
+Tier A/B の移行（ifと同階層の制限）　8 構成合格（正常例 32 件を受理、不正な順位ID 32 件を拒否）。
+Tier A/B の移行（旧定義の重複）　12 構成合格（正常例 48 件を受理、不正な順位ID 48 件を拒否）。
+Tier A/B に独自制約がある2例の自動変換を停止。
+Tier A/Bの参照移行 24 構成合格（構造・適合）。循環・任意欄依存・制約差 15 構成で停止。
+馬行の独自$id 6 構成、Tierの4項目の参照 24 構成で書出し・再読込に合格（構造・適合）。
+馬行内の定義欠落 6 構成、循環・外部参照・制約差 各24 構成で移行を停止。
+if・then が固有の $id を持つ4項目同時の連鎖参照 6構成に合格。
+通常・復旧の片側異常 51 構成で出力前停止、正常な対照 21 構成で移行。原本不変。
+別条件の単独参照 6 構成を維持。動的・再帰参照 8 構成と別用途の参照 22 構成で停止。
+>> checks/check_order16.py
+3規格・参照の記述順と上限を照合 {'stopped': 16, 'valid': 32, 'written': 8}
+>> checks/check_exclusion16.py
+exclude {'old': 9, 'stop': 3}
+one {'old': 9, 'stop': 3}
+else {'old': 9, 'stop': 3}
+nested {'old': 9, 'stop': 3}
+linked {'old': 9, 'stop': 3}
+any {'old': 9, 'stop': 3}
+permit_both {'old': 9, 'written': 3, 'normal': 18, 'invalid': 36, 'recovery': 6}
+optional {'old': 9, 'written': 3, 'normal': 18, 'invalid': 36, 'recovery': 6}
+value {'old': 9, 'written': 3, 'normal': 18, 'invalid': 36, 'recovery': 6}
+switch {'old': 9, 'written': 3, 'normal': 18, 'invalid': 36, 'recovery': 6}
+either {'old': 9, 'written': 3, 'normal': 18, 'invalid': 36, 'recovery': 6}
+one_value {'old': 9, 'written': 3, 'normal': 18, 'invalid': 36, 'recovery': 6}
+合計 {'old': 108, 'stop': 18, 'written': 18, 'normal': 108, 'invalid': 216, 'recovery': 36}
+>> checks/check_joint15.py
+移行の5点を同時に検査。3規格・3版 {'old': 54, 'written': 9, 'normal': 108, 'rejected': 864, 'recovery': 54, 'cap': 9, 'names': 9}
+>> checks/check_mixed16.py
+single {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+mixed {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+split {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+typed {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+inverse {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+tiers_only {'old': 12, 'written': 3, 'normal': 36, 'blocked': 36, 'reason_rejected': 24}
+audit {'old': 12, 'written': 3, 'normal': 36, 'blocked': 54, 'audit_rejected': 36, 'recovery': 18}
+audit_split {'old': 12, 'written': 3, 'normal': 36, 'blocked': 54, 'audit_rejected': 36, 'recovery': 18}
+audit_value {'old': 12, 'written': 3, 'normal': 36, 'blocked': 54, 'audit_rejected': 36, 'recovery': 18}
+TOTAL {'old': 108, 'written': 27, 'normal': 324, 'blocked': 378, 'reason_rejected': 144, 'audit_rejected': 108, 'recovery': 54}
+>> checks/check_tier16.py
+base {'old': 6, 'written': 3, 'normal': 36, 'blocked': 180, 'recovery': 18}
+duplicate {'old': 6, 'written': 3, 'normal': 36, 'blocked': 180, 'recovery': 18}
+typed {'old': 6, 'written': 3, 'normal': 36, 'blocked': 180, 'recovery': 18}
+split {'old': 6, 'written': 3, 'normal': 36, 'blocked': 180, 'recovery': 18}
+shared {'old': 6, 'written': 3, 'normal': 36, 'blocked': 180, 'recovery': 18}
+combined {'old': 6, 'written': 3, 'normal': 36, 'blocked': 180, 'recovery': 18}
+limit {'stopped': 3}
+optional {'stopped': 3}
+narrow {'stopped': 3}
+mixed {'stopped': 3}
+TOTAL {'old': 36, 'written': 18, 'normal': 216, 'blocked': 1080, 'recovery': 108, 'stopped': 12}
+>> checks/check_presence15.py
+CASE optional {'old_normal': 12, 'old_recovery': 6, 'written': 3, 'normal': 72, 'bad_blocked': 144, 'recovery': 18}
+CASE limit23 {'old_normal': 12, 'old_recovery': 6, 'written': 3, 'normal': 72, 'bad_blocked': 144, 'recovery': 18}
+CASE all_names {'old_normal': 12, 'old_recovery': 6, 'written': 3, 'normal': 72, 'bad_blocked': 144, 'recovery': 18}
+bare http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+bare https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+bare https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+CASE bare {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+object http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+object https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+object https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+CASE object {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+list_object http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+list_object https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+list_object https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+CASE list_object {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+note http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+note https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+note https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+CASE note {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+empty http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+empty https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+empty https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+CASE empty {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+true http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+true https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+true https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/allOf/0/then/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+CASE true {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+note_chain http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/definitions/limit/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+note_chain https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/$defs/limit/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+note_chain https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　移行後の必須項目数 23 が #/$defs/limit/maxProperties の上限 22 を超えます。必須項目と上限を確認してください
+CASE note_chain {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+names http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/propertyNames が必須欄 ['shortfalls'] を拒否します
+names https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/propertyNames が必須欄 ['shortfalls'] を拒否します
+names https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/propertyNames が必須欄 ['shortfalls'] を拒否します
+CASE names {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+names_link http://json-schema.org/draft-07/schema# STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/dependencies/horses/propertyNames が必須欄 ['shortfalls'] を拒否します
+names_link https://json-schema.org/draft/2019-09/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/dependentSchemas/horses/propertyNames が必須欄 ['shortfalls'] を拒否します
+names_link https://json-schema.org/draft/2020-12/schema STOP patch_ref.py: error: 作成中止。入力を変更していません。output_schema.json　#/allOf/0/then/dependentSchemas/horses/propertyNames が必須欄 ['shortfalls'] を拒否します
+CASE names_link {'old_normal': 12, 'old_recovery': 6, 'stopped': 3}
+TOTAL {'old_normal': 144, 'old_recovery': 72, 'written': 9, 'normal': 216, 'bad_blocked': 432, 'recovery': 54, 'stopped': 27}
+>> checks/check_limits14.py
+{'accepted': 18, 'stopped': 36}

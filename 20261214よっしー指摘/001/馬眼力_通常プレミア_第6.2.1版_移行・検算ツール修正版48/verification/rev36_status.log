@@ -1,0 +1,80 @@
+馬眼力　通常プレミア 第6.2.1版　修正版36の記録
+ファイル名の先頭には rev36_ を付けています。
+提供された修正版35のZIPのSHA-256
+38bb84a6a7c959ff332232e4bf8154deade57e5da82301c752834d3013d54623
+
+■ 試験の対応
+original35.log　修正版35を展開し、Python 3.12.16、PHP 8.4.28 で実行
+  python3 -B verify_35.py --integrity --jobs 4
+before.log　同じ修正版35へ今回の追加条件を適用して誤判定を再現
+  修正版36の展開先から、例えば php checks36/gap36.php ../v35 または python3 -B checks36/yellow36.py ../v35
+  ../v35 は修正版35の展開先です。不一致のため終了値は0以外です。
+legacy84.log　修正版36で従来分を実行
+  python3 -B verify_35.py --full --jobs 8
+new84.log　修正版36の今回分を実行
+  python3 -B verify_36.py --new-only --integrity --jobs 3
+last84.log　並行して補足した箇所を含む最終コードで、関連する14本を再検査
+  例　php checks36/frozen36.php . または python3 -B verification/recheck34.py --php php
+standard80.log　修正版36と同じ実装・試験・保存データで、展開先を変えてPHP 8.0.30でも実行
+  python3 -B verify_36.py --integrity --php /path/to/php --jobs 4
+
+legacy84 と new84 の試験単位は合わせて156本です。last84 と standard80 は重複する再検査です。
+実行ログ冒頭のファイル数は各検査を開始した時点のものです。試験と資料の追加、実行記録の格納後に
+配布用の SHA256SUMS を作り直しています。配布ZIPの照合には ZIP 直下の SHA256SUMS を使います。
+
+■ 強化値・末席の比較
+両版について15レースごとに出力をハッシュ化しました。compare.tsv は両版で一致した結果です。
+合計 15 207 47952 {'KEEP': 4538, 'TIER_MISMATCH': 19344, 'EVIDENCE_BASIS': 6448, 'SWAP': 3814, 'NO_BOUNDARY': 9264, 'YELLOW_UNAVAILABLE': 4544}
+
+■ 修正版35と一致したファイルとSHA-256
+9708c2ed5122525fc4d12e444eeeb6176dc82a4e3ba9ee0e7eede71c9ec0adde  premium_1st_6.2.1.txt
+528ea65ca76abe02051541860faa17a004f371410fcacb33c63eaf43ebb3a5ec  premium_2nd_6.2.1.txt
+37f63114c26e34699ab352a606f7399bf6c096de7867f98c97f103a663a67952  馬眼力_通常予想用_新人気帯と全頭計算_第6.2.1版.txt
+8da995cba08f3c0a0835ad291aefb0c02b94cdbab2abadd056306f66ae0b5625  quota_checks.py
+696fd26c9fd8dbf55737bab77fec2c16ed714b2e240f35d38786665d757134b0  odds_15.json
+
+■ 更新した実装3本と試験用データ1本のSHA-256
+4ea908fa3facbd406490fccf2d63d01f638e2f8fab89f5c369577a00f5f61aee  php/Bands621.php
+fe0986538f0dad6919905eebf0a8cb38b79010087f4729fa06a118306cbdef4a  yellow_621.py
+077c35072996c852317b4d60bdb34ecbb6ab50584be2f5924b88f248e26aa889  schema/patch_ref.py
+1aa1fa26c66978b910e42b5126b8b1fbb8b59baaf984c4d016eff797204cf0d3  checks35/fixture35.php
+
+■ compare.tsv を作成した比較コード
+以下を compare_saved.py として両版の展開先の外に置きます。
+  python3 -B compare_saved.py ./v35 > compare35.tsv
+  python3 -B compare_saved.py ./v36 > compare36.tsv
+
+import sys,json,hashlib
+from pathlib import Path
+from collections import Counter
+root=Path(sys.argv[1]).resolve()
+sys.path.insert(0,str(root))
+from yellow_621 import parse_cases,project,compare,band
+from quota_checks import allocate,BASE,second
+cases=parse_cases((root/'odds_15.json').read_bytes())
+counts=Counter()
+print('race_id\tN\tA\tB\tD\tREF\t馬番別の強化値と全体順位・帯内順位のSHA256\t合成試験の末席比較数\t合成試験の出力SHA256')
+def digest(data):
+    data=json.dumps(data,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
+    return hashlib.sha256(data).hexdigest()
+for rid,odds in cases.items():
+    result=project(odds)
+    assert len(odds)==result['count']
+    stats={h:(str(v.c),result['global_ranks'][h],result['ranks'].get(b,{}).get(h)) for b,g in result['groups'].items() for h,v in g.items()}
+    assert set(stats)==set(odds)
+    tests=[]
+    for missing in [[],*([h] for h in odds)]:
+        now=project(odds,missing)
+        for mode in range(3):
+            _,q,_=allocate(BASE,len(odds),mode)
+            for quota in (q,second(q,5)):
+                for k,b in zip(quota,('A','B','D')):
+                    pool=now['groups'][b]
+                    for order in (sorted(pool), sorted(pool,reverse=True)):
+                        for points in ([70]*len(order), [86-i for i in range(len(order))], [None]*len(order)):
+                            for ok in (True,False):
+                                out=compare(pool,order,points,k,tier_ok=ok)
+                                counts[out[0]['decision']]+=1
+                                tests.append(out)
+    print(rid,len(odds),*[len(g) for g in result['groups'].values()],digest(stats),len(tests),digest(tests),sep='\t', flush=True)
+print('合計', len(cases),sum(map(len,cases.values())),sum(counts.values()),dict(counts),file=sys.stderr)

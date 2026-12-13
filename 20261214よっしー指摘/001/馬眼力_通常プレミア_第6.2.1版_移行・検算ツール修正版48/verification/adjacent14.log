@@ -1,0 +1,12 @@
+direct {'written': 3, 'normal': 72, 'blocked': 51, 'recovery': 18}
+list {'written': 3, 'normal': 72, 'blocked': 51, 'recovery': 18}
+root {'written': 3, 'normal': 72, 'blocked': 51, 'recovery': 18}
+conditional {'written': 3, 'normal': 72, 'blocked': 51, 'recovery': 18}
+dependent {'written': 3, 'normal': 72, 'blocked': 51, 'recovery': 18}
+notes {'written': 3, 'normal': 72, 'blocked': 51, 'recovery': 18}
+nested_notes {'written': 3, 'normal': 72, 'blocked': 51, 'recovery': 18}
+combined {'written': 3, 'normal': 72, 'blocked': 51, 'recovery': 18}
+code_limit {'stopped': 3}
+data_key {'stopped': 3}
+data_value {'stopped': 3}
+合計 {'written': 24, 'normal': 576, 'blocked': 408, 'recovery': 144, 'stopped': 9}
