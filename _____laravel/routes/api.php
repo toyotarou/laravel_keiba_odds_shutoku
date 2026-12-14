@@ -182,7 +182,13 @@ Route::get('getHorseOddsFinderAiAnalysisRecord2', [AiController::class, 'getHors
 ////////////////////////////////////////////////////////////////////////////////////
 
 // ログインユーザー一覧を返す（管理画面用・機密情報除外）
-Route::get('getHorseOddsFinderLoginUsers', [AdminController::class, 'getHorseOddsFinderLoginUsers']);
+// @ANCHOR-20261214-OLD-LIST-CLOSED  12/14 豊田さん「呼ばれないようにしろ」：鍵なしで全員分を返す古い窓口を閉じた（新しいアプリは getMyLoginUser と …ForAdmin を使う。12/14 09:40 以降この窓口の呼び出しは0回）
+// Route::get('getHorseOddsFinderLoginUsers', [AdminController::class, 'getHorseOddsFinderLoginUsers']);
+// @ANCHOR-20261214-OWN-USER-ONLY  アプリを開いたときは「自分の分だけ」を読む。一覧は管理者の user_id とパスワードを確かめてから返す。
+//   上の getHorseOddsFinderLoginUsers と下の getHorseOddsFinderPushSubscriptions（鍵なし）は、お客様のアプリが新しくなったのを確かめてから閉じる
+Route::post('getMyLoginUser', [AdminController::class, 'getMyLoginUser'])->middleware('throttle:60,1,my_login_user');
+Route::post('getHorseOddsFinderLoginUsersForAdmin', [AdminController::class, 'getHorseOddsFinderLoginUsersForAdmin'])->middleware('throttle:30,1,member_admin');
+Route::post('getHorseOddsFinderPushSubscriptionsForAdmin', [AdminController::class, 'getHorseOddsFinderPushSubscriptionsForAdmin'])->middleware('throttle:30,1,member_admin');
 // ユーザーの管理者権限を変更する（管理画面用）
 // 20261201 管理者のパスワードを確かめるので、changeCourse と同じく送る回数を制限する（豊田さん）
 Route::post('changeAdmin', [AdminController::class, 'changeAdmin'])->middleware('throttle:30,1,member_admin');
@@ -199,7 +205,8 @@ Route::get('getPasswordResetRequestCount', [AdminController::class, 'getPassword
 // @ANCHOR-20261204-PENDING-COURSE-BADGE  期限の入っていないメール登録の人の件数（赤い印）
 Route::get('getPendingCourseUserCount', [AdminController::class, 'getPendingCourseUserCount']);
 // プッシュ通知サブスクリプション一覧を返す（管理画面用）
-Route::get('getHorseOddsFinderPushSubscriptions', [AdminController::class, 'getHorseOddsFinderPushSubscriptions']);
+// @ANCHOR-20261214-OLD-LIST-CLOSED  同上（プッシュ通知の登録一覧の古い窓口）
+// Route::get('getHorseOddsFinderPushSubscriptions', [AdminController::class, 'getHorseOddsFinderPushSubscriptions']);
 // プッシュ通知サブスクリプションの削除フラグを変更する（管理画面用・論理削除で通知停止）
 Route::post('changePushNotifierUserDelete', [AdminController::class, 'changePushNotifierUserDelete'])->middleware('throttle:30,1,member_admin');   // 20261201 回数制限（豊田さん）
 // 各テーブルの日付別レコード件数を返す（バッチ処理のデータ投入状況確認用）

@@ -63,11 +63,11 @@ final class BaganrikiDiagnose
     /** @ANCHOR-20261125-E5-SCORE8  いま扱っている版の満点（E5専用版は8項目。それ以外は上の10項目） */
     public static function scoreCap(): array
     {
-        // return BaganrikiCandidateSelection::e5Only(BaganrikiCandidateSelection::contextVersion())
+        // return BaganrikiCandidateSelection::isEightItemsTop5Swap(BaganrikiCandidateSelection::contextVersion())
         //     ? BaganrikiCandidateSelection::scoreCaps() : self::SCORE_CAP;   // 旧（〜12/6）
         // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿（7項目86点）も、その版の満点表を使う。E5専用版・それより前の版は今までどおり
         $version = BaganrikiCandidateSelection::contextVersion();
-        return (BaganrikiCandidateSelection::e5Only($version) || BaganrikiCandidateSelection::scoreYellow($version))
+        return (BaganrikiCandidateSelection::isEightItemsTop5Swap($version) || BaganrikiCandidateSelection::scoreYellow($version))
             ? BaganrikiCandidateSelection::scoreCaps() : self::SCORE_CAP;
     }
 
@@ -86,8 +86,11 @@ final class BaganrikiDiagnose
         'score_status' => ['complete', 'partial'],
         'rank_basis'   => ['SCORE', 'EVIDENCE', 'NOT_RANKED'],
     ];
+    // public const NONSELECT_CODES = ['BAND_QUOTA', 'NO_EVIDENCE', 'UNVERIFIED',
+    //                                 'SELECTION_DISABLED'];   // 旧（〜20261214）
+    // @ANCHOR-20261214-BANDS621  REFERENCE_ONLY＝参考（17・18番人気）。第6.2.1版の参考の馬だけが使える（下の nonselectCode の照合で確かめる）
     public const NONSELECT_CODES = ['BAND_QUOTA', 'NO_EVIDENCE', 'UNVERIFIED',
-                                    'SELECTION_DISABLED'];
+                                    'SELECTION_DISABLED', 'REFERENCE_ONLY'];
     public const FAMILIES = ['ability', 'gap', 'market', 'similar_value', 'win_place'];
     public const FAMILY_STATUS = ['SUPPORTED', 'NO_SUPPORT', 'DATA_MISSING'];
     public const BANDS = ['A', 'B', 'D'];
@@ -258,6 +261,8 @@ final class BaganrikiDiagnose
                 }
             }
             foreach (self::ENUMS as $k => $allow) {
+                // @ANCHOR-20261214-BANDS621  第6.2.1版だけ、帯に参考（REF）を認める
+                if ($k === 'band' && BaganrikiCandidateSelection::bands621($src['prompt_version'] ?? null)) { $allow[] = BaganrikiCandidateSelection::BAND_REFERENCE; }
                 if (array_key_exists($k, $h)
                     && !in_array($h[$k], $allow, true)) {
                     $add('horses', $no, 'FIELD_ENUM',
@@ -401,10 +406,10 @@ final class BaganrikiDiagnose
                     // @ANCHOR-20261125-UNSCORED-WITH-MATERIAL  E5専用版：H4・V5 が null のとき、この馬に使える凍結資料の全体から「完全な組」があるかを見る
                     //   H4＝同じ類似集計の入着率＋正の母数。V5＝その組、または同じ馬・同じ観測枠の複勝最小・最大（BaganrikiScoreMaterials::supports と同じ条件）
                     // if ($v === null && in_array($k, ['H4', 'V5'], true)
-                    //         && BaganrikiCandidateSelection::e5Only($src['prompt_version'] ?? null)) {   // 旧（〜12/6）
+                    //         && BaganrikiCandidateSelection::isEightItemsTop5Swap($src['prompt_version'] ?? null)) {   // 旧（〜12/6）
                     // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿でも同じ見方をする（H4・V5 の決まりは E5専用版と同じ）
                     if ($v === null && in_array($k, ['H4', 'V5'], true)
-                            && (BaganrikiCandidateSelection::e5Only($src['prompt_version'] ?? null)
+                            && (BaganrikiCandidateSelection::isEightItemsTop5Swap($src['prompt_version'] ?? null)
                                 || BaganrikiCandidateSelection::scoreYellow($src['prompt_version'] ?? null))) {
                         $w2ScoreCache ??= [];
                         try {
@@ -514,6 +519,12 @@ final class BaganrikiDiagnose
                 }
             }
             // 非適格馬の順位欄
+            // @ANCHOR-20261214-BANDS621  参考（REF）の馬は、ELIGIBLE でも NOT_RANKED
+            if (($h['band'] ?? null) === BaganrikiCandidateSelection::BAND_REFERENCE && $elig === 'ELIGIBLE'
+                && ($h['rank_basis'] ?? null) !== 'NOT_RANKED') {
+                $add('summary_horses', $no, 'NOT_RANKED', '参考（17・18番人気）の馬の rank_basis は NOT_RANKED です');
+                $okRow = false;
+            }
             if ($elig !== null && $elig !== 'ELIGIBLE'
                 && ($h['rank_basis'] ?? null) !== 'NOT_RANKED') {
                 $add('summary_horses', $no, 'NOT_RANKED',
@@ -795,7 +806,7 @@ final class BaganrikiDiagnose
                      '非選出理由の説明が空です');
             }
             if ($w15 && $selEnabled && is_string($h['eligibility'] ?? null) &&
-                $code !== BaganrikiCandidateSelection::nonselectCode($src, $h['eligibility'])) {
+                $code !== BaganrikiCandidateSelection::nonselectCode($src, $h['eligibility'], $h['band'] ?? null)) {   // @ANCHOR-20261214-BANDS621
                 $add('presentation_horses', $no, 'EXPECTED_NONSELECT_CODE', '枠外、根拠なし、資料不足を当該馬の資格に合わせてください');
             }
             if (!$selEnabled && $code !== 'SELECTION_DISABLED') {

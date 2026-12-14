@@ -1549,7 +1549,7 @@ final class BaganrikiPrompt
 
         $version = $in['prompt_version'] ?? null;
         // if ($version !== self::PROMPT_VERSION && $version !== BaganrikiCandidateSelection::VERSION) {   // なるさん 12/1 の差分のまま（11/20 提出版には E5専用版が無い）
-        // @ANCHOR-20261201-MERGE-R24-PATCH  今の本番の版（E5専用版 VERSION_E5・11/28〜）も「今の書き方」として確かめる。
+        // @ANCHOR-20261201-MERGE-R24-PATCH  今の本番の版（E5専用版 VERSION_EIGHT_ITEMS_TOP5_SWAP・11/28〜）も「今の書き方」として確かめる。
         //   差分のままだと E5専用版は「古い書き方」の側に入り、送信の前の検査（selfCheck）が必ず ROLE_ALLOCATION_MISMATCH で止まる（＝12/5 の予想が全部止まる）
         if ($version !== self::PROMPT_VERSION && !BaganrikiCandidateSelection::isExpected($version)) {
             // Older writers stored their independently calculated per-role quota in the snapshot row.

@@ -205,6 +205,48 @@ class AdminController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse  { data: [...] }
      */
+    /**
+     * @ANCHOR-20261214-OWN-USER-ONLY  自分の分だけ返す（アプリを開いたときに、自分のコース・管理者かどうかを知るため）。
+     *   今までは、全員が利用者の一覧（getHorseOddsFinderLoginUsers）を丸ごと読んでいた。一覧は管理者だけが読む形に変えていく。
+     *   返す形は一覧と同じ（data が配列）。見つからないときは空の配列。
+     *
+     * @param  Request $request  user_id
+     */
+    public function getMyLoginUser(Request $request)
+    {
+        $userId = trim((string) $request->input('user_id', ''));
+        if ($userId === '') {
+            return response()->json(['data' => []]);
+        }
+        $result = DB::table('t_horse_odds_finder_login_users')->select('id', 'user_id', 'is_admin', 'is_delete', 'course', 'course_expires_at')
+            ->where('user_id', $userId)->limit(1)->get();
+        return response()->json(['data' => $result]);
+    }
+
+    /**
+     * @ANCHOR-20261214-OWN-USER-ONLY  利用者の一覧（管理者の user_id とパスワードを確かめてから返す）。中身は getHorseOddsFinderLoginUsers と同じ。
+     *
+     * @param  Request $request  admin_user_id, admin_password
+     */
+    public function getHorseOddsFinderLoginUsersForAdmin(Request $request)
+    {
+        $denied = $this->memberAdminCheck($request);
+        if ($denied !== null) { return $denied; }
+        return $this->getHorseOddsFinderLoginUsers();
+    }
+
+    /**
+     * @ANCHOR-20261214-OWN-USER-ONLY  プッシュ通知の登録の一覧（管理者の user_id とパスワードを確かめてから返す）。中身は getHorseOddsFinderPushSubscriptions と同じ。
+     *
+     * @param  Request $request  admin_user_id, admin_password
+     */
+    public function getHorseOddsFinderPushSubscriptionsForAdmin(Request $request)
+    {
+        $denied = $this->memberAdminCheck($request);
+        if ($denied !== null) { return $denied; }
+        return $this->getHorseOddsFinderPushSubscriptions();
+    }
+
     public function getHorseOddsFinderLoginUsers()
     {
         $result = DB::table('t_horse_odds_finder_login_users')->select('id', 'user_id', 'is_admin', 'is_delete', 'course', 'course_expires_at')->get();   // 20261201 course（コース）と course_expires_at（有効期限）も返す
@@ -502,12 +544,15 @@ class AdminController extends Controller
             'SummaryRacesPopularityRatio'        => '6:10',
             'SummaryCalculateHorseScore'          => '6:20',
             'SummaryCalculateJockeyScore'         => '6:30',
+            'SummaryMakeBaganrikiBrain'           => '6:40',   // @ANCHOR-20261214-CRON-TIME  0:00 → 6:40（夜から朝へ）
+            'MakeRaceReplayList'                  => '6:50',   // @ANCHOR-20261214-CRON-TIME  0:20 → 6:50（夜から朝へ）
             'B'                                  => '',       // ── セパレータ ──
             'ImportKeibaBaseOdds'                => '7:00',
+            'DeleteUnverifiedAccounts'            => '7:10',   // @ANCHOR-20261214-CRON-TIME  0:30 → 7:10（火〜金の朝。@ANCHOR-20261207-DELETE-UNVERIFIED-PUSH）
             'SummaryForecastFromLastRace'         => '7:30',
             'C'                                  => '',       // ── セパレータ ──
-            'ImportRacesPopularityRatio'          => '8:00',
-            'SummaryPopularityRankMedian'         => '8:30',
+            'ImportRacesPopularityRatio'          => '7:20',   // @ANCHOR-20261214-CRON-TIME  8:00 → 7:20
+            'SummaryPopularityRankMedian'         => '7:30',   // @ANCHOR-20261214-CRON-TIME  8:30 → 7:30
             'D'                                  => '',       // ── セパレータ ──
             'SummaryKeibaInfo'                   => '20:10',
             'ImportKeibaJraRaceResult'            => '20:20',
@@ -520,26 +565,26 @@ class AdminController extends Controller
             'SummaryComputeOddsCorrection'        => '21:20',
             'SummaryPopularityHorseCheck'         => '21:30',
             'SummaryOddsPhasePatternRecoveryRate' => '21:40',
-            'ImportKeibaRaceResultPayout'         => '21:50',
+            'ImportKeibaRaceResultPayout'         => '21:30',   // @ANCHOR-20261214-CRON-TIME  21:50 → 21:30
             'F'                                  => '',       // ── セパレータ ──
-            'SummaryFukuPopularityRankAverage'    => '22:00',
-            'ImportKeibaShutsubaHistory'          => '22:10',
-            'SummaryOddsGapRecoveryRate'          => '22:20',
+            'SummaryFukuPopularityRankAverage'    => '21:40',   // @ANCHOR-20261214-CRON-TIME  22:00 → 21:40
+            'ImportKeibaShutsubaHistory'          => '21:50',   // @ANCHOR-20261214-CRON-TIME  22:10 → 21:50
+            'SummaryOddsGapRecoveryRate'          => '22:00',   // @ANCHOR-20261214-CRON-TIME  22:20 → 22:00
             'SummaryOpiRecoveryRate'              => '22:30',
-            'ImportKeibaPayoutRaceCondition'      => '22:40',   // 20261030 追加
-            'ImportKeibaPayoutCourseDist'         => '22:50',   // 20261030 22:40 → 22:50
+            'ImportKeibaPayoutRaceCondition'      => '22:10',   // @ANCHOR-20261214-CRON-TIME  22:40 → 22:10（20261030 追加）
+            'ImportKeibaPayoutCourseDist'         => '22:20',   // @ANCHOR-20261214-CRON-TIME  22:50 → 22:20
             'G'                                  => '',       // ── セパレータ ──
-            'ImportKeibaPayoutInnerOuter'         => '23:00',   // 20261030 22:50 → 23:00
-            'ImportKeibaPayoutGrade'              => '23:10',   // 20261030 23:00 → 23:10
-            'SummarySimilarRaceStats'             => '23:20',   // 20261030 23:10 → 23:20
-            'SummaryAiAnalysisCompensate'         => '23:30',   // 20261030 23:20 → 23:30
-            'SummaryExpectedScore'                => '23:40',   // 20261030 追加
+            'ImportKeibaPayoutInnerOuter'         => '22:30',   // @ANCHOR-20261214-CRON-TIME  23:00 → 22:30
+            'ImportKeibaPayoutGrade'              => '22:40',   // @ANCHOR-20261214-CRON-TIME  23:10 → 22:40
+            'SummarySimilarRaceStats'             => '22:50',   // @ANCHOR-20261214-CRON-TIME  23:20 → 22:50
+            'SummaryAiAnalysisCompensate'         => '23:00',   // @ANCHOR-20261214-CRON-TIME  23:30 → 23:00
+            'SummaryExpectedScore'                => '23:10',   // @ANCHOR-20261214-CRON-TIME  23:40 → 23:10
             'UpdateMlResultLabels'                => '23:50',   // 20261030 23:40 → 23:50
             'H'                                  => '',       // ── セパレータ（ここから翌日0時台。アプリ側で前日の列に表示する） ──
-            'SummaryMakeBaganrikiBrain'           => '0:00',    // 20261030 23:50 → 0:00
+            // 'SummaryMakeBaganrikiBrain'           => '0:00',    // 旧（〜20261214）20261030 23:50 → 0:00
             'ImportHorsePedigree'                 => '0:10',    // 20261030 追加
-            'MakeRaceReplayList'                  => '0:20',    // 20261203 追加（crontab.txt に合わせた）
-            'DeleteUnverifiedAccounts'            => '0:30',    // 20261207 追加（@ANCHOR-20261207-DELETE-UNVERIFIED-PUSH。火〜金の0:30＝月〜木の夜）
+            // 'MakeRaceReplayList'                  => '0:20',    // 旧（〜20261214）20261203 追加（crontab.txt に合わせた）
+            // 'DeleteUnverifiedAccounts'            => '0:30',    // 旧（〜20261214）20261207 追加（火〜金の0:30＝月〜木の夜）
         ];
         // @ANCHOR-20261203-CRON-SYNC  crontab.txt（12/3）に合わせた。20261201 に止めた5つ（SummaryForecastFromLastRace・SummaryPopularityHorseCheck・
         //   SummaryOddsPhasePatternRecoveryRate・SummaryOpiRecoveryRate・UpdateMlResultLabels）は、止める前の送信ログが画面に残るので時刻は消さず、説明の先頭に「停止」と付ける
@@ -587,7 +632,7 @@ class AdminController extends Controller
             'SummaryExpectedScore'                => '改良期待数値（E3/E5）を計算してexpected_scoreテーブルへ保存するバッチ。非公開・比較用で、画面やAI予想には使わない。',
             'ImportHorsePedigree'                 => 'JBIS-サーチから馬の父・母を取得してhorse_scoresテーブルに保存するバッチ。未取得の馬だけが対象で、二重起動はMySQLのGET_LOCKで防いでいる。',
             'MakeRaceReplayList'                  => 'レース展開リプレイ（個人の Flutter アプリ）で再生できる成立レース・馬の一覧を public/race_replay に書き出すバッチ。DBは読むだけで、日付を使わない。',
-            'DeleteUnverifiedAccounts'            => 'メール認証をしないまま、認証リンクの期限が切れて7日たったアカウント（いたずら登録を含む）を行ごと消すバッチ。火〜金の0:30（月〜木の夜）に動く。消した人は laravel.log に残る。',
+            'DeleteUnverifiedAccounts'            => 'メール認証をしないまま、認証リンクの期限が切れて7日たったアカウント（いたずら登録を含む）を行ごと消すバッチ。火〜金の7:10に動く（12/14 までは火〜金の0:30）。消した人は laravel.log に残る。',
         ];
         foreach ($stopped as $kindKey => $stoppedDay) {
             $description[$kindKey] = "【{$stoppedDay} 停止】" . ($description[$kindKey] ?? '');

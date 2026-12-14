@@ -21,7 +21,7 @@ final class BaganrikiResponseFrame
             'baganriki-v041-r12-2-w2-e35-r13-20261104',
             'baganriki-v041-r12-2-w2-e35-r14-20261104',
             BaganrikiCandidateSelection::VERSION,
-            BaganrikiCandidateSelection::VERSION_E5,   // @ANCHOR-20261125-E5-SCORE8
+            BaganrikiCandidateSelection::VERSION_EIGHT_ITEMS_TOP5_SWAP,   // @ANCHOR-20261125-E5-SCORE8
         // ],true);   // 旧（〜12/6）
         ],true) || BaganrikiCandidateSelection::scoreYellow($version);   // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿も同じ「始まり／終わりの目印」の書式（スイッチが入っているときだけ）
     }
@@ -113,13 +113,31 @@ final class BaganrikiResponseFrame
                 if ($p2['ok']) $parsed=$p2; else { $strayRemoved=0;$braceRemoved=0;$closeAdded=0; }
             }
         }
+        // @ANCHOR-20261214-PREDICTION-JSON-FORMS  決まった形の書き損じをもう4つ直して読み直します（12/5 豊田さんの決定 A＋12/6 の⑤）。
+        //   ふつうに読めなかったときだけ試し、直した後に厳密な読み取りで読めたときだけ使います。読めなければ何もしなかったことにします。
+        //   ① 余計な ,"} ： "},"},"evidence":[ → "}},"evidence":[ （12/5 中京4R・阪神4R の 2nd）
+        //   ② 崩れた欄名 "名前=値, が、同じ名前の正しい欄の直前にあるときだけ外す（例 "observed_cap=86,"observed_cap":86。12/5 中京6R の 2nd）
+        //   ③ : が > になった書き損じ： ">[ ・ ">{ ・ "> " → ":[ ・ ":{ ・ ":" （例 "facts">[。12/5 中京7R の 1st）
+        //   ④ 根拠の始まりの {"evidence_id": が丸ごと抜けた所： },"e3_wp","family": → },{"evidence_id":"e3_wp","family": （12/6 中山8R の 2nd）
+        //   馬番・点数・順位などの中身は変えません。直した数は記録に残します。
+        $formsFixed=['extra_close'=>0,'broken_key'=>0,'gt_colon'=>0,'evidence_head'=>0];
+        if (!$parsed['ok'] && (string)$parsed['code']!=='JSON_DUPLICATE_KEY') {
+            $fixed=preg_replace('/"\},"\},"evidence":\[/','"}},"evidence":[',$body,-1,$formsFixed['extra_close']);
+            if (is_string($fixed)) $fixed=preg_replace('/"([A-Za-z_][A-Za-z0-9_]*)=[^",{}\[\]]*,(?="\1":)/','',$fixed,-1,$formsFixed['broken_key']);
+            if (is_string($fixed)) $fixed=preg_replace('/">([\[\{"])/','":$1',$fixed,-1,$formsFixed['gt_colon']);
+            if (is_string($fixed)) $fixed=preg_replace('/\},"(e[0-9A-Za-z_]+)","family":/','},{"evidence_id":"$1","family":',$fixed,-1,$formsFixed['evidence_head']);
+            if (is_string($fixed) && array_sum($formsFixed)>0) {
+                $p3=BaganrikiJson::strict($fixed);
+                if ($p3['ok']) $parsed=$p3; else $formsFixed=array_map(fn()=>0,$formsFixed);
+            } else { $formsFixed=array_map(fn()=>0,$formsFixed); }
+        }
         // if (!$parsed['ok']) return self::fail('EXPECTED_RESPONSE_JSON',(string)$parsed['code']);   // 旧
         if (!$parsed['ok']) return self::fail('EXPECTED_RESPONSE_JSON',(string)$parsed['code'])+['evidence_braces_found'=>$evidenceFound];   // @ANCHOR-20261124-PREDICTION-EVIDENCE-BRACE  集計用
         if (!is_array($parsed['value']) || ($parsed['map']['kind'][BaganrikiJson::pathKey([])]??null)!=='obj')
             return self::fail('EXPECTED_RESPONSE_JSON','EXPECTED_OBJECT_REQUIRED');
         return ['ok'=>true,'code'=>null,'reason'=>null,'json'=>$parsed['value'],
             'number_paths'=>(array)($parsed['number_paths']??[]),'map'=>(array)$parsed['map'],'duplicate_keys_removed'=>array_merge($evidenceDupRemoved,$dupRemoved),'stray_quotes_removed'=>$strayRemoved,'metric_braces_removed'=>$braceRemoved,'score_evidence_closed'=>$closeAdded,'frame_missing'=>$bareBody!==null,
-            'evidence_braces_added'=>count($evidenceBraces),'evidence_brace_positions'=>$evidenceBraces,'evidence_braces_found'=>$evidenceFound];   // @ANCHOR-20261124-PREDICTION-EVIDENCE-BRACE
+            'evidence_braces_added'=>count($evidenceBraces),'evidence_brace_positions'=>$evidenceBraces,'evidence_braces_found'=>$evidenceFound,'json_forms_fixed'=>$formsFixed];   // @ANCHOR-20261124-PREDICTION-EVIDENCE-BRACE  json_forms_fixed は @ANCHOR-20261214-PREDICTION-JSON-FORMS
     }
 
     /**

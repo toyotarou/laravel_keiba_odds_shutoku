@@ -28,6 +28,14 @@ final class BaganrikiResponseInspection
     /** 直前の salvageEvidence で組み直せなかった理由（馬番 => 理由）。試験と調査用 */
     public static array $salvageWhy=[];
 
+    /**
+     * @ANCHOR-20261214-SCORE-SALVAGE-PER-ITEM  組み直しのとき、検査に通らない採点項目だけを空欄にします（なるさん 12/11 回答【1】A）
+     *   これまでは、1項目でも通らないと7項目をまとめて null にしていたため、SCORE の帯が0になり、黄色10％の比較まで進みませんでした。
+     *   false にすると、前と同じ「通らなければ全部 null」の動きになります（直す前と後を比べる試験用）
+     */
+    // public static bool $salvageScoresPerItem=false;   // 12/14 4通りの比較（12/12・12/13）で確かめるまで
+    public static bool $salvageScoresPerItem=true;   // 12/14 本番に入れた（なる 12/11【1】A）
+
     public static function salvageEvidence(array $in,array $horse,int $index,array $inputMap,array $responseMap):?array
     {
         try { return self::salvageEvidenceRun($in,$horse,$index,$inputMap,$responseMap); }
@@ -38,6 +46,10 @@ final class BaganrikiResponseInspection
     }
 
     /** 系統ごとの「見た資料」の既定（その馬自身の実在する出典だけ）。NO_SUPPORT の資料が足りないときに使う */
+    /** @ANCHOR-20261214-SIMILAR-NO-SUPPORT  試験用の切り替え。false＝今までどおり（本番）。true にするのは試しのコマンドだけ */
+    // public static bool $similarNoSupportFromOwnStats=false;   // 旧（〜20261214）試験のときだけ true
+    public static bool $similarNoSupportFromOwnStats=true;   // @ANCHOR-20261214-BANDS621-GO  12/14 豊田さん A：本番でも有効（72レースで今の版の候補は変わらないことを確認）
+
     private static function defaultFamilyRefs(array $in,int $no,string $family):array
     {
         $reg=$in['source_registry'];$has=static fn(string $id)=>isset($reg[$id]) && $reg[$id]['value']!==null;
@@ -47,6 +59,19 @@ final class BaganrikiResponseInspection
         elseif ($family==='ability') { for ($k=1;$k<=5;$k++) if ($has("h{$no}_past_finish_{$k}")) $out[]="h{$no}_past_finish_{$k}"; }
         elseif ($family==='gap') {
             foreach ($reg as $id=>$e) if (($e['scope']??'')==='PAIR' && ($e['slot_offset']??null)===6 && in_array($no,(array)$e['horse_nos'],true) && $e['value']!==null) $out[]=(string)$id;
+        }
+        // @ANCHOR-20261214-SIMILAR-NO-SUPPORT  試験用（$similarNoSupportFromOwnStats=true のときだけ）：類似成績の率と母数が本人に当てはまる形で凍結入力にあるときは、
+        //   類似の系統を「資料なし」ではなく「資料はあるが支持は確認できない」にする（率と母数は採点の材料にはなるが、好走の支持にはしない。修正版48・なる 12/14 指示書 2-3）
+        // elseif ($family==='similar_value' && self::$similarNoSupportFromOwnStats) {   // 旧（12/14 14:00）
+        // 12/14 15:05：類似成績を採点の資料として認める設定（$acceptDerivedSimilarForH4）が入で、その版（黄色期待値数の版）のときだけ。
+        //   そうでないと、書き直した行が類似の系統の確かめに落ちて、行ごと使えなくなる（72レースの比較の「①今のまま」で組み立て失敗34を確認）
+        elseif ($family==='similar_value' && self::$similarNoSupportFromOwnStats && BaganrikiScoreMaterials::$acceptDerivedSimilarForH4
+            && BaganrikiCandidateSelection::scoreYellow($in['prompt_version']??null)) {
+            foreach ($reg as $id=>$e) {
+                $name=(string)$id;
+                if (str_starts_with($name,'similar_') && ($e['scope']??'')==='COHORT' && in_array($no,(array)($e['applicable_horse_nos']??[]),true) && ($e['value']??null)!==null
+                    && (str_ends_with($name,'_top3_rate') || str_ends_with($name,'_sample_count'))) $out[]=$name;
+            }
         }
         return $out;
     }
@@ -95,6 +120,11 @@ final class BaganrikiResponseInspection
                 $ns=$row['nonselect_reason']??null;
                 if (is_array($ns) && in_array($ns['code']??null,['NO_EVIDENCE','UNVERIFIED'],true)) $row['nonselect_reason']=null;
                 if (!is_string($row['evidence_rank_reason']??null) || $row['evidence_rank_reason']==='') $row['evidence_rank_reason']='検証できた根拠で順位付け';
+                // @ANCHOR-20261214-BANDS621  参考（REF）の馬：根拠・適格は残すが、順位には入れない（順位用の根拠IDは空・公開しない）
+                if (($row['band']??null)===BaganrikiCandidateSelection::BAND_REFERENCE) {
+                    $row['rank_basis']='NOT_RANKED';$row['evidence_rank_evidence_ids']=[];$row['public_candidate']=false;
+                    if (!is_array($row['nonselect_reason']??null)) $row['nonselect_reason']=['code'=>'REFERENCE_ONLY','reason'=>'参考区分（17・18番人気）のため選出の対象外'];
+                }
             } else {
                 $missing=in_array('DATA_MISSING',array_column($frs,'status'),true);
                 $row['eligibility']=$missing?'UNVERIFIED':'NO_EVIDENCE';$row['tier']=$missing?'UNVERIFIED':'C';
@@ -117,6 +147,23 @@ final class BaganrikiResponseInspection
             $r['score_status']='partial';$r['total_score']=null;$r['observed_sum']=0;$r['observed_cap']=0;
             return $r;
         };
+        // @ANCHOR-20261214-SCORE-SALVAGE-PER-ITEM  指定した項目だけを null にし、残った項目で合計・満点・状態を数え直します
+        $nullScoreKeys=static function(array $r,array $keys) use ($in,$no):array {
+            foreach ($keys as $k) {
+                $r['scores'][$k]=null;
+                $old=is_array($r['score_evidence'][$k]??null)?$r['score_evidence'][$k]:[];
+                $r['score_evidence'][$k]=['source_refs'=>BaganrikiSourceEvidence::retainedRefs($in['source_registry'],$no,$old['source_refs']??[]),
+                    'reason'=>$k.'は出典または採点内容を検証できず未算出'];
+            }
+            $sum=0;$cap=0;$all=0;
+            foreach (BaganrikiCandidateSelection::scoreCaps() as $k=>$mx) {
+                $all+=$mx;$v=$r['scores'][$k]??null;
+                if (is_int($v)) { $sum+=$v;$cap+=$mx; }
+            }
+            $complete=$cap===$all;
+            $r['score_status']=$complete?'complete':'partial';$r['total_score']=$complete?$sum:null;$r['observed_sum']=$sum;$r['observed_cap']=$cap;
+            return $r;
+        };
         $variants=[$base,$nullScores($base)];
         if (($base['counterevidence']??[])!==[]) { $c=$base;$c['counterevidence']=[];$variants[]=$nullScores($c); }
         $why=[];
@@ -124,7 +171,8 @@ final class BaganrikiResponseInspection
             $frs=$newFr;
             // 資料不足（NO_SUPPORT の資料が足りない・資料があるのに DATA_MISSING）と言われた系統は、その馬自身の実在する資料に差し替えて、もう一度確かめます（最大4回）
             // for ($round=0;$round<4;$round++) {   // 旧
-            for ($round=0;$round<6;$round++) {
+            // for ($round=0;$round<6;$round++) {   // 旧（〜20261214）
+            for ($round=0;$round<12;$round++) {   // @ANCHOR-20261214-SCORE-SALVAGE-PER-ITEM  項目ごとに空欄にする分、やり直しの回数を増やす
                 $t=$finish($variant,$frs);
                 $rowMap=$rowMapBase;$next=0;
                 foreach ($kept as $old=>$item) $rowMap=BaganrikiJson::mapMerge($rowMap,BaganrikiJson::mapMove($responseMap,['horses',$index,'evidence',$old],['evidence',$next++]));
@@ -168,6 +216,19 @@ final class BaganrikiResponseInspection
                         }
                     }
                 }
+                // @ANCHOR-20261214-SCORE-SALVAGE-PER-ITEM  採点の資料が足りない項目（EXPECTED_SCORE_MATERIAL_H1 など）だけを空欄にして、全項目をもう一度検査します
+                if (self::$salvageScoresPerItem) {
+                    $badKeys=[];
+                    foreach ($iss as $code) {
+                        if (!str_starts_with($code,'EXPECTED_SCORE_MATERIAL_')) continue;
+                        $k=substr($code,strlen('EXPECTED_SCORE_MATERIAL_'));
+                        if (array_key_exists($k,BaganrikiCandidateSelection::scoreCaps()) && ($variant['scores'][$k]??null)!==null) $badKeys[]=$k;
+                    }
+                    if ($badKeys || in_array('EXPECTED_SCORE_TOTAL',$iss,true)) {
+                        $next=$nullScoreKeys($variant,$badKeys);
+                        if ($next!==$variant) { $variant=$next;$changed=true; }
+                    }
+                }
                 if (!$changed) { $why[]=$vi.':'.implode(',',$iss); break; }
             }
         }
@@ -202,6 +263,7 @@ final class BaganrikiResponseInspection
         $groups=BaganrikiSourceEvidence::acceptedGroupCount($in['source_registry'],$row['evidence'],$cache);
         $row['tier']=$groups>=2?'A':'B';$row['eligibility']='ELIGIBLE';
         $row['evidence_rank_evidence_ids']=array_column($row['evidence'],'evidence_id');
+        if (($row['band']??null)===BaganrikiCandidateSelection::BAND_REFERENCE) $row['evidence_rank_evidence_ids']=[];   // @ANCHOR-20261214-BANDS621  参考（REF）の馬は順位用の根拠IDを持たない
         $row['evidence_rank_reason']=$row['rank_reason']=$row['explanation']='不正な支持加速の根拠を除去し、別の検証済み根拠を保持。順位は再計算する';
         $rowMap=BaganrikiJson::mapSub($responseMap,['horses',$index]);$next=0;
         foreach ($kept as $old=>$item) $rowMap=BaganrikiJson::mapMerge($rowMap,

@@ -260,7 +260,9 @@ final class BaganrikiYellowInput
         }
         self::assertStripped($base);
         $medians = self::medians($screen);
-        $built = BaganrikiYellowRouted::build((string) $base['race_id'], (string) $base['input_freeze_at'], self::runnersFor($base), $medians);
+        // $built = BaganrikiYellowRouted::build((string) $base['race_id'], (string) $base['input_freeze_at'], self::runnersFor($base), $medians);   // 旧（〜20261214）
+        $allHorses = BaganrikiCandidateSelection::bands621($base['prompt_version'] ?? null);   // @ANCHOR-20261214-BANDS621  第6.2.1版は全頭・全帯で同じ式
+        $built = BaganrikiYellowRouted::build((string) $base['race_id'], (string) $base['input_freeze_at'], self::runnersFor($base), $medians, $allHorses);
         self::need($built['ok'] === true, 'YELLOW_BUILD_' . (string) $built['reason']);
         $base['yellow_expected_v2'] = $built['block'];
         $market = BaganrikiMarketState::verify($base);
@@ -298,7 +300,9 @@ final class BaganrikiYellowInput
         self::need(is_array($w) && ($w['policy_id'] ?? null) === self::PROOF_POLICY && ($w['basis'] ?? null) === BaganrikiYellowRouted::BASIS, 'EXPECTED_E_PROOF_JSON');
         self::need(($w['race_id'] ?? null) === $tree['race_id']
             && BaganrikiExpectedPacket::instant($w['input_freeze_at'] ?? null) == BaganrikiExpectedPacket::instant($tree['input_freeze_at']), 'EXPECTED_E_PROOF_HEADER');
-        self::need(($w['coefficient_digest'] ?? null) === BaganrikiYellowRouted::coefficientDigest(), 'YELLOW_COEFFICIENT_CHANGED');
+        // self::need(($w['coefficient_digest'] ?? null) === BaganrikiYellowRouted::coefficientDigest(), 'YELLOW_COEFFICIENT_CHANGED');   // 旧（〜20261214）
+        $allHorses = BaganrikiCandidateSelection::bands621($tree['prompt_version'] ?? null);   // @ANCHOR-20261214-BANDS621
+        self::need(($w['coefficient_digest'] ?? null) === BaganrikiYellowRouted::coefficientDigest($allHorses), 'YELLOW_COEFFICIENT_CHANGED');
         $odds = $w['odds_binding_sha256'] ?? null; $market = $w['market_source_sha256'] ?? null;
         self::need(is_string($odds) && preg_match('/^[0-9a-f]{64}$/D', $odds) === 1, 'EXPECTED_E_ODDS_BINDING');
         self::need(is_string($market) && preg_match('/^[0-9a-f]{64}$/D', $market) === 1, 'EXPECTED_MARKET_PROOF_REQUIRED');
@@ -312,7 +316,8 @@ final class BaganrikiYellowInput
         }
         // 第24稿の決まり：入力そのもの（hash・版・役割・市場）が正しく、黄色の計算だけが合わないときは、
         //   レース全体を止めずに「その帯の黄色は使えない」として、基礎点だけで選ぶ。
-        $bands = BaganrikiYellowRouted::unusableBands($block, (string) $tree['race_id'], (string) $tree['input_freeze_at'], self::runnersFor($tree), $medians);
+        // $bands = BaganrikiYellowRouted::unusableBands($block, (string) $tree['race_id'], (string) $tree['input_freeze_at'], self::runnersFor($tree), $medians);   // 旧（〜20261214）
+        $bands = BaganrikiYellowRouted::unusableBands($block, (string) $tree['race_id'], (string) $tree['input_freeze_at'], self::runnersFor($tree), $medians, $allHorses);
         $sealed = false;
         try { $sealed = hash_equals((string) ($w['packet_sha256'] ?? ''), hash('sha256', self::canonical($block))); } catch (\Throwable $unreadable) { $sealed = false; }
         if (!$sealed) { $bands = BaganrikiYellowRouted::BANDS; }   // 証明と違う資料が入っている → 3帯とも使わない

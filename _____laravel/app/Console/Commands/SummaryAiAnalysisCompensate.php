@@ -191,15 +191,22 @@ class SummaryAiAnalysisCompensate extends Command
                            . ' {--prediction-answer-warm-date= : 試験用。--prediction-answer-warm を、今日の代わりに指定した日（例 2026-12-06）のレースで動かす}'
                            // @ANCHOR-20261207-R24-ANSWER-CHECK
                            . ' {--prediction-score-gap-check= : 指定した日（例 2026-12-06）の第24稿の保存済みの答え（世代900）で、7項目ごとの採点漏れを「入力に資料がない／資料があるのにAIが採点していない／AIは採点したがサーバの検査で無効」に分けて数える（0円・DBは読むだけ・保存しない）}'
+                           . ' {--prediction-score-salvage-compare= : 指定した日（例 2026-12-12）の第24稿・第26稿の保存済みの答え（本番の世代0があればそれ、無ければ世代900）で、採点漏れの直し（なる12/11【1】A・【2】A）を ①今のまま ②【1】だけ ③【2】だけ ④両方 の4通りで組み直して比べる（0円・DBは読むだけ・保存しない）}'
                            . ' {--prediction-server-adjust-check= : 指定した日（例 2026-12-06）の第24稿の保存済みの答え（世代900）で、サーバー補正（なる12/10 質問1＝A）の前と後の順位の出どころ・最終候補・黄色の比べを数える（0円・DBは読むだけ・保存しない）}'
                            . ' {--prediction-yellow-answer-check= : 指定した日（例 2026-12-06）の第24稿の公開記録（世代900）を、お客様に返すのと同じ組み立てで読んでみる（0円・DBは読むだけ・保存しない）}'
                            // @ANCHOR-20261207-R24-SWITCH-FILES
                            . ' {--prediction-yellow-switch-files : 第24稿への切り替え用（to24）と、今の版への戻す用（back）のファイル一式を、本番の置き場から作って storage/app/baganriki/switch/<日時>/ に保存する（本番のファイルは変えない・AIへは送らない）}'
                            // @ANCHOR-20261207-R24-SWITCH-CHECK
+                           . ' {--prediction-bands621-shadow-1st= : 【課金あり】第6.2.1版の有料の試し（世代900）と同じ入力を、指示文だけ変えて 1st へ送り直す控えの試験。値は 2026-12-13:addendum／:think／:addendum_think（DBの予想の記録には書かない・本番の設定は変えない）}'
+                           . ' {--prediction-bands621-switch-files : 第6.2.1版（新しい人気帯・全頭計算）への切り替え用（to621）と、今の版へ戻す用（back）のファイル一式を、本番の置き場から作って storage/app/baganriki/switch/<日時>/ に保存する（本番のファイルは変えない・AIへは送らない）}'
                            . ' {--prediction-yellow-switch-check= : 版が混ざった状態（第24稿へ切り替えた直後・今の版へ戻した直後）で、すでに凍結したレースの送信の準備と返事の検査が通るかを試す。値は to24:2026-12-06 か back:2026-12-06（AIへは送らない・0円・本番の設定は変えない・DBは元に戻す）}'
                            // @ANCHOR-20261206-R24-YELLOW-PRIVATE
                            . ' {--prediction-yellow-private= : 【課金あり】第24稿（黄色期待値数・強化版）で、指定した1レース（race_id。例 20261206-4-07-2-11）を実際に両AIへ送り、検査・訂正・公開の判定まで通す（この実行の中だけ第24稿にする。本番の設定は変えない。記録は世代900・お客様の画面には出ない・料金の上限は記録＋3ドル）}'
                            // @ANCHOR-20261206-R24-YELLOW-CHECK  第24稿（黄色期待値数・強化版）を、本番のスイッチを入れずに試す
+                           . ' {--prediction-json-repair-check= : 【0円・読むだけ】保存済みのAIの返事（指定日以降）を本番の読み取りに通し、読めない返事と、直して読めた返事の数を表示する。値は日付（例 2026-11-25）}'
+                           . ' {--prediction-active-version : 今の本番の版・本文の版・切り替えの状態を表示する（読むだけ）}'
+                           . ' {--prediction-recovery-trial= : 【0円・保存しない】復旧の形（recovery_schema）を、検査を通った行から組み立てて、スキーマと checkRecovery にかける試し。値は 日付:bands621[:shadow=名前][:owneritem]}'
+                           . ' {--prediction-correction-mock= : 【0円・外部へ送らない】訂正の道すじの模擬の試験。値は レース:bands621:場面（off／good／full／outscope／broken／timeout／notime／onerole）。保存済みの返事と模擬の訂正を差し込み、DBは最後に巻き戻す}'
                            . ' {--prediction-yellow-check-day= : 指定した日（例 2026-12-06）の全レースで、第24稿（黄色期待値数・強化版）としての凍結と、両AIへ送る原文の準備を試す（この実行の中だけ第24稿にする。本番の設定・スイッチは変えない。AIへは送らない・費用0円・レースごとにDBを元に戻す）}'
                            // @ANCHOR-20261110-PREDICTION-EXPECTED-EXPORT  よっしー11/10「実際の1レース分の送信全文・両AIの回答・補正前後と検査結果」を書き出す
                            . ' {--prediction-expected-export : 非公開試験（世代900）のレースごとに、両AIへ送った全文・返事の原文・整えた後の返事・検査の結果・公開の記録・料金を ~/baganriki_export/ に書き出す（読むだけ・DBは変えない）}'
@@ -281,6 +288,21 @@ class SummaryAiAnalysisCompensate extends Command
 
     public function handle(): void
     {
+        // @ANCHOR-20261214-REF-OWNER-PER-ITEM  試験用：コマンドの前に BAGANRIKI_TRIAL_REF_OWNER_PER_ITEM=1 を付けて手で実行したときだけ、参照の持ち主違いを「その項目だけ」の扱いにする（cron・Web からは付かないので本番は今までどおり）
+        // @ANCHOR-20261214-SIMILAR-NO-SUPPORT  試験用：先頭に BAGANRIKI_TRIAL_SIMILAR_NO_SUPPORT=1 を付けて手で実行したときだけ
+        if (getenv('BAGANRIKI_TRIAL_SIMILAR_NO_SUPPORT') === '1') {
+            \App\Http\Controllers\Api\BaganrikiResponseInspection::$similarNoSupportFromOwnStats = true;
+            $this->line('==== 試験：類似成績の率と母数があるときは、類似の系統を「支持は確認できない」として動かします（本番の決まりは変えません）');
+        }
+        if (getenv('BAGANRIKI_TRIAL_REF_OWNER_PER_ITEM') === '1') {
+            \App\Http\Controllers\Api\BaganrikiSourceEvidence::$refOwnerPerItem = true;
+            $this->line('==== 試験：参照の持ち主違いを「その項目だけ」の扱いにして動かします（本番の決まりは変えません）');
+        }
+        // @ANCHOR-20261214-NO-RACE-DAY-SKIP  昼に毎分動く3つ（--quiet-skip の先回り・--prediction-sweep の巡回・--prediction-answer-warm）だけ、開催が無いと確かめられた日は何もせずに終わる
+        if (((bool) $this->option('quiet-skip') || (bool) $this->option('prediction-sweep') || (bool) $this->option('prediction-answer-warm'))
+            && \App\Console\Commands\ImportKeibaSchedule::confirmedNoRaceToday()) {
+            return;
+        }
 
         // @ANCHOR-20261006-ML-STATUS  学習データの蓄積状況（読み取りだけ）
         if ((bool) $this->option('ml-status')) {
@@ -335,6 +357,11 @@ class SummaryAiAnalysisCompensate extends Command
             $this->runPredictionScoreGapCheck((string) $this->option('prediction-score-gap-check'));
             return;
         }
+        // @ANCHOR-20261214-SCORE-SALVAGE-COMPARE
+        if ((string) ($this->option('prediction-score-salvage-compare') ?? '') !== '') {
+            $this->runPredictionScoreSalvageCompare((string) $this->option('prediction-score-salvage-compare'));
+            return;
+        }
         // @ANCHOR-20261211-RANK-SERVER-ADJUST
         if ((string) ($this->option('prediction-server-adjust-check') ?? '') !== '') {
             $this->runPredictionServerAdjustCheck((string) $this->option('prediction-server-adjust-check'));
@@ -349,9 +376,57 @@ class SummaryAiAnalysisCompensate extends Command
             $this->runPredictionYellowSwitchFiles();
             return;
         }
+        // @ANCHOR-20261214-BANDS621-SHADOW
+        if ((string) ($this->option('prediction-bands621-shadow-1st') ?? '') !== '') {
+            $this->runPredictionBands621Shadow((string) $this->option('prediction-bands621-shadow-1st'));
+            return;
+        }
+        // @ANCHOR-20261214-BANDS621
+        if ((bool) $this->option('prediction-bands621-switch-files')) {
+            $this->runPredictionYellowSwitchFiles(true);
+            return;
+        }
         // @ANCHOR-20261207-R24-SWITCH-CHECK
         if ((string) ($this->option('prediction-yellow-switch-check') ?? '') !== '') {
             $this->runPredictionYellowSwitchCheck((string) $this->option('prediction-yellow-switch-check'));
+            return;
+        }
+        // @ANCHOR-20261214-PREDICTION-JSON-FORMS  保存済みの返事を本番の読み取りに通して数える（読むだけ・0円）
+        if (($jr = $this->option('prediction-json-repair-check')) !== null) {
+            $F = '\\App\\Http\\Controllers\\Api\\BaganrikiResponseFrame';
+            $sum = ['all' => 0, 'ok' => 0, 'ng' => 0, 'forms' => []];
+            \DB::table('t_horse_odds_finder_ai_attempts')->whereNotNull('raw_response')->where('received_at', '>=', (string) $jr)
+                ->select('id', 'role', 'raw_response')->orderBy('id')->chunk(200, function ($rows) use (&$sum, $F) {
+                    foreach ($rows as $r) {
+                        $sum['all']++;
+                        $ex = $F::extract((string) $r->raw_response);
+                        if (!($ex['ok'] ?? false)) { $sum['ng']++; $this->line(sprintf('  読めない id %d（%s）%s', $r->id, $r->role, (string) ($ex['reason'] ?? $ex['code'] ?? ''))); continue; }
+                        $sum['ok']++;
+                        foreach ((array) ($ex['json_forms_fixed'] ?? []) as $k => $n) {
+                            if ($n > 0) { $sum['forms'][$k] = ($sum['forms'][$k] ?? 0) + 1; $this->line(sprintf('  直して読めた id %d（%s）%s×%d', $r->id, $r->role, $k, $n)); }
+                        }
+                    }
+                });
+            $this->line(sprintf('==== 結果: 返事 %d通 ／ 読めた %d ／ 読めない %d ／ 今回の直しで読めた %s', $sum['all'], $sum['ok'], $sum['ng'], json_encode($sum['forms'], JSON_UNESCAPED_UNICODE)));
+            return;
+        }
+        // @ANCHOR-20261214-BANDS621-GO  今の本番の設定を表示するだけ（読むだけ）
+        if ((bool) $this->option('prediction-active-version')) {
+            $S0 = '\\App\\Http\\Controllers\\Api\\BaganrikiCandidateSelection';
+            $this->line('今の本番の版：' . $S0::activeVersion());
+            $this->line('本文の版：' . \App\Http\Controllers\Api\BaganrikiDispatch::activeRevision());
+            $this->line('第6.2.1版を使える状態か（BANDS621_READY）：' . ($S0::BANDS621_READY ? 'はい' : 'いいえ') . '／今の版が第6.2.1版か：' . ($S0::activeVersion() === $S0::VERSION_BANDS621 ? 'はい' : 'いいえ'));
+            $this->line('検査の直し：持ち主違いは項目だけ＝' . (\App\Http\Controllers\Api\BaganrikiSourceEvidence::$refOwnerPerItem ? '入' : '切') . '／類似の系統の書き方＝' . (\App\Http\Controllers\Api\BaganrikiResponseInspection::$similarNoSupportFromOwnStats ? '入' : '切') . '／訂正の方針＝' . \App\Http\Controllers\Api\AiController::correctionPolicy());
+            return;
+        }
+        // @ANCHOR-20261214-RECOVERY-TRIAL
+        if ((string) ($this->option('prediction-recovery-trial') ?? '') !== '') {
+            $this->runPredictionRecoveryTrial((string) $this->option('prediction-recovery-trial'));
+            return;
+        }
+        // @ANCHOR-20261214-CORRECTION-MOCK
+        if ((string) ($this->option('prediction-correction-mock') ?? '') !== '') {
+            $this->runPredictionCorrectionMock((string) $this->option('prediction-correction-mock'));
             return;
         }
         // @ANCHOR-20261206-R24-YELLOW-PRIVATE
@@ -652,7 +727,15 @@ class SummaryAiAnalysisCompensate extends Command
             }
             do {
                 $swRound++;
+                $swRoundT0 = microtime(true);   // @ANCHOR-20261214-SWEEP-TIMING
                 $sw = $ctrlSw->sweepPendingPredictions($swRole === '' ? [] : ['role' => $swRole]);
+                // @ANCHOR-20261214-SWEEP-TIMING  1周が5秒を超えたときだけ、内訳を1行残す（記録だけ）
+                $swRoundSec = microtime(true) - $swRoundT0;
+                if ($swRoundSec >= 5.0) {
+                    $this->line(sprintf('    %2d回目 [1周の秒数] %s 合計%.1f秒 凍結%.1f 一覧%.1f レースごと%s 初回%s', $swRound, date('H:i:s'), $swRoundSec,
+                        (float) ($sw['timing']['freeze'] ?? 0), (float) ($sw['timing']['list'] ?? 0),
+                        json_encode((array) ($sw['timing']['races'] ?? [])), json_encode((array) ($sw['first_codes'] ?? []))));
+                }
                 $swScan = (int) $sw['scanned'];
                 $swRes += (int) $sw['resumed'];
                 $swFirst += (int) ($sw['first_sent'] ?? 0);

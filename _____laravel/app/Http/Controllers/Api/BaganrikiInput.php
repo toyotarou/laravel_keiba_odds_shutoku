@@ -56,7 +56,8 @@ final class BaganrikiInput
     {
         $raceId = AiController::buildPredictionRaceId($date, $kaisuu, $basho, $day, $race);
         $release = AiController::expectedEnabled() ? BaganrikiCandidateSelection::VERSION : BaganrikiPrompt::PROMPT_VERSION;
-        $strictMarket = $release === BaganrikiAcquisition::STRICT_MARKET_VERSION;
+        // $strictMarket = $release === BaganrikiAcquisition::STRICT_MARKET_VERSION;   // 旧（〜20261214）
+        $strictMarket = BaganrikiAcquisition::strictMarket($release);   // @ANCHOR-20261214-BANDS621
         $notes = [];
         $batchRejections = [];
         $ng = static function (string $code, string $why) use ($raceId, &$notes, &$batchRejections) {

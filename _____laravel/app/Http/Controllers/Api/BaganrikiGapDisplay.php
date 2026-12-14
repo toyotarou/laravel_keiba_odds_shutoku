@@ -26,7 +26,10 @@ final class BaganrikiGapDisplay
         // $historic = $schema === BaganrikiCandidateSelection::SCHEMA && $version === BaganrikiCandidateSelection::VERSION;   // なるさん 12/1 の差分のまま
         // @ANCHOR-20261201-MERGE-R24-PATCH  今の本番の版（E5専用版・11/28〜）の公開でも、断層の理由を確かめて出せるようにする（差分のままだと E5専用版は対象外になり、断層の理由が出なくなる）
         $historic = BaganrikiCandidateSelection::versionPair($version, $schema);
-        $premium = $schema === self::PREMIUM_SCHEMA && $version === self::PREMIUM_VERSION;
+        // $premium = $schema === self::PREMIUM_SCHEMA && $version === self::PREMIUM_VERSION;   // 旧（〜20261214）
+        // @ANCHOR-20261214-BANDS621  第6.2.1版も、第24稿と同じ断層の決まり（6分前だけ）で確かめる
+        $premium = ($schema === self::PREMIUM_SCHEMA && $version === self::PREMIUM_VERSION)
+            || ($schema === BaganrikiCandidateSelection::SCHEMA_BANDS621 && $version === BaganrikiCandidateSelection::VERSION_BANDS621);
         $no = $horse['horse_no'] ?? null;
         if ((!$historic && !$premium) || !is_int($no) || ($review['status'] ?? null) !== 'SUPPORTED') {
             return false;

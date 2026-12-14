@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>馬眼力 ご報告⑥（1st 再試験の結果）2026/12/14</title>
+<style>body{font-family:-apple-system,"Hiragino Sans",sans-serif;max-width:640px;margin:0 auto;padding:16px;line-height:1.75;font-size:16px;color:#222;background:#fafafa}h1{font-size:20px;border-bottom:3px solid #c0392b;padding-bottom:6px}h2{font-size:17px;margin-top:28px;border-left:5px solid #c0392b;padding-left:8px}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}th,td{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}th{background:#f0e4e2}.box{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}.q{background:#fff8e1;border:2px solid #e0a800;border-radius:8px;padding:12px;margin:12px 0}small{color:#666}</style></head><body>
+<h1>馬眼力 ご報告⑥<br><small>1st の再試験（追記文つき）の結果　2026年12月14日（月）12:45</small></h1>
+
+<div class="box"><b>結論：追記文を足すと、1st は悪くなりました。</b><br>6レース中5レースで、1st の候補が0頭になりました。追記文つきのままでは使えないと考えます。本番は今の版（第26稿）のままで、何も変えていません。</div>
+
+<h2>1. 試験の条件（ご指定どおり）</h2>
+<table>
+<tr><th>対象</th><td>1st だけ。12/13 の同じ6レース・同じ凍結入力（13・15・16・16・17・18頭）</td></tr>
+<tr><th>モデル・設定</th><td>前回と同じ（claude-haiku-5-5、考える時間なし、出力上限 65,536）</td></tr>
+<tr><th>変えた点</th><td>本文の最後に、006 付録Aの追記文を1回だけ追加（指紋 599b5969ed49…）</td></tr>
+<tr><th>実行</th><td>12/14 12:01〜12:05。予想の記録には書かず、答えはファイルに保存</td></tr>
+<tr><th>量</th><td>入力 500,755・出力 73,152 トークン。6レースとも「正常終了」（途中で切れていません）</td></tr>
+<tr><th>費用</th><td>今回 約0.4〜0.5ドル。前回と合わせて 約1.0〜1.1ドル（上限 1.50ドルの内）</td></tr>
+<tr><th>検査の版</th><td>読み替え CHECKER_VIEW_20261214_02（類似成績の3つの名前を追加済み）</td></tr>
+</table>
+
+<h2>2. 結果（レースごと）</h2>
+<table>
+<tr><th>頭数</th><th>返事まで</th><th>出力</th><th>1st の答え</th></tr>
+<tr><td>13頭</td><td>47.7秒</td><td>15,651</td><td>適格 11頭・資料なし 2頭。ただし今のサーバーの検査では7項目とも無効</td></tr>
+<tr><td>15頭</td><td>45.1秒</td><td>15,481</td><td>全頭「未確認」。候補0頭</td></tr>
+<tr><td>16頭</td><td>48.2秒</td><td>16,636</td><td>全頭「未確認」。候補0頭</td></tr>
+<tr><td>16頭</td><td>23.2秒</td><td>7,531</td><td>16頭のうち8頭分しか書かず、その8頭も「未確認」。候補0頭</td></tr>
+<tr><td>17頭</td><td>50.5秒</td><td>17,158</td><td>全頭「未確認」。候補0頭</td></tr>
+<tr><td>18頭</td><td>3.5秒</td><td>695</td><td>馬の一覧が空。「完全な出力を生成できなかった」と書いて終了。候補0頭</td></tr>
+</table>
+<p>「未確認」としたレースでは、AI自身が理由を「全頭で市場・類似・単複の資料が不足」と書いています。実際には、凍結入力には資料が入っています（入力の検査は6レースとも合格）。追記文の「根拠がそろわなければ適格にしない」という趣旨を、AIが強く取りすぎたと見ています。</p>
+
+<h2>3. 原文だけの試験（前回）との比べ</h2>
+<table>
+<tr><th></th><th>原文だけ（前回）</th><th>追記文つき（今回）</th></tr>
+<tr><td>答えの検査（checkReply）</td><td>6件とも初回不合格<br>要約2・支持2・H1の採点1・指摘欄1</td><td>6件とも初回不合格<br>支持3・要約1・H2の欠け誤記1・馬の集合1</td></tr>
+<tr><td>全頭を「未確認」とした／一覧が空</td><td>0レース（別の乱れが3レース）</td><td>5レース</td></tr>
+<tr><td>順位表に入れてはいけない馬</td><td>44・44・44</td><td>56・56・55</td></tr>
+<tr><td>候補の順位表の漏れ</td><td>4</td><td>7</td></tr>
+<tr><td>返事まで</td><td>37〜103秒（平均63.3秒）</td><td>3.5〜50.5秒（平均36.4秒）</td></tr>
+</table>
+<p>表記：1st は初回不合格6（今回）。訂正は未試験、復旧は未試験、最終採否は未判定です。</p>
+
+<h2>4. ご質問への答え：訂正が4日間0回だった理由</h2>
+<div class="box">理由は<b>「設定」</b>でした。本番サーバーの設定が「訂正は依頼しない」になっています（10/23 に、費用を抑えるために入れた方針です）。訂正が必要と判定されても、送らずに飛ばします。発火の条件・時間切れが理由ではありません。<br>復旧は<b>「非対応」</b>です（復旧済みの答えを作る処理そのものが、まだありません）。</div>
+
+<h2>5. ご相談⑨：次の進め方</h2>
+<div class="q">
+<b>A（お勧め・追加費用なし）</b>：1st の本文への追記はやめる。原文のまま、ご相談⑧Bの「馬・項目ごとに診断して、訂正・復旧で直す」側で対応する。模擬の答えで、訂正・復旧の道へ入れることを0円で確かめる。<br><br>
+<b>B（追加 約0.5ドル以上）</b>：追記文なしで、1st に「考える時間」を持たせて1回だけ試す。前回分と合わせると上限 1.50ドルに近く、超えるおそれがあります。行う場合は上限の見直しをお願いします。<br><br>
+<b>C（追加 約0.5ドル）</b>：追記文を短く直した版をいただき、もう一度だけ試す。こちらも上限の見直しが要ります。
+</div>
+<p>A・B・C のどれかでお答えください。お返事を待つ間も、Aの中の0円の作業（模擬の答えでの経路確認、204頭の表の出し直し、断層の記録、発表時刻の調べ）は進めます。</p>
+
+<h2>6. まだお渡ししていないもの</h2>
+<p>204頭の表の出し直し／読めたが使われなかった答え（1st 4件・2nd 1件）の理由／凍結から公開までの時刻の表。次のご報告でお渡しします。</p>
+</body></html>

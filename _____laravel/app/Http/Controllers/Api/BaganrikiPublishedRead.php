@@ -390,7 +390,9 @@ final class BaganrikiPublishedRead
             $n = $horse['horse_no'] ?? null; $rank = $horse['win_rank'] ?? null;
             self::need(is_int($n) && in_array($n,$roster,true) && !isset($by[$n])
                 && is_int($rank) && $rank >= 1 && $rank <= count($roster) && !isset($ranks[$rank])
-                && ($horse['band'] ?? null) === ($rank <= 6 ? 'A' : ($rank <= 10 ? 'B' : 'D')), 'PUBLICATION_DATA_INVALID');
+                // && ($horse['band'] ?? null) === ($rank <= 6 ? 'A' : ($rank <= 10 ? 'B' : 'D')), 'PUBLICATION_DATA_INVALID');   // 旧（〜20261214：帯の区切りを直に書いていた）
+                // @ANCHOR-20261214-BANDS621  帯の区切りは凍結入力の版で決める（第6.2.1版は B＝7〜12・D＝13〜16・参考＝17・18）
+                && ($horse['band'] ?? null) === BaganrikiAllocation::v04Band($rank, $frozen['prompt_version'] ?? null), 'PUBLICATION_DATA_INVALID');
             $by[$n] = $horse['band']; $ranks[$rank] = true;
         }
         self::need(count($by) === count($roster) && ($frozen['N'] ?? null) === count($by), 'PUBLICATION_DATA_INVALID');

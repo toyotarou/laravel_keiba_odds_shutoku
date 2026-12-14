@@ -41,7 +41,9 @@ use Illuminate\Support\Facades\DB;
  */
 class ImportRacesPopularityRatio extends Command
 {
-    protected $signature = 'keiba:ImportRacesPopularityRatio';
+    // protected $signature = 'keiba:ImportRacesPopularityRatio';   // 旧（〜20261214）
+    // @ANCHOR-20261214-POPULARITY-RATIO-CANCELLED  --dry-race-id=races の id：その1レースだけを今のオッズから計算し直して表示する（DB は書かない・お知らせも送らない）
+    protected $signature = 'keiba:ImportRacesPopularityRatio {--dry-race-id= : races の id。その1レースだけ計算し直して表示する（DBは書かない）}';
     protected $description = '';
 
     public function handle(): void
@@ -90,7 +92,10 @@ class ImportRacesPopularityRatio extends Command
             // 【ブロック 3】popularity_ratio が NULL のレースを取得
             //   既に計算済みの行（popularity_ratio が NOT NULL）はスキップされる。
             // ─────────────────────────────────────────────────────────────
-            $races = DB::table('t_horse_odds_finder_races')
+            $dryId = (string) ($this->option('dry-race-id') ?? '');   // @ANCHOR-20261214-POPULARITY-RATIO-CANCELLED
+            $races = $dryId !== ''
+                ? DB::table('t_horse_odds_finder_races')->where('id', (int) $dryId)->get()->map(function ($r) { $r->popularity_ratio = null; return $r; })
+                : DB::table('t_horse_odds_finder_races')
                 ->whereNull('popularity_ratio')
                 ->get();
 
@@ -122,6 +127,8 @@ class ImportRacesPopularityRatio extends Command
                 //   既に値があれば（races テーブルに値が入った状態で取得した場合）そのまま使う。
                 //   なければ【ブロック 6】でオッズから計算する。
                 // ─────────────────────────────────────────────────────────
+                // @ANCHOR-20261214-POPULARITY-RATIO-CANCELLED  出走取消・競走除外の頭数（比べる相手を選ぶ頭数から引く）
+                $cancelledCount = 0;
                 if ($v->popularity_ratio !== null) {
                     $popularityRatio = $v->popularity_ratio;
                 } else {
@@ -153,6 +160,11 @@ $fallbackTimings = array_map(fn($t) => $t === Constants::ODDS_GET_TIMING[0] ? Co
                             ->pluck('odds');
                         if ($odds->isNotEmpty()) break;
                     }
+
+                    // @ANCHOR-20261214-POPULARITY-RATIO-CANCELLED  「取消」「除外」と書かれた馬だけを外す（12/12 中京9R：8番の「取消」が数字の0として先頭に並び、似た過去レースが見つからなかった）
+                    //   オッズ未発表・取り損ね（空欄など）は外さない（取消と同じ扱いにして頭数を減らさない。なる 12/12）
+                    $cancelledCount = $odds->filter(fn($o) => in_array(trim((string) $o), ['取消', '除外'], true))->count();
+                    $odds = $odds->reject(fn($o) => in_array(trim((string) $o), ['取消', '除外'], true))->values();
 
                     if ($odds->isEmpty()) {
                         $skippedCount++;
@@ -186,7 +198,9 @@ $fallbackTimings = array_map(fn($t) => $t === Constants::ODDS_GET_TIMING[0] ? Co
                 $matchedIds      = [];
                 $matchedPercents = [];
 
-                foreach ($ratioMaster[$v->num_horses] ?? [] as $ref) {
+                // foreach ($ratioMaster[$v->num_horses] ?? [] as $ref) {   // 旧（〜20261214）取消の馬も頭数に数えていた
+                // @ANCHOR-20261214-POPULARITY-RATIO-CANCELLED  比べる相手は、実際に走る頭数（取消・除外を引いた頭数）で選ぶ
+                foreach ($ratioMaster[(int) $v->num_horses - $cancelledCount] ?? [] as $ref) {
                     $refRatios = array_map('floatval', explode('|', $ref->popularity_ratio));
                     if (count($refRatios) !== $n) continue;
 
@@ -213,6 +227,11 @@ $fallbackTimings = array_map(fn($t) => $t === Constants::ODDS_GET_TIMING[0] ? Co
                 //   popularity_ratio_table_ids: マッチしたマスタIDを '|' で連結
                 //   popularity_ratio_match_percent: 各マスタの類似度を '|' で連結
                 // ─────────────────────────────────────────────────────────
+                if ($dryId !== '') {   // @ANCHOR-20261214-POPULARITY-RATIO-CANCELLED  試すだけ：表示して書かない
+                    $this->info(sprintf('[試し] races.id=%d 頭数=%d 取消・除外=%d 比率=%s 似たレース=%d件 %s', (int) $v->id, (int) $v->num_horses, $cancelledCount,
+                        $popularityRatio, count($matchedIds), implode('|', array_slice($matchedPercents, 0, 10))));
+                    continue;
+                }
                 DB::table('t_horse_odds_finder_races')
                     ->where('id', $v->id)
                     ->update([
@@ -245,6 +264,7 @@ $fallbackTimings = array_map(fn($t) => $t === Constants::ODDS_GET_TIMING[0] ? Co
             $this->info('========== keiba:ImportRacesPopularityRatio 終了 ' . date('Y-m-d H:i:s') . ' ==========');
             $this->info('');
 
+            if ((string) ($this->option('dry-race-id') ?? '') === '')   // @ANCHOR-20261214-POPULARITY-RATIO-CANCELLED  試すときは送らない
             (new WebPushService())->sendPushNotifierDeveloperNews('develop', "ImportRacesPopularityRatio::handle\n{$status}\nINSERT:{$insertedCount}件、スキップ:{$skippedCount}件");
         }
     }

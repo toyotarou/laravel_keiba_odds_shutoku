@@ -1,0 +1,24 @@
+==== 控えの試験（1st だけ・addendum）：6レース。追記文 2953バイト（指紋 599b5969ed49）
+  20261213-4-07-4-5 返事まで 23.2秒 ／ 入力 43239・出力 7531 トークン ／ 答え 15461 バイト ／ 終わり方 end_turn
+  20261213-5-06-4-8 返事まで 47.7秒 ／ 入力 90577・出力 15651 トークン ／ 答え 31528 バイト ／ 終わり方 end_turn
+  20261213-5-06-4-7 返事まで 45.1秒 ／ 入力 81775・出力 15481 トークン ／ 答え 32412 バイト ／ 終わり方 end_turn
+  20261213-5-06-4-1 返事まで 48.2秒 ／ 入力 84270・出力 16636 トークン ／ 答え 35349 バイト ／ 終わり方 end_turn
+  20261213-4-07-4-4 返事まで 50.5秒 ／ 入力 87259・出力 17158 トークン ／ 答え 36559 バイト ／ 終わり方 end_turn
+  20261213-4-07-4-8 返事まで 3.5秒 ／ 入力 113635・出力 695 トークン ／ 答え 1281 バイト ／ 終わり方 end_turn
+==== 終わりました（入力 500755・出力 73152 トークン）。数えるとき：--prediction-score-gap-check=2026-12-13:bands621:shadow=addendum
+送信 おわり
+==== 2026-12-13 保存済みの答え 6レース（世代: {"900":6}）：AIが ELIGIBLE とした馬の、7項目ごとの採点（検査は今の本番の決まり・0円・保存しない）
+==== 1st A帯：H1 採点0・①0・②0・③6 ／ H2 採点0・①0・②0・③6 ／ H3 採点0・①0・②0・③6 ／ H4 採点0・①0・②0・③6 ／ H5 採点0・①0・②0・③6 ／ V2 採点0・①0・②0・③6 ／ V5 採点0・①0・②0・③6
+==== 1st B帯：H1 採点0・①0・②0・③4 ／ H2 採点0・①0・②0・③4 ／ H3 採点0・①0・②0・③4 ／ H4 採点0・①0・②0・③4 ／ H5 採点0・①0・②0・③4 ／ V2 採点0・①0・②0・③4 ／ V5 採点0・①0・②0・③4
+==== 1st D帯：H1 採点0・①0・②0・③1 ／ H2 採点0・①0・②0・③1 ／ H3 採点0・①0・②0・③1 ／ H4 採点0・①0・②0・③1 ／ H5 採点0・①0・②0・③1 ／ V2 採点0・①0・②0・③1 ／ V5 採点0・①0・②0・③1
+==== 2nd A帯：H1 採点26・①6・②0・③4 ／ H2 採点31・①0・②0・③4・行なし1 ／ H3 採点31・①0・②0・③4・行なし1 ／ H4 採点31・①0・②0・③4・行なし1 ／ H5 採点31・①0・②0・③4・行なし1 ／ V2 採点20・①6・②0・③10 ／ V5 採点31・①0・②0・③4・行なし1
+==== 2nd B帯：H1 採点22・①2・②0・③8 ／ H2 採点24・①0・②0・③8 ／ H3 採点24・①0・②0・③8 ／ H4 採点24・①0・②0・③8 ／ H5 採点24・①0・②0・③8 ／ V2 採点16・①2・②0・③14 ／ V5 採点24・①0・②0・③8
+==== 2nd D帯：H1 採点9・①0・②0・③6・行なし1 ／ H2 採点9・①0・②0・③6・行なし1 ／ H3 採点9・①0・②1・③6 ／ H4 採点9・①0・②0・③6・行なし1 ／ H5 採点9・①0・②0・③6・行なし1 ／ V2 採点5・①0・②0・③10・行なし1 ／ V5 採点9・①0・②0・③6・行なし1
+==== 帯の順位の決め方（検査後）：{"2nd":{"A":{"EVIDENCE（採点がそろわない）":3,"SCORE（全頭そろう）":3},"B":{"EVIDENCE（採点がそろわない）":4,"SCORE（全頭そろう）":2},"D":{"SCORE（全頭そろう）":1,"EVIDENCE（採点がそろわない）":4},"REF":{"EVIDENCE（採点がそろわない）":2}},"1st":{"A":{"EVIDENCE（採点がそろわない）":1},"B":{"EVIDENCE（採点がそろわない）":1},"D":{"EVIDENCE（採点がそろわない）":1}}}
+==== 2nd は通ったのに 1st は通らなかった（項目：1st の種類＝件数。両方が ELIGIBLE とした馬だけ）：{"H1":{"③検査で無効":11},"H2":{"③検査で無効":11},"H3":{"③検査で無効":11},"H4":{"③検査で無効":11},"H5":{"③検査で無効":11},"V2":{"③検査で無効":11},"V5":{"③検査で無効":11}}
+==== AIの順位表の不具合（役：種類：表＝件数）：{"1st":{"非適格馬の混入":{"band_ranks":56,"evidence_band_ranks":56,"selection_ranks":55},"適格馬の漏れ":{"selection_ranks":7}},"2nd":{"適格馬の漏れ":{"band_ranks":2,"evidence_band_ranks":2,"selection_ranks":12}}}
+==== AIが complete と書かず、でも null の項目も無い馬：[]
+==== 1st のAIが ELIGIBLE とした馬の行の検査の指摘（種類＝頭数）：{"EXPECTED_NO_SUPPORT_MATERIAL_win_place":10,"EXPECTED_SCORE_TOTAL":9,"EXPECTED_SCORE_MATERIAL_H2":7,"EXPECTED_SCORE_MATERIAL_H5":7,"EXPECTED_NO_SUPPORT_MATERIAL_market":6,"EXPECTED_REPLY_REF_OWNER":6,"EXPECTED_MARKET_CLAIM":4,"EXPECTED_SCORE_MATERIAL_V2":4,"EXPECTED_MARKET_SCOPE":3,"EXPECTED_EVIDENCE_FACTS":3,"EXPECTED_FALSE_GAP":3,"EXPECTED_FAMILY_REFS":3,"EXPECTED_MARKET_OBSERVATION":2,"EXPECTED_FALSE_MISSING_win_place":2,"（検査が例外）Undefined array key \"reason\"":1}
+==== 2nd のAIが ELIGIBLE とした馬の行の検査の指摘（種類＝頭数）：{"EXPECTED_EVIDENCE_FACTS":67,"EXPECTED_FALSE_GAP":48,"EXPECTED_MARKET_CLAIM":23,"（検査が例外）Undefined array key \"score_evidence\"":19,"EXPECTED_SCORE_MATERIAL_V2":18,"EXPECTED_SCORE_TOTAL":12,"EXPECTED_EVIDENCE_FAMILY_win_place":3,"EXPECTED_ORIGINAL_RANK_REASON":2,"EXPECTED_FAMILY_IDS":1,"EXPECTED_FACT_VALUE":1,"EXPECTED_FAMILY_REFS":1,"EXPECTED_FALSE_MISSING_gap":1}
+==== なるさんの答えの検査（checkReply・言葉を読み替えた後［CHECKER_VIEW_20261214_02］・AIの返事そのまま・役：結果＝レース数）：{"1st":{"BANDS621_FALSE_MISSING_H2":1,"BANDS621_SUPPORT":3,"BANDS621_SCORE_SUMMARY":1,"BANDS621_HORSE_SET":1},"2nd":{"BANDS621_SCORE_SUMMARY":1,"BANDS621_SOURCE_SCOPE":1,"BANDS621_GAP_SUPPORT":4}}
+全部おわり

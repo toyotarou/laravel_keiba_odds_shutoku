@@ -65,6 +65,8 @@ class ImportKeibaOdds extends Command
 
     public function handle(): void
     {
+        // @ANCHOR-20261214-NO-RACE-DAY-SKIP  今日は開催が無いと確かめられた日は、何もせずに終わる（平日の昼の負荷を減らす）
+        if (\App\Console\Commands\ImportKeibaSchedule::confirmedNoRaceToday()) { return; }
         // // ── 多重起動防止 ─────────────────────────────────────────────
         // $lockFile = sys_get_temp_dir() . '/keiba_importOdds.lock';
         // if (file_exists($lockFile)) {

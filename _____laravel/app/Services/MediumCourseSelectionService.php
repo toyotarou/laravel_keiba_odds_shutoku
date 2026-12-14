@@ -123,6 +123,11 @@ final class MediumCourseSelectionService
         // 20261201 v1.4.3：各馬の黄色の方式（CAL＝強化スコア／SCREEN＝画面の期待数値／UNAVAILABLE）と強化スコアの順位を付ける
         $horses = self::attachYellowMethod($horses, $numHorses, (bool) $options['screen_only']);
         $trace['yellow_method'] = array_map(fn ($h) => $h['yellow_method'], $horses);
+        // @ANCHOR-20261214-BANDS621  第6.2.1版（質問8＝B）：全頭の強化黄色（CAL_3IN_ALL_V6）を計算して記録する。選ぶ馬・帯・比べ合いには使わない（今のまま）。
+        //   記録（trace）にはいつも残す。お客様へ返す中身（public）に入れるのは、第6.2.1版を本番にしたとき（BANDS621_READY=true）から。
+        try { $trace['yellow_all_v6'] = self::allHorseYellow($horses); }
+        catch (\Throwable $allYellowError) { $trace['yellow_all_v6'] = ['status' => 'ERROR', 'reason' => mb_substr($allYellowError->getMessage(), 0, 200), 'horses' => []]; }   // 記録だけのものなので、ここで何か起きても選出は止めない
+        if (\App\Http\Controllers\Api\BaganrikiCandidateSelection::BANDS621_READY) { $public['yellow_all_v6'] = $trace['yellow_all_v6']; }
 
         $allocation = null;
         foreach (self::ALLOCATIONS as $row) {
@@ -562,6 +567,52 @@ final class MediumCourseSelectionService
         $left  = (int) round($mj * 10) * (int) round($oi * 10);
         $right = (int) round($mi * 10) * (int) round($oj * 10);
         return $left > $right ? 'challenger' : ($left < $right ? 'incumbent' : 'none');
+    }
+
+    /**
+     * @ANCHOR-20261214-BANDS621  全頭の強化黄色（premium の第6.2.1版と同じ式・同じ表：BaganrikiYellowRouted::ALL_TABLE・BETA）。
+     *   C ＝ 100 × p × k / (1 − p ＋ p × k)、k ＝ (M / O)^β。M・p は人気順位ごとの固定の表、O は発走6分前の単勝。
+     *   1頭でも単勝（1.0倍以上）が無ければ全頭 UNAVAILABLE（premium と同じ決まり）。順位は丸める前の値で決め、同点は a＋b（rank_x2）。
+     *   reference_top ＝ 全体の上位6頭の印（参考。選出には使わない）。
+     * @return array{method:string, coefficient_version:string, status:string, horses:array<int,array<string,mixed>>}
+     */
+    private static function allHorseYellow(array $horses): array
+    {
+        $R = \App\Http\Controllers\Api\BaganrikiYellowRouted::class;
+        $out = ['method' => $R::METHOD_ALL, 'coefficient_version' => $R::COEFFICIENT_VERSION_ALL, 'status' => 'UNAVAILABLE', 'horses' => []];
+        $rows = [];
+        foreach ($horses as $no => $h) {
+            $rank = (int) ($h['win_rank'] ?? 0);
+            $odds = $h['win_odds'][6] ?? null;
+            if (!isset($R::ALL_TABLE[$rank]) || $odds === null || $odds < 1.0) {
+                return $out;
+            }
+            [$mText, $pNum, $pDen] = $R::ALL_TABLE[$rank];
+            $m = (float) $mText;
+            $p = $pNum / $pDen;
+            $k = ($m / $odds) ** $R::BETA;
+            $rows[$no] = ['win_rank' => $rank, 'score' => 100 * $p * $k / (1 - $p + $p * $k), 'logit' => log($p / (1 - $p)) + $R::BETA * log($m / $odds)];
+        }
+        if ($rows === []) {
+            return $out;
+        }
+        $order = array_keys($rows);
+        usort($order, fn ($a, $b) => ($rows[$b]['logit'] <=> $rows[$a]['logit']) ?: ($a <=> $b));
+        $i = 0;
+        while ($i < count($order)) {
+            $j = $i;
+            while ($j + 1 < count($order) && abs($rows[$order[$j + 1]]['logit'] - $rows[$order[$i]]['logit']) < 1e-9) {
+                $j++;
+            }
+            for ($t = $i; $t <= $j; $t++) {
+                $no = $order[$t];
+                $out['horses'][] = ['horse_no' => $no, 'win_rank' => $rows[$no]['win_rank'], 'score' => round($rows[$no]['score'], 2),
+                                    'overall_rank_x2' => ($i + 1) + ($j + 1), 'reference_top' => ($i + 1) <= $R::REFERENCE_TOP];
+            }
+            $i = $j + 1;
+        }
+        $out['status'] = 'READY';
+        return $out;
     }
 
     /**

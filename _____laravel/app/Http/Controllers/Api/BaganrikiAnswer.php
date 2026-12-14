@@ -419,7 +419,8 @@ final class BaganrikiAnswer
             $rank = $row['win_rank'] ?? null;
             if (!is_int($no) || $no < 1 || $no > 18 || isset($ranks[$no])
                 || !is_int($rank) || $rank < 1 || $rank > $size || isset($seenRank[$rank])
-                || ($row['band'] ?? null) !== BaganrikiAllocation::v04Band($rank)) return [];
+                // || ($row['band'] ?? null) !== BaganrikiAllocation::v04Band($rank)) return [];   // 旧（〜20261214）
+                || ($row['band'] ?? null) !== BaganrikiAllocation::v04Band($rank, $in['prompt_version'] ?? null)) return [];   // @ANCHOR-20261214-BANDS621  帯の区切りは凍結入力の版で
             $ranks[$no] = $rank;
             $seenRank[$rank] = true;
         }

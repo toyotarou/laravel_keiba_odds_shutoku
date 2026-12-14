@@ -70,6 +70,8 @@ class MediumCourseSelectionCheck extends Command
             $this->line('      ' . $s['reason']);
         }
         $this->line('決まり方: ' . json_encode($result['trace']['bands'], JSON_UNESCAPED_UNICODE));
+        // @ANCHOR-20261214-BANDS621  全頭の強化黄色（記録だけ。選出には使わない）
+        $this->line('全頭の強化黄色: ' . json_encode($result['trace']['yellow_all_v6'] ?? null, JSON_UNESCAPED_UNICODE));
         return 0;
     }
 }

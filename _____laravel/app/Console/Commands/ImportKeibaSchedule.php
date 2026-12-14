@@ -52,6 +52,37 @@ class ImportKeibaSchedule extends Command
     protected $signature = 'keiba:importSchedule {--debug : 当日分への絞り込みをスキップして取得した全日付を処理する}';
     protected $description = 'スケジュール・レース・馬情報を取得してDBに保存する';
 
+    /**
+     * @ANCHOR-20261214-NO-RACE-DAY-SKIP  昼に毎分動く処理を、開催が無い日だけ止めるための印（なる 12/12【5】）
+     *   朝の importSchedule が JRA の開催予定を読めたときだけ、storage/app/race_day/日付.txt に今日のレース数を書く。
+     *   印が無い（取り込みに失敗した・まだ動いていない）日は「確かめられない」として、今までどおり動かす。
+     */
+    public static function raceDayMarkPath(string $date): string
+    {
+        return storage_path('app/race_day/' . $date . '.txt');
+    }
+
+    public static function writeRaceDayMark(string $date, int $raceCount): void
+    {
+        $path = self::raceDayMarkPath($date);
+        @mkdir(dirname($path), 0755, true);
+        @file_put_contents($path, (string) $raceCount);
+        @chmod($path, 0644);   // apache で動く処理も読めるように
+    }
+
+    /** 今日は開催が無いと確かめられたら true。開催がある・確かめられないときは false（＝今までどおり動かす） */
+    public static function confirmedNoRaceToday(): bool
+    {
+        $path = self::raceDayMarkPath(date('Y-m-d'));
+        if (!is_file($path)) { return false; }
+        $text = trim((string) @file_get_contents($path));
+        if (!ctype_digit($text)) { return false; }
+        if ((int) $text > 0) { return false; }
+        // 念のため、DB に今日のレースが入っていたら動かす（手で取り込んだ日など）
+        try { return !\DB::table('t_horse_odds_finder_races')->where('date', date('Y-m-d'))->exists(); }
+        catch (\Throwable $e) { return false; }
+    }
+
     public function handle()
     {
         // ─────────────────────────────────────────────────────────────────
@@ -167,6 +198,9 @@ class ImportKeibaSchedule extends Command
             $schedules = $data['schedules'] ?? [];
             $races     = $data['races']     ?? [];
             $horses    = $data['horses']    ?? [];
+
+            // @ANCHOR-20261214-NO-RACE-DAY-SKIP  JRA の開催予定を読めた日は、今日のレース数を印として残す（昼の毎分の処理が「今日は開催が無い」と確かめるため）
+            self::writeRaceDayMark(date('Y-m-d'), count(array_filter($races, static fn($r) => ($r['date'] ?? null) === date('Y-m-d'))));
 
             // ─────────────────────────────────────────────────────────────
             // 【ブロック 6】出走済みチェック（start_time='XXX' の全件カウント）

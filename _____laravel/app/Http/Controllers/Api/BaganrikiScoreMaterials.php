@@ -108,6 +108,29 @@ final class BaganrikiScoreMaterials
         return in_array(3,$prices,true)?3:1;
     }
 
+    /**
+     * @ANCHOR-20261214-H4-DERIVED-SIMILAR  H4（類似条件の成績）の採点に、凍結入力に登録したサーバ計算の類似成績（DERIVED）を認めます（なるさん 12/11 回答【2】A）
+     *   これまでは OBSERVED だけを認めていたため、DERIVED で登録している類似成績では H4 がどう書いても通りませんでした。
+     *   認めるのは H4 の採点だけ。好走根拠（similar_value の SUPPORTED）・適格・V5 には使いません。
+     *   false にすると前と同じ動きになります（直す前と後を比べる試験用）
+     */
+    // public static bool $acceptDerivedSimilarForH4=false;   // 12/14 4通りの比較（12/12・12/13）で確かめるまで
+    public static bool $acceptDerivedSimilarForH4=true;   // 12/14 本番に入れた（なる 12/11【2】A。帯の SCORE／EVIDENCE の決め直しも一緒に効く）
+
+    /** @ANCHOR-20261214-H4-DERIVED-SIMILAR  6分前の人気で集めた類似成績で、この馬に当てはまり、集計元・計算の版が分かり、凍結より前に使えたもの */
+    private static function derivedSimilar(array $in,array $e,int $no):bool
+    {
+        if ($e['source_kind']!=='DERIVED' || ($e['formula_id']??null)!=='SIMILAR_STATS_BY_WIN_ODDS_RANK_6MIN_BEFORE_POST') return false;
+        if (!is_string($e['formula_version']??null) || $e['formula_version']==='' || !is_array($e['parents']??null) || $e['parents']===[]) return false;
+        if (($e['race_id']??null)!==($in['race_id']??null)) return false;
+        $own=$e['scope']==='HORSE' && $e['horse_nos']===[$no];
+        $group=$e['scope']==='COHORT' && in_array($no,(array)($e['applicable_horse_nos']??[]),true);
+        if (!$own && !$group) return false;
+        try {
+            return BaganrikiExpectedPacket::instant($e['available_at']??null)<=BaganrikiExpectedPacket::instant($in['input_freeze_at']??null);
+        } catch (\Throwable $ignored) { return false; }
+    }
+
     public static function supports(array $in,int $no,string $key,array $refs,array &$cache,bool $forFamily=false,bool $requireSignal=true):bool
     {
         $version=$in['prompt_version']??null;$forecast=[];$errors=[];
@@ -133,6 +156,20 @@ final class BaganrikiScoreMaterials
             }
             if (($key==='H2' && $e['formula_id']==='shortening_12dp') || ($key==='H5' && $e['formula_id']==='ratio_12dp'))
                 foreach ($e['parents'] as $parent) $pending[]=[$parent,$direct];
+            // @ANCHOR-20261214-H4-DERIVED-SIMILAR  H4 の採点に限り、条件を満たす DERIVED の類似成績を、OBSERVED と同じ集め方で数えます
+            // if ($key==='H4' && !$forFamily && self::$acceptDerivedSimilarForH4 && BaganrikiCandidateSelection::scoreYellow($version) &&   // 旧（〜20261214）
+            // @ANCHOR-20261214-SIMILAR-NO-SUPPORT  試験用（切り替えが入のときだけ）：類似の系統の「支持は確認できない」（支持の印を求めない確かめ）でも、同じ DERIVED の類似成績を資料として数える。
+            //   「支持あり」の確かめ（$requireSignal=true）には使わない（率と母数は好走の支持にしない）
+            if ($key==='H4' && (!$forFamily || (!$requireSignal && BaganrikiResponseInspection::$similarNoSupportFromOwnStats)) && self::$acceptDerivedSimilarForH4 && BaganrikiCandidateSelection::scoreYellow($version) &&
+                in_array($f,['similar_top3_rate','similar_top5_rate','similar_sample_count'],true) && self::derivedSimilar($in,$e,$no)) {
+                $owners=($e['scope']==='HORSE')?[$no]:$e['applicable_horse_nos'];sort($owners,SORT_NUMERIC);
+                $bucket=serialize(['DERIVED',$e['dependency_key'],$e['scope'],$owners,$e['formula_version'],BaganrikiExpectedPacket::utc(BaganrikiExpectedPacket::instant($e['observed_at']))]);
+                $nonnegative=$v instanceof BaganrikiDecimal ? BaganrikiOutputSchema::decimals($v->decimal(),'0')>=0 : $v>=0;
+                $withinPercent=$v instanceof BaganrikiDecimal ? BaganrikiOutputSchema::decimals($v->decimal(),'100')<=0 : $v<=100;
+                if ($f==='similar_sample_count' && $e['unit']==='count' && is_int($v) && $v>0) $stats[$bucket]['count']=true;
+                if ($f!=='similar_sample_count' && $e['unit']==='percent' && $nonnegative && $withinPercent) $stats[$bucket]['rate']=($stats[$bucket]['rate']??0)|1;
+                continue;
+            }
             $own=$e['scope']==='HORSE' && $e['horse_nos']===[$no];
             $group=$e['scope']==='COHORT' && in_array($no,$e['applicable_horse_nos'],true);
             if ((!$own && !$group) || $e['source_kind']!=='OBSERVED') continue;

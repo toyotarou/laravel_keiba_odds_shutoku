@@ -44,6 +44,11 @@ class RepairKeibaStartTime extends Command
 
     public function handle()
     {
+        // 日付を指定したとき（手で動かすとき）は止めない
+        if ((string) ($this->option('date') ?? '') === '') {
+            // @ANCHOR-20261214-NO-RACE-DAY-SKIP  今日は開催が無いと確かめられた日は、何もせずに終わる（平日の昼の負荷を減らす）
+            if (\App\Console\Commands\ImportKeibaSchedule::confirmedNoRaceToday()) { return 0; }
+        }
         // ─────────────────────────────────────────────────────────────────
         // 【ブロック 1】多重起動防止（ロックファイル）
         // ─────────────────────────────────────────────────────────────────

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>馬眼力 なるさんへの報告⑤（12/14）有料の試験の結果</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;max-width:480px;margin:0 auto;padding:14px;line-height:1.75;color:#222;font-size:15px;background:#fafafa}
+h1{font-size:19px;border-bottom:3px solid #2a6;padding-bottom:6px}
+h2{font-size:16px;background:#e8f5ee;padding:6px 10px;border-left:5px solid #2a6;margin-top:26px}
+h3{font-size:15px;margin:16px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;background:#fff}
+th,td{border:1px solid #ccc;padding:5px 6px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}
+.q{background:#fff8e1;border:1px solid #e0b84a;border-radius:8px;padding:10px 12px;margin:10px 0}
+.q b{color:#8a5a00}
+.note{font-size:13px;color:#555}
+ul{padding-left:20px;margin:6px 0}
+</style></head><body>
+<h1>馬眼力　なるさんへの報告⑤<br><span style="font-size:13px;font-weight:normal">2026年12月14日（月）　豊田　／　第6.2.1版の有料の試験（6レース）</span></h1>
+
+<p>いただいた回答（①A・②A・③B・④まずB・⑤A・⑥B）のとおり進めました。修正版48の本文のまま、12/13 の6レースを両AIへ送った結果です。お返事をいただきたい点は2つです（黄色い枠）。</p>
+
+<h2>1　試験のあらまし</h2>
+<ul>
+<li>本文：premium_1st_6.2.1.txt・premium_2nd_6.2.1.txt を1文字も変えずに使用（指紋の一致を確認）。AIの設定は今の本番と同じ。</li>
+<li>費用：合計 約0.58ドル（1st 0.45＋2nd 0.12。上限 1.50ドルの内）。訂正・復旧の送信は起きていません（6レースとも1回目だけ）。</li>
+<li>記録は試験用で、お客様の画面には出ていません。本番は第26稿のままです。</li>
+<li>なるさんの検査4つは「記録だけ」で動かしました。</li>
+</ul>
+
+<h2>2　レースごとの結果</h2>
+<table>
+<tr><th>レース</th><th>返事まで（1st／2nd）</th><th>公開</th><th>checkMerge</th><th>checkReply（1st／2nd）</th></tr>
+<tr><td>8頭（中京5R）</td><td>37秒／27秒</td><td>できた</td><td>OK</td><td>不合格／不合格</td></tr>
+<tr><td>13頭（中山8R）</td><td>44秒／136秒</td><td>できた ※</td><td>OK</td><td>不合格／不合格</td></tr>
+<tr><td>15頭（中山7R）</td><td>96秒／107秒</td><td>できた ※</td><td>OK</td><td>不合格／不合格</td></tr>
+<tr><td>16頭（中山1R）</td><td>52秒／72秒</td><td>できた ※</td><td>OK</td><td>不合格／不合格</td></tr>
+<tr><td>17頭（中京4R）</td><td>48秒／117秒</td><td>できた</td><td>OK</td><td>不合格／不合格</td></tr>
+<tr><td>18頭（中京8R）</td><td>103秒／72秒</td><td>できた</td><td>OK</td><td>不合格／不合格</td></tr>
+</table>
+<p class="note">※ 13・15・16頭は、最初は公開の判定で止まりました。こちらの組み込みの漏れでした（公開した記録を読み直す所に、古い人気帯の区切り 7〜10番人気＝B が残っていた）。直した後、保存してある同じ答えで判定し直して、公開できることを確かめました（追加の費用なし）。</p>
+
+<h3>①の記録（役ごと）</h3>
+<table>
+<tr><th>役</th><th>初回合格</th><th>訂正後合格</th><th>復旧後合格</th><th>最終不採用</th></tr>
+<tr><td>1st</td><td>0</td><td>0（訂正なし）</td><td>0（復旧なし）</td><td>6</td></tr>
+<tr><td>2nd</td><td>0</td><td>0（訂正なし）</td><td>0（復旧なし）</td><td>6</td></tr>
+</table>
+<p class="note">なるさんの checkReply を「止める」にした場合の数え方です。今回は記録だけなので、6レースとも、今のサーバーの検査（だめな馬・項目だけ外す）で公開まで進んでいます。</p>
+
+<h2>3　良かった点</h2>
+<ul>
+<li>凍結のときの検査（checkYellowInput・checkFrozenPair）は6レースとも OK。統合の検査（checkMerge）も6レースとも OK。</li>
+<li>17・18番人気は参考（REF）として、2nd が正しく書いていました（NOT_RANKED・非公開・REFERENCE_ONLY）。17頭・18頭のレースとも公開まで通りました。</li>
+<li>13頭以下でも黄色10％の比較が動きました（13頭：2nd が A帯 SWAP・B帯 KEEP）。</li>
+<li>2nd は、7項目の採点がよくそろっています（下の表）。2nd の SCORE の帯は、A帯 6レース中3・B帯 6レース中2・D帯 5レース中1。</li>
+</ul>
+
+<h2>4　1st は、原文のままでは良くなりませんでした（ご相談④の続き）</h2>
+<h3>7項目の採点の合格（AIが適格とした馬のうち、検査後に採点が残った頭数）</h3>
+<table>
+<tr><th>項目</th><th>1st A帯（12頭）</th><th>2nd A帯（36頭）</th></tr>
+<tr><td>H1</td><td>3</td><td>26</td></tr>
+<tr><td>H2</td><td>3</td><td>31</td></tr>
+<tr><td>H3</td><td>6</td><td>31</td></tr>
+<tr><td>H4</td><td>3</td><td>31</td></tr>
+<tr><td>H5</td><td><b>0</b></td><td>31</td></tr>
+<tr><td>V2</td><td><b>0</b></td><td>20</td></tr>
+<tr><td>V5</td><td><b>0</b></td><td>31</td></tr>
+</table>
+<ul>
+<li>1st が適格とした馬は、6レース合わせて A帯12頭・B帯1頭だけでした（2nd は A帯36頭・B帯32頭・D帯16頭）。</li>
+<li>1st の SCORE の帯は0（全部 EVIDENCE）。1st の黄色10％の比較は、今回も0件です。</li>
+<li>1st の順位表：非適格馬の混入が3つの表とも44件、適格馬の漏れが4件。2nd：selection_ranks の適格馬の漏れが12件。</li>
+<li>1st の答えそのものにも乱れがありました。16頭：選出できるレースなのに、最後の1枠の判定を3帯とも SELECTION_DISABLED と書き、公開候補を空にした。17頭：答えが短く（約13,000バイト。ほかは23,000〜34,000）、公開候補と yellow_reviews を書いていない。18頭：3帯とも YELLOW_UNAVAILABLE と書き、公開候補は1頭だけ。</li>
+<li>内訳：2nd は通ったのに 1st は通らなかった項目は、「AIが採点していない」と「検査で無効」が半々でした。</li>
+</ul>
+
+<div class="q"><b>ご相談⑦　1st の追記文での再試験</b><br>
+回答案の進め方（原文で改善しなければ、追記文で同じ入力を比べる）のとおり、次は 1st だけ、いただいた追記文を足して、同じ6レースの同じ凍結入力で送り直します。<br>
+費用の目安：1st だけ6レースで 約0.5ドル。原本は残し、別の試験として記録します（本文の指紋も別）。<br><br>
+<b>A</b>：実施してよい<br>
+<b>B</b>：追記文は見送り、1st の設定の変更（考える時間を入れる、など）を先に試す<br>
+<b>C</b>：どちらも試す（合計 約1ドル）</div>
+
+<h2>5　checkReply が通らない理由</h2>
+<h3>(1) こちらの入力と、検査の「言葉」の違い（直しました）</h3>
+<table>
+<tr><th>もの</th><th>こちらの入力</th><th>Bands621.php が知っている言葉</th></tr>
+<tr><td>実測の資料の種類（source_kind）</td><td>OBSERVED</td><td>RAW</td></tr>
+<tr><td>隣り合う2頭の比（field）</td><td>fixed_gap_win_ratio・fixed_gap_place_ratio</td><td>W・P</td></tr>
+</table>
+<ul>
+<li>OBSERVED のままだと、checkMarketComparison が実測の単勝・複勝を数えません。2nd が「21分前と6分前の単勝」を正しく挙げていても、6レースとも BANDS621_MARKET_COMPARISON になっていました。</li>
+<li>入力の検査（checkFrozenPair・checkYellowInput）は、知らない言葉を独自の項目として通すので、通っていました。</li>
+<li>対応：検査に渡す写しだけ、言葉を読み替えるようにしました（凍結した入力・指紋は変えていません）。読み替えても入力の検査は通ります。</li>
+</ul>
+<h3>(2) 言葉をそろえた後の結果（6レース）</h3>
+<table>
+<tr><th>役</th><th>止まった理由＝レース数</th></tr>
+<tr><td>1st</td><td>SCORE_SUMMARY 2／SUPPORT 2／FAMILY_SCORE_H1 1／VALIDATION_ISSUES 1</td></tr>
+<tr><td>2nd</td><td>GAP_SUPPORT 4／SOURCE_SCOPE 1／SCORE_SUMMARY 1</td></tr>
+</table>
+<ul>
+<li>2nd の GAP_SUPPORT の中身：断層の根拠（family=gap）に、2頭の比（W・P）だけを挙げ、本人の6分前の単勝・複勝を挙げていません。W・P とも2未満の「支持なし」の説明として根拠の欄に書いている例でした。</li>
+<li>checkReply は最初の食い違いで答え全体を止めるので、今の 1st・2nd の書き方では、通る答えがありません。「止める」にすると、予想が1つも出なくなります。</li>
+</ul>
+<div class="q"><b>ご相談⑧　checkReply の使い方</b><br>
+<b>A</b>（こちらの案）：当面は「記録だけ」にして、止まった理由の内訳を毎週お渡しする。公開は、今のサーバーの検査（だめな馬・項目だけを外して、残りを使う）で続ける。理由が減ってきたら「止める」を検討する。<br>
+<b>B</b>：checkReply を、馬ごと・項目ごとに外せる形に作り直していただく（答え全体を止めない）。<br>
+<b>C</b>：そのまま「止める」にする（今の結果では予想が出ません）。<br><br>
+あわせて、上の2つの言葉（RAW・W／P）のほかに、Bands621.php が想定している項目名・種類の一覧をいただけると、こちらの入力と突き合わせできます。こちらの入力にある言葉は次のとおりです：win_odds・place_min・place_max（HORSE・OBSERVED・odds）／fixed_gap_win_ratio・fixed_gap_place_ratio（PAIR・DERIVED・ratio）／odds_gap_pct_21_6（HORSE・DERIVED・percent）／similar_top3_rate・similar_top5_rate・similar_sample_count・similar_top3_finishes・similar_top5_finishes ほか（COHORT・DERIVED）。</div>
+
+<h2>6　返事までの時間（本番切り替えの判断材料）</h2>
+<ul>
+<li>今の本番（第26稿）：1st・2nd とも平均 約50秒、最長 約110秒。</li>
+<li>今回（第6.2.1版・6レース）：1st 37〜103秒、2nd 27〜136秒。6レース中3レースで、遅い方が 107〜136秒でした。</li>
+<li>本文が少し長くなった分（指示文 1st 約50,600・2nd 約48,900バイト）と、答えが長くなった分が効いている見込みです。6レースでは決められませんが、発走3分前までの公開が今より減るおそれがあります。</li>
+</ul>
+
+<h2>7　そのほかの対応（回答案の追加の確認）</h2>
+<ul>
+<li>③B：復旧の設定を18欄にしました。足りなかったのは rank_reason・evidence_rank_reason・explanation の3つで、余分な欄はありません。補足：今の本番では、訂正も復旧も起きていません（12/5〜12/13 の4日間、送信は全部1回目だけ）。</li>
+<li>checkMerge の引数：(runners, 出走している馬番, 統合の結果, allocation_mode) で呼んでいます。「すべて requireFull=true」は、checkMerge 以外の4つのことでした。</li>
+<li>003 の表記違い（項目名の空白・大文字、単位「回」）：本番の入力はサーバーが決まった名前で作っていて、12/12・12/13 の72レースに「回」「件」は0件、母数の単位は count です。</li>
+<li>12/13 の210頭と211頭：中山2R の7番（発走前に取消）。初回の公開は7頭 [9,10,13,7,11,6,14]、取消後の再公開は6頭。週報②は最後の公開、報告④の道具は凍結時点の出走馬で組み直すので7番を含みます。</li>
+<li>12/12 の差は −400円（20,500円に対して）：中山2R で10番（3着・550円）が外れ2番（6着）が入る＝−550円、中京4R で16番（6着）が外れ7番（1着・150円）が入る＝＋150円。ほかの3レース（中京1R・中京10R・中山3R）は、外した馬も入れた馬も複勝なし。</li>
+<li>理由表の 1st 68・2nd 67レース：読めなかった答えは 2nd の4件（12/12 中京11R・中山5R、12/13 阪神10R・中山11R）。残り（1st 4・2nd 1）は、読めたが統合に使われなかったもので、内訳は次の報告で出します。</li>
+<li>12/13 の 2nd A帯 195頭と194頭：同じ204頭です。検査後の行が無い1頭を、H1・V2 では「資料なし」に、ほかの項目では「行なし」に数えていました（数え方の順番）。</li>
+<li>過去データの保管：入れました。土曜 5:50 に消す前に、レース・オッズ・取得時刻・出走馬・成績・開催日程・中央値を保管用の表へ写し、件数を確かめます。確かめられなければ消去を止めます。12/12・12/13 の分は、今日のうちに保管しました（レース72・オッズ8,766・出走馬974・成績967 ほか、件数一致）。</li>
+<li>公開の遅れ：巡回1周ごとの時間の記録を入れました。12/19・12/20 の記録で、初回公開と再公開を分け、発走3分前までに公開できた件数と一緒に報告します。</li>
+</ul>
+
+<h2>8　12/19 の本番について（こちらの見立て）</h2>
+<ul>
+<li>仕組みの面（凍結・送信・統合・公開・参考の17・18番人気・13頭以下の比較）は、第6.2.1版で動くことを確かめました。</li>
+<li>気がかりは2つです。①1st が原文のままでは良くならず、答えの乱れも出ている ②返事までの時間が長くなっている。</li>
+<li>12/17（木）に、追記文の再試験の結果と合わせてご相談します。</li>
+</ul>
+</body></html>

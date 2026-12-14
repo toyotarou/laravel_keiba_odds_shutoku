@@ -184,8 +184,14 @@ final class BaganrikiSendConfig
      *
      * @return array ['allow'=>bool,'reason'=>string,'policy'=>string]
      */
+    /** @ANCHOR-20261214-CORRECTION-MOCK  模擬の試験用：訂正の方針の上書き（既定 null＝.env のまま）。コンソールの模擬の試験だけが入れる */
+    public static ?string $trialFixPolicy = null;
+
     public static function correctionPolicy(): string
     {
+        // @ANCHOR-20261214-CORRECTION-MOCK
+        if (self::$trialFixPolicy !== null && function_exists('app') && app()->runningInConsole()
+            && in_array(self::$trialFixPolicy, ['missing', 'contract', 'never'], true)) { return self::$trialFixPolicy; }
         $v = strtolower(trim((string) env('BAGANRIKI_PREDICTION_FIX_POLICY', 'contract')));
         return in_array($v, ['missing', 'contract', 'never'], true) ? $v : 'contract';
     }

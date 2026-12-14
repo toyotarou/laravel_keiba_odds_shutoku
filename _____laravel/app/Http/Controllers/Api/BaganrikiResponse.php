@@ -298,7 +298,9 @@ final class BaganrikiResponse
             }
             // 2. 非適格馬の順位欄
             $elig = $h['eligibility'] ?? null;
-            if (is_string($elig) && $elig !== 'ELIGIBLE' && ($h['rank_basis'] ?? null) !== 'NOT_RANKED') {
+            // if (is_string($elig) && $elig !== 'ELIGIBLE' && ($h['rank_basis'] ?? null) !== 'NOT_RANKED') {   // 旧（〜20261214）
+            // @ANCHOR-20261214-BANDS621  参考（REF）の馬も、順位の扱いは NOT_RANKED
+            if (is_string($elig) && ($elig !== 'ELIGIBLE' || ($h['band'] ?? null) === BaganrikiCandidateSelection::BAND_REFERENCE) && ($h['rank_basis'] ?? null) !== 'NOT_RANKED') {
                 $note($where, 'rank_basis', $h['rank_basis'] ?? null, 'NOT_RANKED');
                 $h['rank_basis'] = 'NOT_RANKED';
             }
@@ -315,8 +317,9 @@ final class BaganrikiResponse
                     $h['nonselect_reason'] = null;
                 } elseif ($flag === false && !is_array($h['nonselect_reason'] ?? null)) {
                     $code = (($res['selection_enabled'] ?? null) !== true) ? 'SELECTION_DISABLED'
+                          : ((($h['band'] ?? null) === BaganrikiCandidateSelection::BAND_REFERENCE) ? 'REFERENCE_ONLY'   // @ANCHOR-20261214-BANDS621
                           : (($elig === 'ELIGIBLE') ? 'BAND_QUOTA'
-                          : (($elig === 'UNVERIFIED') ? 'UNVERIFIED' : 'NO_EVIDENCE'));
+                          : (($elig === 'UNVERIFIED') ? 'UNVERIFIED' : 'NO_EVIDENCE')));
                     $nsr = ['code' => $code, 'reason' => '公開リストに入っていないため（サーバが付け直した印）'];
                     $note($where, 'nonselect_reason', $h['nonselect_reason'] ?? null, $nsr);
                     $h['nonselect_reason'] = $nsr;

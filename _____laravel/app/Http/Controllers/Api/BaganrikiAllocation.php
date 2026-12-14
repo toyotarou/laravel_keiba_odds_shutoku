@@ -62,7 +62,8 @@ final class BaganrikiAllocation
      *   旧実装は quota=null でした。A帯の実在頭数が C なので意味は同じですが、
      *   表に合わせて値を返します。
      */
-    public static function v04Allocation(int $N, array $classification): array
+    // public static function v04Allocation(int $N, array $classification): array   // 旧（〜20261214）
+    public static function v04Allocation(int $N, array $classification, mixed $version = null): array
     {
         $cap  = self::v04TargetCount($N);
         $mode = $classification['allocation_mode'] ?? null;
@@ -108,7 +109,8 @@ final class BaganrikiAllocation
         $qBase = ['A' => $q[0], 'B' => $q[1], 'D' => $q[2]];
 
         // ② 構造調整（実在しない帯の枠を移す）
-        [$q, $moves] = self::v04StructuralAdjust($N, $q);
+        // [$q, $moves] = self::v04StructuralAdjust($N, $q);   // 旧（〜20261214）
+        [$q, $moves] = self::v04StructuralAdjust($N, $q, $version);   // @ANCHOR-20261214-BANDS621
 
         // ③ 2nd の配分
         $q2 = self::v04SecondQuota($N, $q);
@@ -127,8 +129,16 @@ final class BaganrikiAllocation
     /**
      * @ANCHOR-20261020-PREDICTION-ALLOC  帯ごとの実在頭数（A=1〜6人気／B=7〜10／D=11以下）
      */
-    public static function v04BandCapacity(int $N): array
+    // public static function v04BandCapacity(int $N): array
+    // {
+    //     return [max(0, min(6, $N)), max(0, min(10, $N) - 6), max(0, $N - 10)];
+    // }   // 旧（〜20261214）
+    /** @ANCHOR-20261214-BANDS621  第6.2.1版は A＝1〜6／B＝7〜12／D＝13〜16（17・18番人気は参考で、どの帯の頭数にも数えない）。$version を渡さなければ今までの区切り */
+    public static function v04BandCapacity(int $N, mixed $version = null): array
     {
+        if (BaganrikiCandidateSelection::bands621($version)) {
+            return [max(0, min(6, $N)), max(0, min(12, $N) - 6), max(0, min(16, $N) - 12)];
+        }
         return [max(0, min(6, $N)), max(0, min(10, $N) - 6), max(0, $N - 10)];
     }
 
@@ -139,9 +149,11 @@ final class BaganrikiAllocation
      *
      * @return array [調整後の[A,B,D], 移動の記録]
      */
-    public static function v04StructuralAdjust(int $N, array $q): array
+    // public static function v04StructuralAdjust(int $N, array $q): array   // 旧（〜20261214）
+    public static function v04StructuralAdjust(int $N, array $q, mixed $version = null): array
     {
-        $cap   = self::v04BandCapacity($N);
+        // $cap   = self::v04BandCapacity($N);   // 旧（〜20261214）
+        $cap   = self::v04BandCapacity($N, $version);   // @ANCHOR-20261214-BANDS621
         $idx   = ['A' => 0, 'B' => 1, 'D' => 2];
         $moves = [];
         foreach ([['D', ['B', 'A']], ['B', ['D', 'A']], ['A', ['B', 'D']]] as $pair) {
@@ -183,8 +195,21 @@ final class BaganrikiAllocation
     }
 
     /** @ANCHOR-20261013-V04-CORE  6分前人気 → 帯（A=1〜6／B=7〜10／D=11以下） */
-    public static function v04Band(int $pop): string
+    // public static function v04Band(int $pop): string
+    // {
+    //     if ($pop >= 1 && $pop <= 6)  return 'A';
+    //     if ($pop >= 7 && $pop <= 10) return 'B';
+    //     return 'D';
+    // }   // 旧（〜20261214）
+    /** @ANCHOR-20261214-BANDS621  第6.2.1版は A＝1〜6／B＝7〜12／D＝13〜16／参考（REF）＝17以下。$version を渡さなければ今までの区切り */
+    public static function v04Band(int $pop, mixed $version = null): string
     {
+        if (BaganrikiCandidateSelection::bands621($version)) {
+            if ($pop >= 1 && $pop <= 6)   return 'A';
+            if ($pop >= 7 && $pop <= 12)  return 'B';
+            if ($pop >= 13 && $pop <= 16) return 'D';
+            return BaganrikiCandidateSelection::BAND_REFERENCE;
+        }
         if ($pop >= 1 && $pop <= 6)  return 'A';
         if ($pop >= 7 && $pop <= 10) return 'B';
         return 'D';

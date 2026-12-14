@@ -21,19 +21,23 @@ final class BaganrikiCandidateSelection
      *   ・11/27 までに凍結したレースは上の VERSION（E3・E5、10項目100点）のままで、今までどおり検査・再現する。
      *     どちらの版で扱うかは、その凍結入力の prompt_version で決まる（下の useVersion）。
      */
-    public const VERSION_E5='baganriki-v041-r12-2-w2-e5-r15-score8-e5-r5-20261125';
-    public const SCHEMA_E5='baganriki-v041-r12-2-w2-e5-r15-score8-e5-r5';
-    public const SCHEMAS=[self::VERSION=>self::SCHEMA,self::VERSION_E5=>self::SCHEMA_E5];
+    // public const VERSION_E5='baganriki-v041-r12-2-w2-e5-r15-score8-e5-r5-20261125';   // 旧（〜20261214）名前だけ変えた（@ANCHOR-20261214-RENAME-CONSTANTS）
+    public const VERSION_EIGHT_ITEMS_TOP5_SWAP='baganriki-v041-r12-2-w2-e5-r15-score8-e5-r5-20261125';
+    // public const SCHEMA_E5='baganriki-v041-r12-2-w2-e5-r15-score8-e5-r5';   // 旧（〜20261214）名前だけ変えた（@ANCHOR-20261214-RENAME-CONSTANTS）
+    public const SCHEMA_EIGHT_ITEMS_TOP5_SWAP='baganriki-v041-r12-2-w2-e5-r15-score8-e5-r5';
+    public const SCHEMAS=[self::VERSION=>self::SCHEMA,self::VERSION_EIGHT_ITEMS_TOP5_SWAP=>self::SCHEMA_EIGHT_ITEMS_TOP5_SWAP];
     /**
      * @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿（プレミア 黄色期待値数・強化版。7項目86点・最後の1枠は基礎90％＋黄色10％）
      *   ・E5・旧馬眼力指数・補正OPI を使わない。採点は7項目（V1 を外し、H1=26・H2=17・H4=11 に振り替え）。
      *   ・枠の境目は yellow_expected_v2（BaganrikiYellowRouted）の順位で比べる。14〜18頭のA帯は強化スコア（画面での呼び名は馬眼力指数）。
-     *   ・【まだ作りかけ】SCORE7_YELLOW_READY が false のあいだは、版の一覧（schemas()）に入らない。
+     *   ・【まだ作りかけ】SEVEN_ITEMS_YELLOW_ENABLED が false のあいだは、版の一覧（schemas()）に入らない。
      *     contract.json やレースの凍結入力にこの版の名前が書かれても「知らない版」として今までどおり弾かれるので、本番では動かない。
      *     入力・検査・統合・公開の読み出しがそろい、受け入れ試験が通ってから true にする。
      */
-    public const VERSION_SCORE7_YELLOW='baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24';
-    public const SCHEMA_SCORE7_YELLOW='baganriki-v041-r12-2-w2-score7-yellow-v2';
+    // public const VERSION_SCORE7_YELLOW='baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24';   // 旧（〜20261214）名前だけ変えた（@ANCHOR-20261214-RENAME-CONSTANTS）
+    public const VERSION_SEVEN_ITEMS_YELLOW_BOUNDARY='baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24';
+    // public const SCHEMA_SCORE7_YELLOW='baganriki-v041-r12-2-w2-score7-yellow-v2';   // 旧（〜20261214）名前だけ変えた（@ANCHOR-20261214-RENAME-CONSTANTS）
+    public const SCHEMA_SEVEN_ITEMS_YELLOW_BOUNDARY='baganriki-v041-r12-2-w2-score7-yellow-v2';
     // public const TEXT_REVISION_SCORE7_YELLOW='SCORE7_YELLOW_V2_20261201_24';   // 旧（〜12/7 午前）
     // @ANCHOR-20261207-R24-TEXT-25  1st の本文に「採点の書き方」1段落を足した版（2nd は同じ）。_24 は過去の本文版として残す
     // public const TEXT_REVISION_SCORE7_YELLOW='SCORE7_YELLOW_V2_20261207_25';   // 12/7 午前の版
@@ -41,24 +45,54 @@ final class BaganrikiCandidateSelection
     public const TEXT_REVISION_SCORE7_YELLOW='SCORE7_YELLOW_V2_20261207_26';
     /** 第24稿の本文版の一覧（本文の中に送信形式の付録を持っている版） */
     // public const TEXT_REVISIONS_SCORE7_YELLOW=['SCORE7_YELLOW_V2_20261201_24','SCORE7_YELLOW_V2_20261207_25'];   // 12/7 午前の版
-    public const TEXT_REVISIONS_SCORE7_YELLOW=['SCORE7_YELLOW_V2_20261201_24','SCORE7_YELLOW_V2_20261207_25','SCORE7_YELLOW_V2_20261207_26'];
+    // public const TEXT_REVISIONS_SCORE7_YELLOW=['SCORE7_YELLOW_V2_20261201_24','SCORE7_YELLOW_V2_20261207_25','SCORE7_YELLOW_V2_20261207_26'];   // 旧（〜20261214）
+    // @ANCHOR-20261214-BANDS621  第6.2.1版の本文も、第24稿が土台で送信形式の付録を内蔵している
+    public const TEXT_REVISIONS_SCORE7_YELLOW=['SCORE7_YELLOW_V2_20261201_24','SCORE7_YELLOW_V2_20261207_25','SCORE7_YELLOW_V2_20261207_26','SCORE7_YELLOW_BANDS621_20261213'];
     public const SCORE_CAPS_SCORE7_YELLOW=['H1'=>26,'H2'=>17,'H3'=>12,'H4'=>11,'H5'=>6,'V2'=>10,'V5'=>4];
-    // public const SCORE7_YELLOW_READY=false;
+    // public const SEVEN_ITEMS_YELLOW_ENABLED=false;
     // 20261207 先に true にする。true でも contract.json が今の版のあいだは第24稿は動かない（木曜の切り替えを contract.json だけにするため）
-    public const SCORE7_YELLOW_READY=true;
+    // public const SCORE7_YELLOW_READY=true;   // 旧（〜20261214）名前だけ変えた（@ANCHOR-20261214-RENAME-CONSTANTS）
+    public const SEVEN_ITEMS_YELLOW_ENABLED=true;
+    /**
+     * @ANCHOR-20261214-BANDS621  通常プレミア 第6.2.1版（新しい人気帯と全頭計算。なるさん 12/13・修正版48）
+     *   ・人気帯：A＝1〜6・B＝7〜12・D＝13〜16番人気。17・18番人気は参考（REF）で、選出・補充・枠・順位表に入れない。
+     *   ・強化黄色は全頭数・全帯で同じ式（CAL_3IN_ALL_V6）。13頭以下も最後の1枠を比べる。
+     *   ・7項目86点・基礎90％＋帯内順位10％・配分表・統合の決まりは第24稿（第26稿の本文）と同じ。なので scoreYellow() はこの版でも true。
+     *   ・【作りかけ】BANDS621_READY が false のあいだは版の一覧（schemas()）に入らないので、本番では動かない（第24稿のときと同じやり方）。
+     */
+    public const VERSION_BANDS621='baganriki-v041-r12-2-w2-score7-yellow-v2-bands621-20261213';
+    public const SCHEMA_BANDS621='baganriki-v041-r12-2-w2-score7-yellow-v2-bands621';
+    public const TEXT_REVISION_BANDS621='SCORE7_YELLOW_BANDS621_20261213';
+    // public const BANDS621_READY=false;   // 旧（〜20261214）準備中
+    public const BANDS621_READY=true;   // @ANCHOR-20261214-BANDS621-GO  12/14 豊田さん「入れていい」。第6.2.1版を本番で使えるようにする（設定ファイルを to621 に写すと切り替わる）
+    /** 参考区分（17・18番人気）の名前。BANDS（A・B・D）には入れない */
+    public const BAND_REFERENCE='REF';
+    /** 第6.2.1版（新しい人気帯）の版か */
+    public static function bands621(mixed $version):bool { return $version===self::VERSION_BANDS621 && isset(self::schemas()[$version]); }
+
     /** 試験のときだけ true にして、作りかけの版を通す（本番は null のまま） */
     public static ?bool $allowUnfinishedVersions=null;
     /** E5専用版（8項目）の満点。contract.json が次の版に替わったあとも、E5専用版で凍結したレースを検査・再現できるように残す */
-    public const SCORE_CAPS_E5=['H1'=>18,'H2'=>15,'H3'=>12,'H4'=>9,'H5'=>6,'V1'=>12,'V2'=>10,'V5'=>4];
+    // public const SCORE_CAPS_E5=['H1'=>18,'H2'=>15,'H3'=>12,'H4'=>9,'H5'=>6,'V1'=>12,'V2'=>10,'V5'=>4];   // 旧（〜20261214）名前だけ変えた（@ANCHOR-20261214-RENAME-CONSTANTS）
+    public const SCORE_CAPS_EIGHT_ITEMS=['H1'=>18,'H2'=>15,'H3'=>12,'H4'=>9,'H5'=>6,'V1'=>12,'V2'=>10,'V5'=>4];
     /** いま扱える版の一覧（版の名前 → 回答の形の名前） */
     public static function schemas():array
     {
-        return (self::SCORE7_YELLOW_READY || self::$allowUnfinishedVersions===true)
-            ? self::SCHEMAS+[self::VERSION_SCORE7_YELLOW=>self::SCHEMA_SCORE7_YELLOW]
-            : self::SCHEMAS;
+        // return (self::SEVEN_ITEMS_YELLOW_ENABLED || self::$allowUnfinishedVersions===true)
+        //     ? self::SCHEMAS+[self::VERSION_SEVEN_ITEMS_YELLOW_BOUNDARY=>self::SCHEMA_SEVEN_ITEMS_YELLOW_BOUNDARY]
+        //     : self::SCHEMAS;   // 旧（〜20261214）
+        $list=self::SCHEMAS;
+        if (self::SEVEN_ITEMS_YELLOW_ENABLED || self::$allowUnfinishedVersions===true) $list+=[self::VERSION_SEVEN_ITEMS_YELLOW_BOUNDARY=>self::SCHEMA_SEVEN_ITEMS_YELLOW_BOUNDARY];
+        if (self::BANDS621_READY || self::$allowUnfinishedVersions===true) $list+=[self::VERSION_BANDS621=>self::SCHEMA_BANDS621];   // @ANCHOR-20261214-BANDS621
+        return $list;
     }
     /** 第24稿（7項目・黄色）の版か */
-    public static function scoreYellow(mixed $version):bool { return $version===self::VERSION_SCORE7_YELLOW && isset(self::schemas()[$version]); }
+    /** @ANCHOR-20261214-YELLOW-ZERO-TEST  試験用：true のあいだは黄色10％の SWAP を数えるだけで入れ替えない（黄色0％との比較用）。本番は常に false */
+    public static bool $yellowSwapOffForTest=false;
+
+    // public static function scoreYellow(mixed $version):bool { return $version===self::VERSION_SEVEN_ITEMS_YELLOW_BOUNDARY && isset(self::schemas()[$version]); }   // 旧（〜20261214）
+    // @ANCHOR-20261214-BANDS621  第6.2.1版も、7項目・黄色の版の仲間（採点・境目の比べ方・項目の名前が同じ）
+    public static function scoreYellow(mixed $version):bool { return in_array($version,[self::VERSION_SEVEN_ITEMS_YELLOW_BOUNDARY,self::VERSION_BANDS621],true) && isset(self::schemas()[$version]); }
     /** 凍結入力の中で、枠の境目に使う資料を入れる項目の名前（第24稿は yellow_expected_v2、それより前は expected_v01）。圧縮せずにそのまま送る項目 */
     public static function packetKey(mixed $version):string
     {
@@ -70,7 +104,8 @@ final class BaganrikiCandidateSelection
         return self::scoreYellow($version??self::contextVersion()) ? 'yellow_reviews' : 'expected_reviews';
     }
     /** E3・E5版（10項目）の満点。contract.json の score_caps は、いま本番の版（8項目）のものになったので、旧版の分はここに残す */
-    public const SCORE_CAPS_E35=['H1'=>18,'H2'=>15,'H3'=>12,'H4'=>9,'H5'=>6,'V1'=>12,'V2'=>10,'V3'=>8,'V4'=>6,'V5'=>4];
+    // public const SCORE_CAPS_E35=['H1'=>18,'H2'=>15,'H3'=>12,'H4'=>9,'H5'=>6,'V1'=>12,'V2'=>10,'V3'=>8,'V4'=>6,'V5'=>4];   // 旧（〜20261214）名前だけ変えた（@ANCHOR-20261214-RENAME-CONSTANTS）
+    public const SCORE_CAPS_TEN_ITEMS_WITH_TENDENCIES=['H1'=>18,'H2'=>15,'H3'=>12,'H4'=>9,'H5'=>6,'V1'=>12,'V2'=>10,'V3'=>8,'V4'=>6,'V5'=>4];
     /** いま扱っている凍結入力の版（1プロセスの中で、入力を確かめるたびに入れ直す） */
     private static ?string $contextVersion=null;
 
@@ -86,7 +121,8 @@ final class BaganrikiCandidateSelection
         // return self::isExpected($version) && self::SCHEMAS[$version]===$schema;   // 旧（〜12/6）
         return self::isExpected($version) && self::schemas()[$version]===$schema;
     }
-    public static function e5Only(mixed $version):bool { return $version===self::VERSION_E5; }
+    // public static function e5Only(mixed $version):bool { return $version===self::VERSION_EIGHT_ITEMS_TOP5_SWAP; }   // 旧（〜20261214）名前だけ変えた（@ANCHOR-20261214-RENAME-CONSTANTS）
+    public static function isEightItemsTop5Swap(mixed $version):bool { return $version===self::VERSION_EIGHT_ITEMS_TOP5_SWAP; }
     /** これから扱う凍結入力の版を覚える（満点・回答の形・境目の比べ方を、その版のものにするため） */
     public static function useVersion(mixed $version):void
     {
@@ -100,11 +136,23 @@ final class BaganrikiCandidateSelection
     /** 枠の境目の決まりの名前（凍結入力の expected_v01.policy_id） */
     public static function boundaryPolicy(mixed $version):string
     {
-        return self::e5Only($version) ? BaganrikiExpectedPacket::POLICY_E5 : BaganrikiExpectedPacket::POLICY;
+        return self::isEightItemsTop5Swap($version) ? BaganrikiExpectedPacket::POLICY_TOP5_TENDENCY_BOUNDARY : BaganrikiExpectedPacket::POLICY;
     }
     public const BANDS=['A','B','D'];
     /** 直前の submittedPublication で、各AIの返事を使えなかった理由（公開できなかったときに理由へ書き足します） */
     public static array $lastRoleIssues=[];
+    /** @ANCHOR-20261214-BANDS621  第6.2.1版だけ：なるさんの検査（Bands621）の結果。'merge'・'recovery_1st'・'recovery_2nd' => 'OK' か理由。$bands621ChecksEnforce=false のあいだは記録だけ */
+    public static array $lastBands621Checks=[];
+    public static bool $bands621ChecksEnforce=false;
+    private static function bands621Record(string $key, callable $check): void
+    {
+        try { $check(); self::$lastBands621Checks[$key]='OK'; }
+        catch (\Throwable $e) {
+            self::$lastBands621Checks[$key]=mb_substr($e->getMessage(),0,300);
+            try { \Log::warning('BANDS621 check '.$key.' '.self::$lastBands621Checks[$key]); } catch (\Throwable $ignored) {}
+            if (self::$bands621ChecksEnforce) throw new \InvalidArgumentException(strtok(self::$lastBands621Checks[$key],' :：') ?: 'BANDS621_CHECK');
+        }
+    }
     public const REASONS=['SELECTION_DISABLED','NO_BOUNDARY','TIER_MISMATCH','E_UNAVAILABLE','BASIS_MISMATCH','KEEP','SWAP'];
 
     private static function need(bool $ok, string $message): void
@@ -142,7 +190,9 @@ final class BaganrikiCandidateSelection
             $n = $h['horse_no']; $rank = $h['win_rank'];
             self::need(is_int($n) && $n >= 1 && $n <= 18 && !isset($bands[$n]) &&
                 is_int($rank) && $rank >= 1 && $rank <= $in['N'] && !isset($ranks[$rank]) &&
-                $h['band'] === ($rank <= 6 ? 'A' : ($rank <= 10 ? 'B' : 'D')), 'EXPECTED_BASE_ROSTER');
+                // $h['band'] === ($rank <= 6 ? 'A' : ($rank <= 10 ? 'B' : 'D')), 'EXPECTED_BASE_ROSTER');   // 旧（〜20261214）
+                // @ANCHOR-20261214-BANDS621  帯の区切りは凍結入力の版で決める（第6.2.1版は A＝1〜6・B＝7〜12・D＝13〜16・REF＝17〜18）
+                $h['band'] === BaganrikiAllocation::v04Band($rank, $in['prompt_version'] ?? null), 'EXPECTED_BASE_ROSTER');
             $bands[$n] = $h['band']; $ranks[$rank] = true;
         }
         self::need(count($bands) === $in['N'] && $in['N'] >= 1 && $in['N'] <= 18 &&
@@ -252,13 +302,13 @@ final class BaganrikiCandidateSelection
     /** @ANCHOR-20261125-E5-SCORE8  いま扱っている版の満点（E5専用版＝contract.json の8項目、E3・E5版＝10項目） */
     public static function scoreCaps():array
     {
-        // return self::e5Only(self::contextVersion()) ? self::contract()['score_caps'] : self::SCORE_CAPS_E35;   // 旧（〜12/6）
+        // return self::isEightItemsTop5Swap(self::contextVersion()) ? self::contract()['score_caps'] : self::SCORE_CAPS_TEN_ITEMS_WITH_TENDENCIES;   // 旧（〜12/6）
         // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿は7項目。E5専用版は、contract.json が E5専用版のあいだは今までどおりそこから読む
         $version=self::contextVersion();
         if (self::scoreYellow($version)) return self::SCORE_CAPS_SCORE7_YELLOW;
-        if (!self::e5Only($version)) return self::SCORE_CAPS_E35;
+        if (!self::isEightItemsTop5Swap($version)) return self::SCORE_CAPS_TEN_ITEMS_WITH_TENDENCIES;
         $contract=self::contract();
-        return self::e5Only($contract['prompt_version']??null) ? $contract['score_caps'] : self::SCORE_CAPS_E5;
+        return self::isEightItemsTop5Swap($contract['prompt_version']??null) ? $contract['score_caps'] : self::SCORE_CAPS_EIGHT_ITEMS;
     }
 
     /** Used on all model or recovered rows, including a horse that has no public rank. */
@@ -266,6 +316,8 @@ final class BaganrikiCandidateSelection
     {
         self::scoreKey($h);
         if ($h['eligibility']!=='ELIGIBLE') self::need($h['rank_basis']==='NOT_RANKED' && $h['evidence_rank_evidence_ids']===[],'EXPECTED_INELIGIBLE_RANK');
+        // @ANCHOR-20261214-BANDS621  参考（REF）の馬は、根拠があって ELIGIBLE でも順位に入れない（順位用の根拠IDも空）
+        if (($h['band']??null)===self::BAND_REFERENCE) self::need($h['rank_basis']==='NOT_RANKED' && $h['evidence_rank_evidence_ids']===[],'EXPECTED_REFERENCE_RANK');
     }
 
     /** A proof belongs to one horse, role and the verified adopted raw response. */
@@ -305,7 +357,7 @@ final class BaganrikiCandidateSelection
             self::need(in_array($status,['COMPARISON_READY','LOW_SUPPORT','BASELINE_ONLY','UNAVAILABLE_BASELINE','UNAVAILABLE_INPUT','OUT_OF_SCOPE'],true),'EXPECTED_SUPPORT_STATUS');
             // $values=['E3','E5','p0_3','p0_5','p3_raw','p5_raw'];   // 旧（〜11/25：どの版も6つ）
             // @ANCHOR-20261125-E5-ONLY-ROWS  E5専用版の行は5着以内用の3つだけ。3着以内用の3つ（E3・p3_raw・p0_3）は、あってはいけない
-            $fifthOnly=self::e5Only($in['prompt_version']??null);
+            $fifthOnly=self::isEightItemsTop5Swap($in['prompt_version']??null);
             $values=$fifthOnly?['E5','p0_5','p5_raw']:['E3','E5','p0_3','p0_5','p3_raw','p5_raw'];
             if ($fifthOnly) foreach (['E3','p3_raw','p0_3'] as $key) self::need(!array_key_exists($key,$row),'EXPECTED_E5_ONLY_ROW');
             if (in_array($status,['UNAVAILABLE_INPUT','OUT_OF_SCOPE','UNAVAILABLE_BASELINE'],true)) {
@@ -383,12 +435,20 @@ final class BaganrikiCandidateSelection
             if (!is_int($no) || !isset($rows[$no]) || isset($given[$no])) { $whole=false;break; }
             $given[$no]=$row;
         }
+        // @ANCHOR-20261214-BANDS621  第6.2.1版：参考（REF）の馬の行は UNAVAILABLE・rank_x2=null でなければならない。違えば、どの帯の話か決められないので全部の帯で使わない
+        $allHorses=self::bands621($in['prompt_version']??null);
+        if ($whole && $allHorses) foreach ($bandOf as $no=>$b) {
+            if ($b!==self::BAND_REFERENCE) continue;
+            $row=$given[$no];
+            if (count($row)!==4 || ($row['win_rank']??null)!==$rankOf[$no] || ($row['status']??null)!=='UNAVAILABLE' || !array_key_exists('rank_x2',$row) || $row['rank_x2']!==null) { $whole=false;break; }
+        }
         if (!$whole) return $rows;
         $recalcFailed=BaganrikiYellowInput::unusableFor($in['snapshot_hash']??null);   // 読み戻しのときの作り直しで合わなかった帯
         foreach (self::BANDS as $b) {
             $members=array_keys($bandOf,$b,true);$ok=true;$ready=[];
             if (in_array($b,$recalcFailed,true)) $ok=false;
-            $method=BaganrikiYellowRouted::methodFor(count($nos),$b);
+            // $method=BaganrikiYellowRouted::methodFor(count($nos),$b);   // 旧（〜20261214）
+            $method=$allHorses ? BaganrikiYellowRouted::METHOD_ALL : BaganrikiYellowRouted::methodFor(count($nos),$b);   // @ANCHOR-20261214-BANDS621
             if (($p['method_by_band'][$b]??null)!==$method) $ok=false;
             foreach ($members as $no) {
                 $row=$given[$no];
@@ -400,7 +460,8 @@ final class BaganrikiCandidateSelection
             $n=count($ready);
             if (($p['valid_counts'][$b]??null)!==$n) $ok=false;
             // 強化スコアのA帯は、全頭 READY か、全頭使えないかのどちらか
-            if ($method===BaganrikiYellowRouted::METHOD_CALIBRATED && $n!==0 && $n!==count($members)) $ok=false;
+            // if ($method===BaganrikiYellowRouted::METHOD_CALIBRATED && $n!==0 && $n!==count($members)) $ok=false;   // 旧（〜20261214）
+            if (in_array($method,[BaganrikiYellowRouted::METHOD_CALIBRATED,BaganrikiYellowRouted::METHOD_ALL],true) && $n!==0 && $n!==count($members)) $ok=false;
             // 同じ値で a〜b 位を占める馬は rank_x2＝a＋b。並べ直して、その形になっているかを確かめる
             if ($ok && $n>0) {
                 $sorted=array_values($ready);sort($sorted,SORT_NUMERIC);$at=0;
@@ -463,7 +524,8 @@ final class BaganrikiCandidateSelection
             self::need(is_int($n)&&isset($roster[$n])&&!isset($info[$n])&&$h['band']===$roster[$n],'EXPECTED_BASE_HORSE');
             if ($h['eligibility']==='ELIGIBLE') {
                 self::need(in_array($h['tier'],['A','B'],true),'EXPECTED_ELIGIBLE_TIER');
-                $eligible[$h['band']][$n]=$h;
+                // $eligible[$h['band']][$n]=$h;   // 旧（〜20261214）
+                if (in_array($h['band'],self::BANDS,true)) $eligible[$h['band']][$n]=$h;   // @ANCHOR-20261214-BANDS621  参考（REF）の馬は、根拠があっても選出用の適格馬に数えない
             }
             $info[$n]=$h;
         }
@@ -501,13 +563,17 @@ final class BaganrikiCandidateSelection
                 if ($ordered===null) $code='EVIDENCE_BASIS';
                 elseif (!$a['band_ok'] || !$c['band_ok'] || $a['status']!=='READY' || $c['status']!=='READY') $code='YELLOW_UNAVAILABLE';
                 else $code=BaganrikiYellowRouted::boundaryDecision($a['n'],$members[$i]['total_score'],$a['rank_x2'],$members[$j]['total_score'],$c['rank_x2']);
+                // if ($code==='SWAP') [$list[$q-1],$list[$q]]=[$j,$i];   // 旧（〜20261214）
+                // @ANCHOR-20261214-YELLOW-ZERO-TEST  試験用：黄色0％（判定は数えるが入れ替えない）と比べるため。本番は常に false
+                // if ($code==='SWAP' && !self::$yellowSwapOffForTest) [$list[$q-1],$list[$q]]=[$j,$i];   // 旧（12/14 朝：判定が SWAP のまま並びだけ戻すと、統合の照合 EXPECTED_MERGE_REVIEW で落ちた）
+                if ($code==='SWAP' && self::$yellowSwapOffForTest) $code='KEEP';   // 試験用：黄色0％＝入れ替えない＝KEEP として扱う
                 if ($code==='SWAP') [$list[$q-1],$list[$q]]=[$j,$i];
             }
             elseif ($a['status']!=='COMPARISON_READY'||$c['status']!=='COMPARISON_READY') $code='E_UNAVAILABLE';
             elseif ($a['basis']!==$c['basis']) $code='BASIS_MISMATCH';
             else {
                 // @ANCHOR-20261125-E5-SCORE8  E5専用版：全帯で、次点の E5 が上、かつ次点の p5_raw が次点自身の p0_5 より上（E3 は見ない）
-                $swap=self::e5Only(self::contextVersion())
+                $swap=self::isEightItemsTop5Swap(self::contextVersion())
                     ? ($c['E5']>$a['E5'] && $c['p5_raw']>$c['p0_5'])
                     : ($b==='A'
                         ? ($c['E5']>$a['E5'] && $c['E3']>=$a['E3'] && $c['p5_raw']>$c['p0_5'])
@@ -577,7 +643,8 @@ final class BaganrikiCandidateSelection
             $n=$h['horse_no'];$b=$roster[$n];
             if (isset($by[$n]) || ($h['band']??null)!==$b || !in_array($h['eligibility']??null,['ELIGIBLE','NO_EVIDENCE','UNVERIFIED'],true)) $held[$b]=true;
             $by[$n]=$h;
-            if (($h['eligibility']??null)==='ELIGIBLE') $members[$b][$n]=$h;
+            // if (($h['eligibility']??null)==='ELIGIBLE') $members[$b][$n]=$h;   // 旧（〜20261214）
+            if (($h['eligibility']??null)==='ELIGIBLE' && in_array($b,self::BANDS,true)) $members[$b][$n]=$h;   // @ANCHOR-20261214-BANDS621
         }
         $allRows=count($by)===count($roster);
         foreach ($roster as $n=>$b) if (!isset($by[$n])) $held[$b]=true;
@@ -626,9 +693,16 @@ final class BaganrikiCandidateSelection
         return !$missing;
     }
 
-    public static function nonselectCode(array $in,string $eligibility):string
+    // public static function nonselectCode(array $in,string $eligibility):string
+    // {
+    //     return !$in['selection_enabled']?'SELECTION_DISABLED':($eligibility==='ELIGIBLE'?'BAND_QUOTA':$eligibility);
+    // }   // 旧（〜20261214）
+    /** @ANCHOR-20261214-BANDS621  参考（REF）の馬の非選出理由は REFERENCE_ONLY（選出しない状態のときは SELECTION_DISABLED が先） */
+    public static function nonselectCode(array $in,string $eligibility,mixed $band=null):string
     {
-        return !$in['selection_enabled']?'SELECTION_DISABLED':($eligibility==='ELIGIBLE'?'BAND_QUOTA':$eligibility);
+        if (!$in['selection_enabled']) return 'SELECTION_DISABLED';
+        if ($band===self::BAND_REFERENCE) return 'REFERENCE_ONLY';
+        return $eligibility==='ELIGIBLE'?'BAND_QUOTA':$eligibility;
     }
 
     /** Call after ordinary 新方式 core validation; the return value is reusable by the merger. */
@@ -696,7 +770,7 @@ final class BaganrikiCandidateSelection
             self::need($h['public_candidate']===$flag && (($h['nonselect_reason']===null)===$flag),'EXPECTED_REPLY_FLAG');
             if (!$flag) {
                 $reason=$h['nonselect_reason'];
-                $code=self::nonselectCode($in,$h['eligibility']);
+                $code=self::nonselectCode($in,$h['eligibility'],$h['band']??null);   // @ANCHOR-20261214-BANDS621
                 self::need(($reason['code']??null)===$code && is_string($reason['reason']??null) && BaganrikiText::visible($reason['reason']),'EXPECTED_REPLY_NONSELECTION');
             }
         }
@@ -778,6 +852,11 @@ final class BaganrikiCandidateSelection
                     try {
                         self::need(count($attempt)===5 && is_string($attempt['recovery_json']??null) && is_string($attempt['recovery_hash']??null),'EXPECTED_RECOVERY_RECORD');
                         $result=BaganrikiRecovery::verify($attempt['input'],$attempt['recovery_json'],$attempt['recovery_hash'],$valid);
+                        // @ANCHOR-20261214-BANDS621  復旧の答えに、なるさんの検査（checkRecovery）をかける
+                        if (self::bands621($in['prompt_version']??null)) {
+                            $recoveryForCheck=json_decode($attempt['recovery_json'],true);
+                            self::bands621Record('recovery_'.$role,static function()use($in,$recoveryForCheck){ \App\Support\Baganriki\Bands621::checkRecovery(AiController::bands621CheckerView($in),(array)$recoveryForCheck,true); });
+                        }
                     }
                     catch (\InvalidArgumentException $recoveryError) {
                         $initial=$valid[0]??null;
@@ -830,6 +909,7 @@ final class BaganrikiCandidateSelection
     {
         $seed=null; $roles=[]; $proof=[]; $groups=[]; $issues=[]; $sources=[]; $fallback=[]; $notes=[]; $metrics=null;
         self::$lastRoleIssues=[]; $looked=[]; $issueAt=[]; $roleHorses=[];   // @ANCHOR-20261116-METRICS-SELECTION
+        self::$lastBands621Checks=[];   // @ANCHOR-20261214-BANDS621
         foreach (['1st','2nd'] as $role) {
             try {
                 $input=BaganrikiFrozenInput::forInspection($snapshot,$role);
@@ -855,7 +935,8 @@ final class BaganrikiCandidateSelection
                     }
                     $h=$horses[$n];
                     self::need($h['horse_no']===$n && $h['band']===$band,'EXPECTED_BASE_HORSE');
-                    if ($h['eligibility']==='ELIGIBLE') {
+                    // if ($h['eligibility']==='ELIGIBLE') {   // 旧（〜20261214）
+                    if ($h['eligibility']==='ELIGIBLE' && in_array($band,self::BANDS,true)) {   // @ANCHOR-20261214-BANDS621  参考（REF）の馬は選出・補充・一致加点の対象外
                         $eligible[$band][$n]=$h;
                         $counts[$n]=BaganrikiSourceEvidence::acceptedGroupCount($input['source_registry'],$h['evidence'],$cache);
                         self::need($counts[$n]>=1 && $counts[$n]<=5,'EXPECTED_MERGE_GROUPS');
@@ -865,6 +946,13 @@ final class BaganrikiCandidateSelection
                 // Rebuild a complete score order or a permitted fallback exactly as the recovery verifier does.
                 foreach (self::BANDS as $band) {
                     $scoreOrder=self::scoreOrder($eligible[$band]);
+                    // @ANCHOR-20261214-RANK-BASIS-REDECIDE  検査の後の採点で、帯の SCORE／EVIDENCE を決め直します（なる 12/11【1】【2】・第6.2.1版 第5節「各帯で全適格馬の採点状態を確認し、SCOREとEVIDENCEを再判定する」）
+                    //   H4 を認めると、AIが EVIDENCE と書いた帯でも全適格馬の7項目がそろうことがあり、そのままだと EXPECTED_BAND_RANK_BASIS で役ごと使えなくなっていました（12/14 の比較で 12/12 中山4R など）
+                    //   採点漏れの直しのスイッチ（BaganrikiScoreMaterials::$acceptDerivedSimilarForH4）が true のときだけ。false なら今までどおり
+                    if (BaganrikiScoreMaterials::$acceptDerivedSimilarForH4 && $eligible[$band]) {
+                        $basis=$scoreOrder!==null?'SCORE':'EVIDENCE';
+                        foreach (array_keys($eligible[$band]) as $n) { $horses[$n]['rank_basis']=$basis; $eligible[$band][$n]['rank_basis']=$basis; }
+                    }
                     if ($scoreOrder!==null) { $base[$band]=$scoreOrder; }
                     elseif (in_array($band,$rank['fallback']??[],true)) {
                         usort($base[$band],static fn($a,$b)=>($counts[$b]<=>$counts[$a]) ?: ($a<=>$b));
@@ -884,8 +972,8 @@ final class BaganrikiCandidateSelection
                 foreach ($rank['rank_notes']??[] as $note) $notes[]=$role.'：'.$note;
                 // @ANCHOR-20261125-SERVER-BOUNDARY-NOTE  E5専用版：枠の境目のサーバ判定を、公開の記録（rank_notes）に残す（なる 11/25：サーバ側の判定記録）
                 //   AIが返事に書いた判定（expected_reviews）は公開に使っていない。ここに残すのは、サーバが検査済みの順位から計算し直した判定
-                // if (self::e5Only($input['prompt_version']??null)) foreach (self::BANDS as $band) {   // 旧（〜12/6）
-                if (self::e5Only($input['prompt_version']??null) || self::scoreYellow($input['prompt_version']??null)) foreach (self::BANDS as $band) {
+                // if (self::isEightItemsTop5Swap($input['prompt_version']??null)) foreach (self::BANDS as $band) {   // 旧（〜12/6）
+                if (self::isEightItemsTop5Swap($input['prompt_version']??null) || self::scoreYellow($input['prompt_version']??null)) foreach (self::BANDS as $band) {
                     $serverReview=$projected['expected_reviews'][$band];
                     $notes[]=$role.'：'.$band.'帯の枠の境目のサーバ判定 '.$serverReview['decision']
                         .($serverReview['incumbent']===null?'':'（枠内最後 '.$serverReview['incumbent'].'番・次点 '.$serverReview['challenger'].'番）');
@@ -899,6 +987,11 @@ final class BaganrikiCandidateSelection
         $roster=self::frozenBands($seed);
         $quota=self::structuralQuota($seed['allocation_mode'],array_intersect_key($roster,array_flip($active)));
         $detail=[]; $selection=self::mergeChecked($seed,$roles,$quota,$active,$proof,$groups,$detail);
+        // @ANCHOR-20261214-BANDS621  統合の結果に、なるさんの検査（checkMerge）をかける
+        if (self::bands621($seed['prompt_version']??null)) {
+            $mergedForCheck=$selection; $activeForCheck=array_values(array_map('intval',$active));
+            self::bands621Record('merge',static function()use($seed,$activeForCheck,$mergedForCheck){ \App\Support\Baganriki\Bands621::checkMerge($seed['runners'],$activeForCheck,$mergedForCheck,$seed['allocation_mode']??null); });
+        }
         // @ANCHOR-20261116-METRICS-SELECTION  3指標による最終配分の補正（凍結入力の本文版が _06 のときだけ。凍結時に決まる）
         $metricsSelection=null;
         if (BaganrikiMetricsSelection::enabled($seed)) {

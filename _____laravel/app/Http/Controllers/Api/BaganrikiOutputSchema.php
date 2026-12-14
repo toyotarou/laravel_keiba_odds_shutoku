@@ -114,11 +114,15 @@ final class BaganrikiOutputSchema
         if (!in_array($kind,['input','output','recovery'],true)) throw new \InvalidArgumentException('EXPECTED_SCHEMA_KIND');
         // return $schemas[$kind]??=json_decode(file_get_contents(BaganrikiExpectedFiles::path("schemas/{$kind}_schema.json")),true,512,JSON_THROW_ON_ERROR);   // 旧（〜11/27：版は1つ）
         // @ANCHOR-20261125-E5-SCORE8  E5専用・8項目の版の形は schemas/e5_score8/ に置く。E3・E5版（〜11/27 の凍結分）は今までのファイル
-        // $dir=BaganrikiCandidateSelection::e5Only(BaganrikiCandidateSelection::contextVersion()) ? 'schemas/e5_score8/' : 'schemas/';   // 旧（〜12/6）
+        // $dir=BaganrikiCandidateSelection::isEightItemsTop5Swap(BaganrikiCandidateSelection::contextVersion()) ? 'schemas/e5_score8/' : 'schemas/';   // 旧（〜12/6）
         // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿（7項目・黄色）の形は schemas/score7_yellow_v2/ に置く
         $version=BaganrikiCandidateSelection::contextVersion();
-        $dir=BaganrikiCandidateSelection::scoreYellow($version) ? 'schemas/score7_yellow_v2/'
-            : (BaganrikiCandidateSelection::e5Only($version) ? 'schemas/e5_score8/' : 'schemas/');
+        // $dir=BaganrikiCandidateSelection::scoreYellow($version) ? 'schemas/score7_yellow_v2/'
+        //     : (BaganrikiCandidateSelection::isEightItemsTop5Swap($version) ? 'schemas/e5_score8/' : 'schemas/');   // 旧（〜20261214）
+        // @ANCHOR-20261214-BANDS621  第6.2.1版の形は schemas/score7_yellow_bands621/ に置く（修正版48の patch_ref.py --strict で作ったもの）
+        $dir=BaganrikiCandidateSelection::bands621($version) ? 'schemas/score7_yellow_bands621/'
+            : (BaganrikiCandidateSelection::scoreYellow($version) ? 'schemas/score7_yellow_v2/'
+            : (BaganrikiCandidateSelection::isEightItemsTop5Swap($version) ? 'schemas/e5_score8/' : 'schemas/'));
         return $schemas[$dir.$kind]??=json_decode(file_get_contents(BaganrikiExpectedFiles::path("{$dir}{$kind}_schema.json")),true,512,JSON_THROW_ON_ERROR);
     }
 
@@ -145,7 +149,7 @@ final class BaganrikiOutputSchema
      */
     public static function zipOriginalShapeNotes(array $reply,array $map):array
     {
-        if (!BaganrikiCandidateSelection::e5Only(BaganrikiCandidateSelection::contextVersion())) return [];
+        if (!BaganrikiCandidateSelection::isEightItemsTop5Swap(BaganrikiCandidateSelection::contextVersion())) return [];
         static $original=null;
         $file=BaganrikiExpectedFiles::path('schemas/e5_score8/output_schema_zip_original.json');
         if ($original===null) $original=is_readable($file)?json_decode((string)file_get_contents($file),true):false;

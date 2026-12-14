@@ -25,6 +25,11 @@ use App\Services\AnthropicService;
 final class BaganrikiAcquisition
 {
     public const STRICT_MARKET_VERSION = 'baganriki-v041-r12-2-w2-score7-yellow-v2-20261201-r24';
+    /** @ANCHOR-20261214-BANDS621  市場の資料を厳しく確かめる版か（第24稿と、同じ入力の作りの第6.2.1版） */
+    public static function strictMarket(mixed $release): bool
+    {
+        return $release === self::STRICT_MARKET_VERSION || $release === BaganrikiCandidateSelection::VERSION_BANDS621;
+    }
 
     /** Reconfirm a horse flagged on a different schedule from an adopted 3-minute or final watch.
      * These batches are only for the live roster. They never supply frozen odds. */

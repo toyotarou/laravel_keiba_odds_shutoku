@@ -257,6 +257,10 @@ final class BaganrikiSourceEvidence
         if ($issues) throw new \InvalidArgumentException($issues[0]);
     }
 
+    /** @ANCHOR-20261214-REF-OWNER-PER-ITEM  試験用の切り替え。false＝今までどおり（本番）。true にするのは数え直しの道具（:owneritem）だけ */
+    // public static bool $refOwnerPerItem=false;   // 旧（〜20261214）試験のときだけ true
+    public static bool $refOwnerPerItem=true;   // @ANCHOR-20261214-BANDS621-GO  12/14 豊田さん A：本番でも有効（72レースで今の版の候補は変わらないことを確認）
+
     /** Collect independent findings on a registered horse. The final verifier uses the same checks in fail-fast mode. */
     public static function inspectIssues(array $in,array $horse,int $index,array $inputMap,array $replyMap,array &$cache,array $malformed):array
     {
@@ -299,7 +303,15 @@ final class BaganrikiSourceEvidence
         if (!isset($malformed['family_review'])) foreach ($horse['family_review'] as $name=>$review) {
             $check(static function()use($reg,$no,$name,$review,$families,$familyRefs,$malformed,$in,&$cache,&$available,$rankRequired):void {
                 $refs=$review['source_refs'];$nonempty=false;
-                foreach ($refs as $ref) if (self::source($reg,$ref,$no)['value']!==null) $nonempty=true;
+                // foreach ($refs as $ref) if (self::source($reg,$ref,$no)['value']!==null) $nonempty=true;   // 旧（〜20261214）
+                // @ANCHOR-20261214-REF-OWNER-PER-ITEM  試験用（$refOwnerPerItem=true のときだけ）：支持なしの系統で、ほかの馬の資料を指したときは「その系統の資料の書き方が不足」として扱い、馬の行まるごとは無効にしない
+                foreach ($refs as $ref) {
+                    try { if (self::source($reg,$ref,$no)['value']!==null) $nonempty=true; }
+                    catch (\InvalidArgumentException $ownerEx) {
+                        if (self::$refOwnerPerItem && $ownerEx->getMessage()==='EXPECTED_REPLY_REF_OWNER' && $review['status']!=='SUPPORTED') throw new \InvalidArgumentException('EXPECTED_NO_SUPPORT_MATERIAL_'.$name);
+                        throw $ownerEx;
+                    }
+                }
                 self::need(BaganrikiText::visible($review['reason']),'EXPECTED_FAMILY_REASON');
                 if (!isset($malformed['evidence'])) {
                     $expected=$families[$name]??[];
@@ -323,7 +335,15 @@ final class BaganrikiSourceEvidence
             foreach ($horse['counterevidence'] as $counter) $check(static fn()=>self::counterItem($reg,$counter,$no));
         if (!isset($malformed['scores']) && !isset($malformed['score_evidence'])) foreach ($horse['score_evidence'] as $key=>$proof) {
             $check(static function()use($horse,$key,$proof,$reg,$in,$no,&$cache):void {
-                if ($horse['scores'][$key]!==null) self::need(self::scoreKnown($in,$no,$key,$horse['scores'][$key],$proof,$cache),'EXPECTED_SCORE_MATERIAL_'.$key);
+                // if ($horse['scores'][$key]!==null) self::need(self::scoreKnown($in,$no,$key,$horse['scores'][$key],$proof,$cache),'EXPECTED_SCORE_MATERIAL_'.$key);   // 旧（〜20261214）
+                // @ANCHOR-20261214-REF-OWNER-PER-ITEM  試験用：採点の参照がほかの馬の資料のときは、その項目だけ資料不足として扱う
+                if ($horse['scores'][$key]!==null) {
+                    try { $known=self::scoreKnown($in,$no,$key,$horse['scores'][$key],$proof,$cache); }
+                    catch (\InvalidArgumentException $ownerEx) {
+                        if (self::$refOwnerPerItem && $ownerEx->getMessage()==='EXPECTED_REPLY_REF_OWNER') $known=false; else throw $ownerEx;
+                    }
+                    self::need($known,'EXPECTED_SCORE_MATERIAL_'.$key);
+                }
                 else {
                     self::need(BaganrikiText::visible($proof['reason']),'EXPECTED_SCORE_MISSING_REASON');
                     foreach ($proof['source_refs'] as $ref) self::source($reg,$ref,$no);
@@ -333,7 +353,9 @@ final class BaganrikiSourceEvidence
         if (!isset($malformed['evidence']) && !isset($malformed['eligibility']))
             $check(static fn()=>self::need(($horse['eligibility']==='ELIGIBLE')===(bool)$ids,'EXPECTED_ELIGIBILITY_EVIDENCE'));
         $count=self::independentCount($groups);
-        if ($ids && $rankRequired && !isset($malformed['evidence_rank_evidence_ids']) && !isset($malformed['evidence_rank_reason']))
+        // if ($ids && $rankRequired && !isset($malformed['evidence_rank_evidence_ids']) && !isset($malformed['evidence_rank_reason']))   // 旧（〜20261214）
+        // @ANCHOR-20261214-BANDS621  順位用の根拠IDが1件以上要るのは A・B・D の帯の馬だけ。参考（REF）の馬は、根拠があっても順位用の根拠IDは空
+        if ($ids && $rankRequired && ($horse['band']??null)!==BaganrikiCandidateSelection::BAND_REFERENCE && !isset($malformed['evidence_rank_evidence_ids']) && !isset($malformed['evidence_rank_reason']))
             $check(static fn()=>self::need($horse['evidence_rank_evidence_ids']!==[] && BaganrikiText::visible($horse['evidence_rank_reason']),'EXPECTED_ORIGINAL_RANK_REASON'));
         if ($ids && $evidenceKnown && !isset($malformed['tier']))
             $check(static fn()=>self::need($horse['tier']===($count>=2?'A':'B'),'EXPECTED_TIER_FAMILIES'));

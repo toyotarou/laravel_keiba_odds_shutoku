@@ -40,7 +40,9 @@ class ImportKeibaRaceResultHistory extends Command
 {
     // protected $signature   = 'keiba:importRaceResultHistory {--yearmonth= : 対象年月 (例: 2021-01)}';
     // 20261026: --fill-missing-races を追加（取り込み済みの開催の中で、抜けているレースだけを取り込む）
-    protected $signature   = 'keiba:importRaceResultHistory {--yearmonth= : 対象年月 (例: 2021-01)} {--fill-missing-races : summary にあって history に無いレースだけを取り込む（既存の行には触らない）}';
+    // protected $signature   = 'keiba:importRaceResultHistory {--yearmonth= : 対象年月 (例: 2021-01)} {--fill-missing-races : summary にあって history に無いレースだけを取り込む（既存の行には触らない）}';   // 旧（〜20261214）
+    // @ANCHOR-20261214-FILL-MISSING-BY-RACE-NUMBER  --fill-missing-race-numbers を追加（summary の無い昔の月用。取り込み済みの開催で、1〜12R のうち history に無い番号だけを取り込む）
+    protected $signature   = 'keiba:importRaceResultHistory {--yearmonth= : 対象年月 (例: 2021-01)} {--fill-missing-races : summary にあって history に無いレースだけを取り込む（既存の行には触らない）} {--fill-missing-race-numbers : 取り込み済みの開催で、1〜12R のうち history に無いレースだけを取り込む（既存の行には触らない。summary の無い昔の月用）}';
     protected $description = '指定年月の全開催・全レースの最終オッズを取得してDBに保存する';
 
     public function handle(): void
@@ -177,10 +179,37 @@ class ImportKeibaRaceResultHistory extends Command
             //   summary にあって history に無いレースを探し、そのレースだけを取り込む。
             //   $missingRaceSet: kaisuu_basho_code_day_race / $missingKaisaiSet: kaisuu_basho_code_day
             // ─────────────────────────────────────────────────────────────
-            $fillMissing      = (bool) $this->option('fill-missing-races');
+            // $fillMissing      = (bool) $this->option('fill-missing-races');   // 旧（〜20261214）
+            $fillByNumber     = (bool) $this->option('fill-missing-race-numbers');   // @ANCHOR-20261214-FILL-MISSING-BY-RACE-NUMBER
+            $fillMissing      = (bool) $this->option('fill-missing-races') || $fillByNumber;
             $missingRaceSet   = [];
             $missingKaisaiSet = [];
-            if ($fillMissing) {
+            // @ANCHOR-20261214-FILL-MISSING-BY-RACE-NUMBER  history にある開催ごとに、1〜12R のうち無い番号を「抜け」とする（中止で行われなかったレースは JRA に無いので、取り込まれないだけ）
+            if ($fillByNumber) {
+                $have = [];
+                foreach (DB::table('t_horse_odds_finder_race_result_history')->whereBetween('date', [$from, $to])
+                             ->select('date', 'kaisuu', 'basho', 'basho_code', 'day', 'race')->distinct()->get() as $r) {
+                    $k = ((int) $r->kaisuu) . "_{$r->basho_code}_" . ((int) $r->day);
+                    $have[$k]['label'] = "{$r->date} {$r->basho}";
+                    $have[$k]['races'][(int) $r->race] = true;
+                }
+                foreach ($have as $k => $v) {
+                    for ($n = 1; $n <= 12; $n++) {
+                        if (isset($v['races'][$n])) { continue; }
+                        $missingRaceSet["{$k}_{$n}"] = true;
+                        $missingKaisaiSet[$k] = true;
+                        $this->info("  [抜け] {$v['label']} {$n}R");
+                    }
+                }
+                $this->info('  抜けているレース: ' . count($missingRaceSet) . ' 件');
+                $this->info('');
+                if (empty($missingRaceSet)) {
+                    $status = '抜けているレースなし';
+                    return;
+                }
+            }
+            // if ($fillMissing) {   // 旧（〜20261214）
+            if ($fillMissing && !$fillByNumber) {
                 $historyRaceSet = DB::table('t_horse_odds_finder_race_result_history')
                     ->whereBetween('date', [$from, $to])
                     ->select('kaisuu', 'basho_code', 'day', 'race')

@@ -192,7 +192,7 @@ final class BaganrikiExpectedBridge
         // @ANCHOR-20261206-R24-SCORE7-YELLOW  第24稿の入力は yellow_expected_v2 を持ち、expected_v01 を持たない（両方あるもの・版と合わないものは受け付けない）
         //   〜12/6 は 'expected_v01' と直に書いていた。E5専用版・E3E5版の入力では、今までと同じ動き
         $packetKey=(isset($wire['yellow_expected_v2']) && !array_key_exists('expected_v01',$wire)
-            && BaganrikiCandidateSelection::scoreYellow(BaganrikiCandidateSelection::VERSION_SCORE7_YELLOW)) ? 'yellow_expected_v2' : 'expected_v01';
+            && BaganrikiCandidateSelection::scoreYellow(BaganrikiCandidateSelection::VERSION_SEVEN_ITEMS_YELLOW_BOUNDARY)) ? 'yellow_expected_v2' : 'expected_v01';
         if (!isset($wire[$packetKey]) || ($packetKey==='expected_v01' && array_key_exists('yellow_expected_v2',$wire))) throw new \InvalidArgumentException('MISSING_EXPECTED_PACKET');
         $packet=$wire[$packetKey];$revision=$wire['prompt_text_revision']??null;
         unset($wire[$packetKey],$wire['prompt_text_revision']);

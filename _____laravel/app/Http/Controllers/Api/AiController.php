@@ -105,6 +105,42 @@ class AiController extends Controller
     private ?array $publicationReadWindow = null;
     // @ANCHOR-20261110-PREDICTION-RESEND-VERIFY  送り直しの比べ方（よっしー11/10夜 ③）：まだ保存していない返事を、本番と同じ検査に通して数えるときだけ入れます（保存はしません）
     private ?string $dryInspectRaw = null;
+    /** @ANCHOR-20261214-TRIAL-REPLY-INJECT  模擬の試験用の差し込み口（既定 null＝使わない）。fn(string $role, string $system, string $user, ?int $snapshotId): ?array */
+    public static ?\Closure $trialReplyProvider = null;
+    /** 差し込んだ返事を返した回数（外部へ送っていないことの確認用） */
+    public static int $trialReplyCalls = 0;
+
+    /** @ANCHOR-20261214-SCORE-SALVAGE-COMPARE  比べる試験のあいだは、検証結果（t_horse_odds_finder_validation_results）を書きません */
+    /** @ANCHOR-20261214-BANDS621  第6.2.1版の答えの検査（Bands621::checkReply）で通らない答えを止めるか。false＝記録だけ（有料の試験で通る割合を見るまで） */
+    public static bool $bands621ReplyCheckEnforce = false;
+    /** @ANCHOR-20261214-BANDS621  凍結のときの検査（checkYellowInput・checkFrozenPair）。false＝記録だけ */
+    public static bool $bands621FreezeCheckEnforce = false;
+    public static ?string $bands621FreezeCheckLast = null;
+    /**
+     * @ANCHOR-20261214-BANDS621  なるさんの検査（Bands621）に渡す前に、こちらの入力の言葉を、検査が知っている言葉に読み替えた写しを作る。
+     *   凍結した入力そのもの・指紋は変えない（検査に渡す写しだけ）。12/14 の有料の試験で分かった違い：
+     *   ・実測の資料の種類：こちら OBSERVED ／ 検査 RAW（OBSERVED のままだと、実測の単勝・複勝を市場の比較に数えてもらえない）
+     *   ・隣り合う2頭の比：こちら fixed_gap_win_ratio・fixed_gap_place_ratio ／ 検査 W・P
+     */
+    public const BANDS621_CHECKER_VIEW_VERSION = 'CHECKER_VIEW_20261214_02';   // 読み替えの決まりの版（試験の記録に残す）
+    public static function bands621CheckerView(array $input): array
+    {
+        $json = json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
+        if (!is_string($json)) { return $input; }
+        // $json = str_replace(['"source_kind":"OBSERVED"', '"field":"fixed_gap_win_ratio"', '"field":"fixed_gap_place_ratio"'],
+        //                     ['"source_kind":"RAW"', '"field":"W"', '"field":"P"'], $json);   // 旧（12/14 昼まで）
+        // なるさん 12/14（006 付録B）：類似成績の母数・件数も対応させる。こちらの similar_sample_count は率の母数（正の整数・count）、
+        //   similar_top3_finishes・similar_top5_finishes は 3着内・5着内の「件数」（着順の一覧ではない）なので、対応してよい
+        $json = str_replace(['"source_kind":"OBSERVED"', '"field":"fixed_gap_win_ratio"', '"field":"fixed_gap_place_ratio"',
+                             '"field":"similar_sample_count"', '"field":"similar_top3_finishes"', '"field":"similar_top5_finishes"'],
+                            ['"source_kind":"RAW"', '"field":"W"', '"field":"P"',
+                             '"field":"similar_count"', '"field":"similar_top3_count"', '"field":"similar_top5_count"'], $json);
+        $view = json_decode($json, true);
+        return is_array($view) ? $view : $input;
+    }
+    /** @ANCHOR-20261214-PREPARE-TIMING  直前の送信の準備の秒数の内訳 */
+    public static array $expectedPrepareTimesLast = [];
+    public static bool $validationSaveOff = false;
 
 
     // ##########################################################################
@@ -2634,7 +2670,7 @@ class AiController extends Controller
                     $metricNotes = null;
                 }
             }
-        } elseif ($sameMetricRace && $sameSnapshot && $release === BaganrikiAcquisition::STRICT_MARKET_VERSION) {
+        } elseif ($sameMetricRace && $sameSnapshot && BaganrikiAcquisition::strictMarket($release)) {   // @ANCHOR-20261214-BANDS621  旧：$release === BaganrikiAcquisition::STRICT_MARKET_VERSION
             // This release accepts only server-computed metrics. Its computation and verified result
             // are unavailable in this source package; a model response cannot supply the values.
             $metrics = array_fill_keys(array_values(BaganrikiRaceMetrics::LABELS), null);
@@ -3095,6 +3131,12 @@ class AiController extends Controller
             $hash = ['ok' => true, 'json' => $ex['json'], 'hash' => $ex['hash']];
             $in['snapshot_hash'] = $ex['hash'];
             $a1['user'] = $ex['user1']; $a2['user'] = $ex['user2'];
+            // @ANCHOR-20261214-BANDS621  第6.2.1版：凍結の記録（枠の欄）にも、新しい区切りで付け直した枠を書く
+            if (is_array($ex['reband'] ?? null)) {
+                $a1['input']['role_quota'] = $ex['reband']['role_quota']['1st']; $a1['input']['role_cap'] = $ex['reband']['role_cap']['1st'];
+                $a2['input']['role_quota'] = $ex['reband']['role_quota']['2nd']; $a2['input']['role_cap'] = $ex['reband']['role_cap']['2nd'];
+                $in['quota_adjustments'] = $ex['reband']['quota_adjustments'];
+            }
             // $release = BaganrikiCandidateSelection::activeVersion();   // @ANCHOR-20261125-E5-SCORE8  いま本番の版（旧：VERSION 固定）
             // @ANCHOR-20261203-MERGE-R24-PATCH  なるさん 12/3 の版は、版を上（凍結できなかった行にも使う所）で1回だけ決める形になった。
             //   そこを VERSION のままにすると今の本番（E5専用版）でなく古い E3・E5 版で凍結してしまうので、上の1行を activeVersion にした。
@@ -3879,6 +3921,20 @@ class AiController extends Controller
         // ── ④ 診断（inspect と resolve で同じ関数）──────────────────
         $d = BaganrikiDiagnose::run($res, $src, $ex['map'] ?? null, $inputTypes);
 
+        // @ANCHOR-20261214-BANDS621  第6.2.1版だけ：なるさんの検査（Bands621::checkReply）を答えにかける。
+        //   $bands621ReplyCheckEnforce=false のあいだは結果を記録するだけ（diag.bands621_check）。true にすると、通らない答えは使わず、今ある訂正・復旧・停止の流れへ渡す。
+        $bands621Check = null;
+        if (BaganrikiCandidateSelection::bands621($src['prompt_version'] ?? null)) {
+            try { \App\Support\Baganriki\Bands621::checkReply(self::bands621CheckerView($src), $res, true); $bands621Check = 'OK'; }
+            catch (\Throwable $bandsError) { $bands621Check = mb_substr($bandsError->getMessage(), 0, 300); }
+            if ($bands621Check !== 'OK' && self::$bands621ReplyCheckEnforce) {
+                $out['stage'] = 'bands621'; $out['code'] = strtok($bands621Check, ' :：') ?: 'BANDS621_CHECK';
+                $out['reason'] = $bands621Check;
+                $this->saveValidationResult((int) $a->id, null, $out, null, null, null);
+                return $out;
+            }
+        }
+
         // 正常部分＝隔離に残り、かつ row_valid が true の行
         // ══════════════════════════════════════════════════════════════
         // @ANCHOR-20261020-PREDICTION-SALVAGE
@@ -4120,6 +4176,7 @@ class AiController extends Controller
         foreach ($salvaged as $no) { $out['row_valid'][$no] = false; }
         $out['salvaged']     = $salvaged;
         $out['diag']         = [
+            'bands621_check' => $bands621Check,   // @ANCHOR-20261214-BANDS621
             'findings'   => $d['findings'],
             'missing'    => $d['missing'],
             'duplicated' => $d['duplicated'],
@@ -4423,6 +4480,7 @@ class AiController extends Controller
     {
         if (($this->publicationReadWindow['read_only'] ?? false) || !\Schema::hasTable('t_horse_odds_finder_validation_results')) { return; }
         if ($this->dryInspectRaw !== null) { return; }   // @ANCHOR-20261110-PREDICTION-RESEND-VERIFY  試しの検査は保存しません
+        if (self::$validationSaveOff) { return; }   // @ANCHOR-20261214-SCORE-SALVAGE-COMPARE  比べる試験は保存しません
         $validator = $out['validator_version'] ?? BaganrikiDiagnose::VERSION;
         $j = static fn($v) => ($v === null) ? null : (string) json_encode($v,
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
@@ -5501,6 +5559,16 @@ class AiController extends Controller
                                int $timeout, ?int $snapshotId = null): array
     {
         $callStartUs = BaganrikiWorker::nowUs();
+        // @ANCHOR-20261214-TRIAL-REPLY-INJECT  模擬の試験用：差し込みが設定されているときは、外部のAIへは送らず、用意した返事を返します
+        //   既定は null（本番は今までどおり外部へ送る）。設定するのは模擬の試験のコマンドだけ。ここで戻るので、この先の送信・費用の予約には進みません
+        if (self::$trialReplyProvider !== null) {
+            self::$trialReplyCalls++;
+            $injected = (self::$trialReplyProvider)($role, $system, $user, $snapshotId);
+            // 本物の送信と同じく、送った時刻と本文の指紋を付けます（検査が送信の時刻を使うため）。時刻は差し込みを呼ぶ前の時計です
+            return is_array($injected) ? $injected + ['trial_injected' => true, 'requested_model' => 'trial-mock', 'sent_at_us' => $callStartUs,
+                    'sent_at' => BaganrikiTime::toJst($callStartUs), 'system_sha256' => hash('sha256', $system), 'user_sha256' => hash('sha256', $user)]
+                : ['ok' => false, 'raw' => '', 'complete' => false, 'code' => 'TRIAL_NO_REPLY', 'reason' => '模擬の返事がありません', 'usage' => null, 'model' => null, 'stop' => null, 'trial_injected' => true];
+        }
         // ══════════════════════════════════════════════════════════════
         // @ANCHOR-20261021-R122-USAGE  実モデルと使用量を残します（010の7章⑤）
         // ══════════════════════════════════════════════════════════════
@@ -5971,6 +6039,17 @@ class AiController extends Controller
             if (isset($out['resent']['sends'])) { $out['resent']['used'] = false; $out['resent']['error'] = mb_substr($e->getMessage(), 0, 300); }
             return $res;
         }
+    }
+
+    /**
+     * @ANCHOR-20261214-BANDS621  控えの試験の返事（DBに無い返事）を、本番と同じ検査に通した結果をそのまま返します。保存はしません（調べもの用）
+     */
+    public function dryInspectResult(int $snapshotId, string $role, string $raw): array
+    {
+        $prev = $this->dryInspectRaw;
+        $this->dryInspectRaw = $raw;
+        try { return $this->inspectAiResponse($snapshotId, $role, 0); }
+        finally { $this->dryInspectRaw = $prev; }
     }
 
     /**
@@ -7567,11 +7646,22 @@ class AiController extends Controller
             $base['schema_version'] = BaganrikiCandidateSelection::activeSchema();    // @ANCHOR-20261125-E5-SCORE8  新しく凍結する入力は、いま本番の版
             $base['prompt_version'] = BaganrikiCandidateSelection::activeVersion();
             BaganrikiCandidateSelection::useVersion($base['prompt_version']);
+            // @ANCHOR-20261214-BANDS621  第6.2.1版：帯（A＝1〜6・B＝7〜12・D＝13〜16・REF＝17〜18）と枠を、新しい区切りで付け直す
+            $reband = null;
+            if (BaganrikiCandidateSelection::bands621($base['prompt_version'])) {
+                $reband = self::expectedRebandForBands621($base);
+                $base = $reband['base'];
+                $a1['input']['role_quota'] = $reband['role_quota']['1st']; $a1['input']['role_cap'] = $reband['role_cap']['1st'];
+                $a2['input']['role_quota'] = $reband['role_quota']['2nd']; $a2['input']['role_cap'] = $reband['role_cap']['2nd'];
+            }
             $base = self::expectedAddGapPairs($base);
             $base = self::expectedMarkAbilitySignals($base);
             // @ANCHOR-20261206-R24-YELLOW-INPUT  第24稿（黄色期待値数・強化版）のときだけ、別の組み立てに進む。今の版（E5専用版）はこの if に入らず、下は今までどおり
             if (BaganrikiCandidateSelection::scoreYellow($base['prompt_version'])) {
-                return self::expectedAssembleYellow($base, $a1, $a2, $pt);
+                // return self::expectedAssembleYellow($base, $a1, $a2, $pt);   // 旧（〜20261214）
+                $assembled = self::expectedAssembleYellow($base, $a1, $a2, $pt);
+                if ($reband !== null) { $assembled['reband'] = array_diff_key($reband, ['base' => true]); }   // 凍結の記録（snapshots の枠の欄）にも新しい枠を書くため
+                return $assembled;
             }
             $current = self::expectedCurrent($base, $ctx);
             $pt['prep'] = microtime(true);   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING  差の組・能力の印・今のレース
@@ -7622,6 +7712,7 @@ class AiController extends Controller
                 BaganrikiFrozenInput::fromStored($hash['json'], $users[$role], $hash['hash'], $role, $proof);
             }
             $pt['verify'] = microtime(true);   // @ANCHOR-20261130-EXPECTED-PARTS-TIMING  送信のときの照合を先に通す
+            self::bands621FreezeCheck($common, $users);   // @ANCHOR-20261214-BANDS621
             $prev = $pt['start'];
             foreach ($pt as $k => $t) { if ($k === 'start') { continue; } self::$expectedPartsLast[$k] = round($t - $prev, 2); $prev = $t; }
             return ['ok' => true, 'common' => $common, 'json' => $hash['json'], 'hash' => $hash['hash'],
@@ -7648,6 +7739,55 @@ class AiController extends Controller
      *   返す形は expectedAssemble と同じ。うまくいかないときは例外を投げ、expectedAssemble の catch が「入力を作れません」にする
      *   （＝そのレースは予想を出さない。黙って別の方式に切り替えることはしない）。
      */
+    /**
+     * @ANCHOR-20261214-BANDS621  凍結する入力（1st・2nd の原文）に、なるさんの検査をかける。expectedAssemble と expectedAssembleYellow の両方から呼ぶ。
+     */
+    private static function bands621FreezeCheck(array $common, array $users): void
+    {
+        // @ANCHOR-20261214-BANDS621  第6.2.1版だけ：凍結する入力に、なるさんの検査（checkYellowInput・checkFrozenPair）をかける。
+        //   $bands621FreezeCheckEnforce=false のあいだは記録だけ（laravel.log と $bands621FreezeCheckLast）。true にすると、通らない入力は凍結しない（＝そのレースは予想を出さない）。
+        self::$bands621FreezeCheckLast = null;
+        if (BaganrikiCandidateSelection::bands621($common['prompt_version'] ?? null)) {
+            try {
+                $pair = [self::bands621CheckerView((array) json_decode($users['1st'], true)), self::bands621CheckerView((array) json_decode($users['2nd'], true))];
+                \App\Support\Baganriki\Bands621::checkYellowInput((array) $pair[0], true);
+                \App\Support\Baganriki\Bands621::checkYellowInput((array) $pair[1], true);
+                \App\Support\Baganriki\Bands621::checkFrozenPair((array) $pair[0], (array) $pair[1], true);
+                self::$bands621FreezeCheckLast = 'OK';
+            } catch (\Throwable $bandsError) {
+                self::$bands621FreezeCheckLast = mb_substr($bandsError->getMessage(), 0, 300);
+                try { \Log::warning('BANDS621 freeze check ' . (string) ($common['race_id'] ?? '') . ' ' . self::$bands621FreezeCheckLast); } catch (\Throwable $ignored) {}
+                if (self::$bands621FreezeCheckEnforce) { throw new \InvalidArgumentException(strtok(self::$bands621FreezeCheckLast, ' :：') ?: 'BANDS621_CHECK'); }
+            }
+        }
+    }
+
+    /**
+     * @ANCHOR-20261214-BANDS621  第6.2.1版：もとの入力（今までの帯で作ったもの）の帯と枠を、新しい区切りで付け直す。
+     *   変えるのは runners の band・quota・quota_adjustments と、役ごとの枠（role_quota・role_cap）だけ。
+     *   目標頭数・配分表（base_quota）・モード・人気順は変えない（仕様書 1.2：基本配分は維持。出走馬のいない帯の枠だけ移す）。
+     * @return array ['base'=>付け直した入力, 'role_quota'=>['1st'=>,'2nd'=>], 'role_cap'=>['1st'=>,'2nd'=>], 'quota_adjustments'=>[...]]
+     */
+    private static function expectedRebandForBands621(array $base): array
+    {
+        $version = $base['prompt_version'];
+        foreach ($base['runners'] as $i => $runner) {
+            $base['runners'][$i]['band'] = BaganrikiAllocation::v04Band((int) $runner['win_rank'], $version);
+        }
+        $N = (int) $base['N'];
+        $alloc = BaganrikiAllocation::v04Allocation($N, ['allocation_mode' => $base['allocation_mode'] ?? null], $version);
+        if ((int) $alloc['target_count'] !== (int) $base['target_count'] || $alloc['base_quota'] !== $base['base_quota']) {
+            throw new \InvalidArgumentException('BANDS621_REBAND_BASE_CHANGED');   // 目標頭数・配分表が変わるはずはない
+        }
+        $selEnabled = (bool) $base['selection_enabled'];
+        $base['quota'] = $alloc['quota'];
+        $base['quota_adjustments'] = array_values((array) $alloc['quota_adjustments']);
+        return ['base' => $base,
+                'role_quota' => ['1st' => $selEnabled ? $alloc['quota'] : null, '2nd' => $selEnabled ? $alloc['quota_2nd'] : null],
+                'role_cap' => ['1st' => $selEnabled ? (int) $alloc['target_count'] : 0, '2nd' => $selEnabled ? min(5, (int) $alloc['target_count']) : 0],
+                'quota_adjustments' => $base['quota_adjustments']];
+    }
+
     private static function expectedAssembleYellow(array $base, array $a1, array $a2, array $pt): array
     {
         $stripped = BaganrikiYellowInput::strip($base);
@@ -7686,6 +7826,7 @@ class AiController extends Controller
         foreach ($pt as $k => $t) { if ($k === 'start') { continue; } self::$expectedPartsLast[$k] = round($t - $prev, 2); $prev = $t; }
         $att['audit']['yellow_removed'] = $stripped['removed'];
         $att['audit']['similar_6min'] = $similar === null ? null : array_diff_key($similar, ['rows' => true]);   // 集計期間・使ったレース数・外したレース数（行そのものは入力に入っている）
+        self::bands621FreezeCheck($common, $users);   // @ANCHOR-20261214-BANDS621
         return ['ok' => true, 'common' => $common, 'json' => $hash['json'], 'hash' => $hash['hash'],
                 'user1' => $users['1st'], 'user2' => $users['2nd'], 'proof' => $proof, 'audit' => $att['audit'],
                 'code' => null, 'reason' => null];
@@ -7919,17 +8060,20 @@ class AiController extends Controller
     private static function expectedPrepare(object $snap, string $role, ?array $repair): array
     {
         try {
+            // @ANCHOR-20261214-PREPARE-TIMING  送信の準備にかかった秒数の内訳（試験で読むための記録だけ。動きは変えない）
+            $prepT = ['start' => microtime(true)]; $packSec = 0.0; $expandSec = 0.0; $packN = 0; $expandN = 0;
             $frozen = self::expectedFrozen($snap, $role);
+            $prepT['frozen'] = microtime(true);
             $format = ($repair !== null) ? (string) ($repair['format'] ?? '') : BaganrikiDispatch::wireFormatFor($role);
             if ($format === 'FULL' || $format === '') { $format = BaganrikiDispatch::wireFormatFor($role); }
             [$packWire, $expandWire] = BaganrikiDispatch::codec($format);
-            $pack = static function (array $t) use ($packWire) {
-                $r = $packWire($t);
+            $pack = static function (array $t) use ($packWire, &$packSec, &$packN) {
+                $t0 = microtime(true); $r = $packWire($t); $packSec += microtime(true) - $t0; ++$packN;
                 if (!($r['ok'] ?? false) || !is_array($r['wire'] ?? null)) { throw new \InvalidArgumentException('PACK_FAILED：' . (string) ($r['reason'] ?? '')); }
                 return $r['wire'];
             };
-            $expand = static function (array $w) use ($expandWire) {
-                $r = $expandWire($w);
+            $expand = static function (array $w) use ($expandWire, &$expandSec, &$expandN) {
+                $t0 = microtime(true); $r = $expandWire($w); $expandSec += microtime(true) - $t0; ++$expandN;
                 if (!($r['ok'] ?? false) || !is_array($r['input'] ?? null)) { throw new \InvalidArgumentException('EXPAND_FAILED：' . (string) ($r['reason'] ?? '')); }
                 return $r['input'];
             };
@@ -7937,6 +8081,8 @@ class AiController extends Controller
             $prepared = BaganrikiExpectedBridge::prepareSend($frozen, $pack, $expand,
                 static fn() => true, static fn() => self::expectedLiveState($sid), false,
                 $repair === null ? null : $repair['repair']);
+            self::$expectedPrepareTimesLast = ['frozen' => round($prepT['frozen'] - $prepT['start'], 2), 'prepare_send' => round(microtime(true) - $prepT['frozen'], 2),
+                'pack' => round($packSec, 2), 'pack_calls' => $packN, 'expand' => round($expandSec, 2), 'expand_calls' => $expandN];
             return ['ok' => true, 'frozen' => $frozen, 'prepared' => $prepared, 'code' => 'OK', 'reason' => null];
         } catch (\Throwable $e) {
             $why = $e->getMessage();
@@ -8383,13 +8529,19 @@ class AiController extends Controller
         $roleOnly = (string) ($opt['role'] ?? '');
         $roles = in_array($roleOnly, ['1st', '2nd'], true) ? [$roleOnly] : ['1st', '2nd'];
         $out['roles'] = $roles;
+        // @ANCHOR-20261214-SWEEP-TIMING  巡回1周の秒数の内訳（記録だけ。動きは変えない）：凍結まで／一覧の読み込みまで／レースごと（最後のレースは 1周の秒数 − 合計）
+        $sweepT0 = microtime(true); $sweepPrev = null; $out['timing'] = ['freeze' => 0.0, 'list' => 0.0, 'races' => []];
         if ($roleOnly !== '2nd') {
             $out['freeze'] = self::sweepFreezeTargetRaces($this, $now);
         }
+        $out['timing']['freeze'] = round(microtime(true) - $sweepT0, 1);
         $now = (int) ($opt['now_us'] ?? BaganrikiWorker::nowUs());
 
         // 期限内のものだけ。終わった開催を毎分なめないよう、当日前後に絞ります。
-        $snaps = \DB::table('t_horse_odds_finder_snapshots')
+        // @ANCHOR-20261214-SWEEP-LIGHT-LIST  一覧は軽い3列（id・race_id・sales_close_at）だけ読み、終わったレースを飛ばした後で、残るレースだけ全部の列を読み直す（動きは同じ）。
+        //   12/14 調べ：凍結1件は入力など約1.2MB。今までは巡回の1周ごとに、過去1時間ぶんの凍結（終わったレースを含む）を全部の列で読んでいた。巡回は2本・数秒おきなので、レース中のディスクの読み込み（30〜45MB/s）の大きな原因と見ている
+        // $snaps = \DB::table('t_horse_odds_finder_snapshots')   // 旧（〜20261214）：全部の列
+        $snaps = \DB::table('t_horse_odds_finder_snapshots')->select('id', 'race_id', 'sales_close_at')
                    ->where('generation', 0)
                    ->whereNotNull('sales_close_at')
                    ->whereBetween('sales_close_at', [
@@ -8397,8 +8549,11 @@ class AiController extends Controller
                         BaganrikiWorker::toDb($now + 6 * 3600 * 1000000),
                    ])
                    ->orderBy('sales_close_at')->get();
+        $out['timing']['list'] = round(microtime(true) - $sweepT0 - $out['timing']['freeze'], 1);
 
         foreach ($snaps as $snap) {
+            if ($sweepPrev !== null) { $out['timing']['races'][$sweepPrev[0]] = round(microtime(true) - $sweepPrev[1], 1); }
+            $sweepPrev = [(string) $snap->race_id, microtime(true)];
             $out['scanned']++;
             $sid = (int) $snap->id;
             $created = [];
@@ -8436,6 +8591,10 @@ class AiController extends Controller
                     $out['rows'][] = (string) $snap->race_id . ':DONE_SKIPPED';
                     continue;
                 }
+                // @ANCHOR-20261214-SWEEP-LIGHT-LIST  ここから先は今までどおり全部の列を使うので、このレースだけ読み直す
+                $snapFull = \DB::table('t_horse_odds_finder_snapshots')->where('id', $sid)->first();
+                if ($snapFull === null) { continue; }
+                $snap = $snapFull;
                 // @ANCHOR-20261023-NARU-STARTTIME  発走時刻の前倒しを、オッズ取得とは別にここでも入れます
                 if ($roleOnly !== '2nd') {
                     $st = self::syncLiveStartTime($sid, 'sweep');

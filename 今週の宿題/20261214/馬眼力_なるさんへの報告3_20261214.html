@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>馬眼力 なるさんへの報告③（12/14）</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;max-width:480px;margin:0 auto;padding:14px;line-height:1.75;color:#222;font-size:15px;background:#fafafa}
+h1{font-size:19px;border-bottom:3px solid #2a6;padding-bottom:6px}
+h2{font-size:16px;background:#e8f5ee;padding:6px 10px;border-left:5px solid #2a6;margin-top:26px}
+h3{font-size:15px;margin:16px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;background:#fff}
+th,td{border:1px solid #ccc;padding:5px 6px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}
+.q{background:#fff8e1;border:1px solid #e0b84a;border-radius:8px;padding:10px 12px;margin:10px 0}
+.q b{color:#8a5a00}
+.note{font-size:13px;color:#555}
+ul{padding-left:20px;margin:6px 0}
+</style></head><body>
+<h1>馬眼力　なるさんへの報告③<br><span style="font-size:13px;font-weight:normal">2026年12月14日（月）　豊田</span></h1>
+
+<p>第6.2.1版の組み込みの進み具合と、12/14 にいただいた追加の調べ【1】〜【5】の結果をお伝えします。<br>
+お返事をいただきたい点は3つです（黄色い枠）。</p>
+
+<h2>1　第6.2.1版の組み込みの進み具合</h2>
+<ul>
+<li>本番は今も第26稿のままです。第6.2.1版は「準備中」の印を付けてサーバーに入れてあり、本番では動きません。</li>
+<li>本文は、修正版48の premium_1st_6.2.1.txt・premium_2nd_6.2.1.txt を1文字も変えずに置きました（一致を確認済み）。</li>
+<li>Bands621.php は、ご指定の app/Support/Baganriki/ に置きました。</li>
+<li>修正版48の検算は、こちらの環境でもすべて合格でした（SHA-256 一致 923、--new-only 7本、標準155本）。</li>
+</ul>
+<h3>通し試験（0円・AIへは送らない）</h3>
+<p>12/13 の36レースを、第6.2.1版として凍結し直しました。</p>
+<table>
+<tr><th>見たもの</th><th>結果</th></tr>
+<tr><td>凍結</td><td>36／36 OK</td></tr>
+<tr><td>1st・2nd の送信準備</td><td>36／36 OK</td></tr>
+<tr><td>checkFrozenPair（requireFull=true）</td><td>36／36 OK（凍結した入力そのまま・AIへ送る形の両方）</td></tr>
+<tr><td>17頭・18頭のレース（5レース）</td><td>17・18番人気は REF。強化黄色は全頭分あり（A6・B6・D4＋REF）</td></tr>
+<tr><td>送る本文の大きさ</td><td>元の 19.4％（1st）・19.8％（2nd）</td></tr>
+</table>
+
+<h3>つないだ検査</h3>
+<table>
+<tr><th>検査</th><th>つないだ場所</th></tr>
+<tr><td>checkYellowInput・checkFrozenPair</td><td>凍結のとき</td></tr>
+<tr><td>checkReply</td><td>答えを調べるとき（通常・訂正）</td></tr>
+<tr><td>checkRecovery</td><td>復旧の答えを確かめるとき</td></tr>
+<tr><td>checkMerge</td><td>統合の直後</td></tr>
+</table>
+<p class="note">すべて requireFull=true で呼んでいます。slotRunners（時点ごとの出走馬）は、まだ渡していません。</p>
+
+<div class="q"><b>ご相談①　答えの検査で「止める」のはいつからにしますか</b><br>
+今は4つとも「結果を記録するだけ」にしてあります（スイッチ1つで「止める」に変わります）。<br>
+理由：checkReply は食い違いが1つあると答え全体を止めます。今の本番は「だめな馬・項目だけ外して、残りは使う」作りです。下の【2】のとおり、1st の答えは今の検査でも指摘がとても多いので、最初から止めると、使える答えが大きく減り、予想が出ないレースが出るおそれがあります。第6.2.1版の答えはまだ1件も無いので、通る割合が分かりません。<br><br>
+<b>A</b>：まず記録だけで有料の試験を行い、通る割合を見てから決める（こちらの案）<br>
+<b>B</b>：最初から止める形で試験する</div>
+
+<div class="q"><b>ご相談②　有料の試験の件数と費用</b><br>
+12/13 のレースから6レース（8頭・13頭・15頭・16頭・17頭・18頭を1つずつ）を、第6.2.1版で実際に両AIへ送ります。記録は試験用として残し、お客様の画面には出ません。<br>
+費用の目安：1レース 約0.11ドル（12/13 本番の実績：36レースで 1st 3.27ドル＋2nd 0.69ドル）。訂正が入っても、合計 約1〜1.5ドル（150〜230円ほど）です。<br><br>
+<b>A</b>：この6レースで行ってよい<br>
+<b>B</b>：件数やレースを変える（ご希望をお知らせください）</div>
+
+<div class="q"><b>ご相談③　設定ファイル（スキーマ）の作り方</b><br>
+schema/patch_ref.py --strict が「運用用の馬行定義が不足（通常20欄・復旧18欄）」で止まりました。こちらの復旧の設定は、馬の行が15欄です。<br>
+そこで、patch_ref.py と同じ決まりを、こちらの3本の設定（通常・訂正・復旧）に手で入れました。入れた決まり：band に REF／REFERENCE_ONLY／順位用の根拠IDが要るのは A・B・D だけ／REF は NOT_RANKED・根拠ID空・非公開／method_by_band は3帯とも CAL_3IN_ALL_V6。<br><br>
+<b>A</b>：このままでよい<br>
+<b>B</b>：復旧も18欄にそろえる必要がある（足りない3欄の名前をお知らせください）</div>
+
+<h2>2　追加の調べ【1】黄色10％が比べられなかった理由</h2>
+<p>保存済みの答え（各日36レース）を、直した後の決まり（12/19 から本番で効く形）で組み直した数です。0円です。</p>
+<h3>12/12（土）</h3>
+<table>
+<tr><th>役・帯</th><th>KEEP</th><th>SWAP</th><th>EVIDENCE_BASIS</th><th>NO_BOUNDARY</th><th>TIER_MISMATCH</th><th>YELLOW_UNAVAILABLE</th></tr>
+<tr><td>1st A</td><td>0</td><td>0</td><td>21</td><td>12</td><td>2</td><td>0</td></tr>
+<tr><td>1st B</td><td>0</td><td>0</td><td>11</td><td>23</td><td>1</td><td>0</td></tr>
+<tr><td>1st D</td><td>0</td><td>0</td><td>3</td><td>32</td><td>0</td><td>0</td></tr>
+<tr><td>2nd A</td><td>7</td><td>5</td><td>15</td><td>0</td><td>4</td><td>3</td></tr>
+<tr><td>2nd B</td><td>10</td><td>2</td><td>13</td><td>2</td><td>5</td><td>2</td></tr>
+<tr><td>2nd D</td><td>2</td><td>2</td><td>9</td><td>21</td><td>0</td><td>0</td></tr>
+</table>
+<h3>12/13（日）</h3>
+<table>
+<tr><th>役・帯</th><th>KEEP</th><th>SWAP</th><th>EVIDENCE_BASIS</th><th>NO_BOUNDARY</th><th>TIER_MISMATCH</th><th>YELLOW_UNAVAILABLE</th></tr>
+<tr><td>1st A</td><td>0</td><td>0</td><td>12</td><td>18</td><td>3</td><td>0</td></tr>
+<tr><td>1st B</td><td>0</td><td>0</td><td>10</td><td>22</td><td>1</td><td>0</td></tr>
+<tr><td>1st D</td><td>0</td><td>0</td><td>1</td><td>31</td><td>1</td><td>0</td></tr>
+<tr><td>2nd A</td><td>6</td><td>1</td><td>21</td><td>3</td><td>1</td><td>1</td></tr>
+<tr><td>2nd B</td><td>6</td><td>4</td><td>17</td><td>3</td><td>1</td><td>2</td></tr>
+<tr><td>2nd D</td><td>2</td><td>1</td><td>11</td><td>17</td><td>1</td><td>1</td></tr>
+</table>
+<ul>
+<li>SELECTION_DISABLED は両日とも0件です。</li>
+<li>読めなかった答えは、両日とも 2nd の2件ずつです。1st は0件です。</li>
+<li>直す前（12/12・12/13 の本番）は、比べた件数は0でした。直した後は 12/12 が28件（KEEP 19・SWAP 9）、12/13 が20件（KEEP 14・SWAP 6）で、すべて 2nd です。</li>
+<li>1st は、比べられた帯が1つもありません。理由は【2】【3】です。</li>
+</ul>
+
+<h2>3　【2】7項目の採点不足の内訳</h2>
+<p>AIが ELIGIBLE とした馬について、項目ごとに数えました（検査は今の本番の決まり）。①資料なし　②AI未採点　③検査で無効</p>
+<h3>1st・A帯</h3>
+<table>
+<tr><th>項目</th><th>12/12 採点／①／②／③</th><th>12/13 採点／①／②／③</th></tr>
+<tr><td>H1</td><td>61／7／4／21</td><td>52／10／2／23</td></tr>
+<tr><td>H2</td><td>18／0／13／62</td><td>22／0／11／54</td></tr>
+<tr><td>H3</td><td>53／0／14／26</td><td>39／0／15／33</td></tr>
+<tr><td>H4</td><td>11／0／16／66</td><td>11／0／13／63</td></tr>
+<tr><td>H5</td><td>0／0／16／77</td><td>3／0／17／67</td></tr>
+<tr><td>V2</td><td>2／7／21／63</td><td>0／10／21／56</td></tr>
+<tr><td>V5</td><td>18／0／16／59</td><td>15／0／24／48</td></tr>
+</table>
+<h3>2nd・A帯</h3>
+<table>
+<tr><th>項目</th><th>12/12 採点／①／②／③</th><th>12/13 採点／①／②／③</th></tr>
+<tr><td>H1</td><td>155／24／0／21</td><td>138／30／0／27</td></tr>
+<tr><td>H2</td><td>179／0／0／21</td><td>163／0／0／31</td></tr>
+<tr><td>H3</td><td>175／0／3／22</td><td>156／0／7／31</td></tr>
+<tr><td>H4</td><td>165／0／0／35</td><td>158／0／0／36</td></tr>
+<tr><td>H5</td><td>179／0／0／21</td><td>163／0／0／31</td></tr>
+<tr><td>V2</td><td>128／24／0／48</td><td>112／30／0／53</td></tr>
+<tr><td>V5</td><td>173／0／0／27</td><td>164／0／0／30</td></tr>
+</table>
+<p class="note">B帯・D帯も同じ傾向です（1st は③が大半、2nd はほぼ採点済み）。</p>
+<h3>同じ馬・同じ項目で、2nd は通ったのに 1st は通らなかった件数</h3>
+<table>
+<tr><th>項目</th><th>12/12</th><th>12/13</th></tr>
+<tr><td>H1</td><td>31</td><td>33</td></tr>
+<tr><td>H2</td><td>82</td><td>69</td></tr>
+<tr><td>H3</td><td>50</td><td>53</td></tr>
+<tr><td>H4</td><td>90</td><td>82</td></tr>
+<tr><td>H5</td><td>99</td><td>89</td></tr>
+<tr><td>V2</td><td>72</td><td>67</td></tr>
+<tr><td>V5</td><td>81</td><td>80</td></tr>
+</table>
+<p>内訳は、7〜8割が「③検査で無効」、残りが「②AI未採点」です。</p>
+<h3>1st の答えで多い検査の指摘（頭数）</h3>
+<table>
+<tr><th>指摘</th><th>12/12</th><th>12/13</th></tr>
+<tr><td>H5 の採点の資料が合わない</td><td>109</td><td>103</td></tr>
+<tr><td>単複（win_place）の支持の資料が無い</td><td>99</td><td>127</td></tr>
+<tr><td>V2 の採点の資料が合わない</td><td>89</td><td>91</td></tr>
+<tr><td>H2 の採点の資料が合わない</td><td>82</td><td>61</td></tr>
+<tr><td>V5 の採点の資料が合わない</td><td>79</td><td>66</td></tr>
+<tr><td>H4 の採点の資料が合わない</td><td>78</td><td>47</td></tr>
+<tr><td>ほかの馬の資料を引いている</td><td>27</td><td>63</td></tr>
+</table>
+<p>1st（SOURCE_DICT_V3）と 2nd（SOURCE_TABLE_V1）で、資料の復元そのものに差があるかは、まだ言い切れません。1st では「ほかの馬の資料を引く」「単複の資料を引かない」が目立つので、1st が辞書の番号を取り違えている見込みが高いと見ています。同じ馬・同じ項目の引き方を 1st と 2nd で並べる調べを、次に行います（0円）。</p>
+
+<h2>4　【3】AIの順位表の不具合</h2>
+<table>
+<tr><th>役</th><th>種類</th><th>表</th><th>12/12</th><th>12/13</th></tr>
+<tr><td rowspan="4">1st</td><td rowspan="3">非適格馬の混入</td><td>band_ranks</td><td>282</td><td>256</td></tr>
+<tr><td>evidence_band_ranks</td><td>282</td><td>256</td></tr>
+<tr><td>selection_ranks</td><td>256</td><td>238</td></tr>
+<tr><td>適格馬の漏れ</td><td>selection_ranks</td><td>5</td><td>4</td></tr>
+<tr><td rowspan="3">2nd</td><td>適格馬の漏れ</td><td>selection_ranks</td><td>184</td><td>137</td></tr>
+<tr><td>非適格馬の混入</td><td>3つの表の合計</td><td>3</td><td>14</td></tr>
+<tr><td>他の帯の混入</td><td>3つの表の合計</td><td>1</td><td>3</td></tr>
+</table>
+<ul>
+<li>馬番の重複は、両日とも0件です。</li>
+<li>1st は、非適格の馬を順位表に入れてしまう形がほとんどです。検査後の帯の順位の決め方は、1st は両日とも全部の帯が EVIDENCE でした（12/12：A22・B18・D3、12/13：A25・B20・D8）。</li>
+<li>2nd は、selection_ranks に適格の馬を書き落とす形がほとんどです。</li>
+</ul>
+
+<h2>5　【4】黄色0％と10％の比較、入れ替え15件の中身</h2>
+<table>
+<tr><th>日</th><th>今の本番</th><th>直した後・黄色10％</th></tr>
+<tr><td>12/12</td><td>64／205頭　79.1％</td><td>62／205頭　75.7％</td></tr>
+<tr><td>12/13</td><td>72／211頭　88.5％</td><td>72／211頭　88.5％</td></tr>
+</table>
+<p class="note">複勝の的中頭数／候補の頭数と回収率です。候補が減ったレース・組み立てに失敗したレースは、両日とも0です。<br>
+「直した後・黄色0％」は、試験用の切り方で組み立てに失敗するレースが出ました（12/12 が6、12/13 が5）。残りのレースだけの数字は 12/12 が 51／169頭 79.1％、12/13 が 62／181頭 91.7％ ですが、レース数が違うので、そのまま比べられません。失敗の原因を直してから、出し直します。</p>
+<h3>入れ替え15件（すべて 2nd）</h3>
+<table>
+<tr><th>レース・帯</th><th>外した馬</th><th>入れた馬</th></tr>
+<tr><td>12/12 中京1R A</td><td>5番（6人気・14着）</td><td>1番（5人気・10着）</td></tr>
+<tr><td>12/12 中京10R A</td><td>7番（3人気・5着）</td><td>3番（5人気・4着）</td></tr>
+<tr><td>12/12 中京4R A</td><td>16番（2人気・6着）</td><td><b>7番（1人気・1着・150円）</b></td></tr>
+<tr><td>12/12 中山2R A</td><td>16番（2人気・4着）※候補に残る</td><td><b>13番（1人気・1着・190円）</b></td></tr>
+<tr><td>12/12 中山2R B</td><td>7番（8人気・10着）</td><td>9番（9人気・7着）</td></tr>
+<tr><td>12/12 中山2R D</td><td><b>10番（11人気・3着・550円）</b></td><td>2番（12人気・6着）</td></tr>
+<tr><td>12/12 中山3R B</td><td>8番（10人気・11着）</td><td>10番（9人気・12着）</td></tr>
+<tr><td>12/12 中山3R D</td><td>9番（13人気・8着）</td><td>14番（11人気・7着）</td></tr>
+<tr><td>12/12 中山9R A</td><td><b>4番（4人気・3着・170円）</b></td><td>5番（6人気・4着）※最終候補には入らず</td></tr>
+<tr><td>12/13 中山1R B</td><td>1番（7人気・8着）</td><td>11番（8人気・11着）</td></tr>
+<tr><td>12/13 中山12R A</td><td><b>6番（5人気・3着・240円）</b>※候補に残る</td><td><b>13番（3人気・2着・250円）</b></td></tr>
+<tr><td>12/13 中山12R B</td><td>2番（8人気・4着）</td><td>7番（9人気・8着）</td></tr>
+<tr><td>12/13 中山8R B</td><td>10番（9人気・9着）</td><td>1番（8人気・6着）</td></tr>
+<tr><td>12/13 阪神2R B</td><td>1番（8人気・8着）</td><td>2番（9人気・4着）</td></tr>
+<tr><td>12/13 阪神3R D</td><td>14番（12人気・13着）</td><td>10番（11人気・7着）</td></tr>
+</table>
+<p>太字は複勝に入った馬です。入れた馬が複勝に入ったのは3件、外した馬が複勝に入ったのは3件（うち1件は候補に残りました）です。2日分・15件なので、良し悪しはまだ言えません。</p>
+
+<h2>6　【5】過去データを消さずに残す方法と容量</h2>
+<ul>
+<li>今は、毎週土曜 5:50 に、レース・オッズ・出走馬・成績・中央値などの表を消しています。予想の組み直しにはレースの行が要るので、前の週は組み直せません（12/5・12/6 が組み直せなかったのは、このためです）。</li>
+<li>6分前の入力・AIの答えの原文・検査の前後・公開した候補・払戻は、今も消していません。</li>
+<li>案：土曜 5:50 に消す前に、レース・オッズ・出走馬・成績・中央値を「保管用の表」へ写します。増える量は週に約3MB（年に約150MB）です。</li>
+<li>6分前の入力は週に約190MB（年に約10GB）増えます。サーバーのディスクは 50GB のうち空きが 33GB なので、1〜2年は足ります。空きは毎月見ます。</li>
+<li>この案でよければ、12/18（金）までに入れて、12/19・12/20 の分から残します。</li>
+</ul>
+
+<h2>7　このあとの予定</h2>
+<ul>
+<li>standard・medium の全頭強化黄色の表示と記録</li>
+<li>有料の試験（ご相談②のお返事のあと）</li>
+<li>切り替え・戻しの一式の用意。12/17（木）に、12/19（土）から使うかどうかをご相談します。入れる場合は 12/18（金）の午前に本番へ入れます。</li>
+</ul>
+</body></html>
