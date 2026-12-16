@@ -293,7 +293,9 @@ class SummaryMakeBaganrikiBrain extends Command
 
                 $this->info("[ループ {$batchIndex}/" . ($batchCount - 1) . "] API 送信中... (今回 " . count($batchAnalyses) . " 件 / 一致率 {$hitRate}% ({$batchHits}/{$batchTotal}) / プロンプト " . number_format(mb_strlen($prompt)) . " 文字)");
 
-                $response = $this->anthropic->send($prompt, $brainSystemPrompt);
+                // $response = $this->anthropic->send($prompt, $brainSystemPrompt);   // 旧（〜20261215）：待ち時間は既定の120秒
+                // @ANCHOR-20261215-BRAIN-TIMEOUT  12/14 0:00・12/15 6:40 と2回続けて120秒で時間切れ（返事が来る前に切れていた）。この処理だけ待ち時間を300秒に。送る中身・費用は同じ
+                $response = $this->anthropic->send($prompt, $brainSystemPrompt, timeout: 300);
 
                 $loopElapsed = round(microtime(true) - $loopStartedAt, 1);
 

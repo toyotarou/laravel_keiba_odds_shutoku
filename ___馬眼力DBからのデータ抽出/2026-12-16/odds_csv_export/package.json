@@ -1,0 +1,12 @@
+{
+  "name": "odds_csv_export",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "mysql2": "^3.27.0",
+    "zod": "^3.25.76"
+  }
+}

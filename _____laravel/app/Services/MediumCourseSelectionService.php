@@ -819,14 +819,23 @@ final class MediumCourseSelectionService
     {
         // 20261201 v1.4.3：強化スコアで決めたときは「強化スコアは8番29.12点（6頭中2位）、9番23.82点（3位）で8番が上」
         if (($winner['yellow_method'] ?? 'SCREEN') === 'CAL') {
-            $cal = fn (array $h) => "{$h['horse_no']}番" . number_format($h['yellow_cal_score'], 2) . '点（6頭中' . intdiv($h['yellow_cal_rank_x2'] + 1, 2) . '位）';
+            // $cal = fn (array $h) => "{$h['horse_no']}番" . number_format($h['yellow_cal_score'], 2) . '点（6頭中' . intdiv($h['yellow_cal_rank_x2'] + 1, 2) . '位）';   // 旧（〜20261215）
+            // @ANCHOR-20261215-MEDIUM-REASON-NO-FORMULA  よっしーさん 12/14：選び方を推測されないよう、「6頭中○位」（比べる範囲）は出さない。点数は残す
+            $cal = fn (array $h) => "{$h['horse_no']}番" . number_format($h['yellow_cal_score'], 2) . '点';
             // return '発走6分前の強化スコアは' . $cal($winner) . '、' . $cal($loser) . "で{$winner['horse_no']}番が上";   // 旧（〜12/6）
             // @ANCHOR-20261206-RENAME-CALIBRATED  お客様に見せる文では、強化スコアを「馬眼力指数」と呼ぶ（よっしーさん 12/5）
             return '発走6分前の馬眼力指数は' . $cal($winner) . '、' . $cal($loser) . "で{$winner['horse_no']}番が上";
         }
-        $one = fn (array $h) => "{$h['horse_no']}番" . number_format($h['yellow_median_win_odds'] / $h['win_odds'][6], 2)
-            . '（中央値' . self::odds($h['yellow_median_win_odds']) . '÷単勝' . self::odds($h['win_odds'][6]) . '）';
-        return '発走6分前の黄色期待値数は' . $one($winner) . '、' . $one($loser) . "で{$winner['horse_no']}番が上";
+        // $one = fn (array $h) => "{$h['horse_no']}番" . number_format($h['yellow_median_win_odds'] / $h['win_odds'][6], 2)
+        //     . '（中央値' . self::odds($h['yellow_median_win_odds']) . '÷単勝' . self::odds($h['win_odds'][6]) . '）';
+        // return '発走6分前の黄色期待値数は' . $one($winner) . '、' . $one($loser) . "で{$winner['horse_no']}番が上";   // 旧（〜20261215）
+        // @ANCHOR-20261215-MEDIUM-REASON-NO-FORMULA  計算の中身（中央値÷単勝）は出さず、数字と「いつもの同じ人気の馬より買われているか」の一言だけにする。呼び名は画面と同じ「期待数値」
+        $one = static function (array $h): string {
+            $v = $h['yellow_median_win_odds'] / $h['win_odds'][6];
+            $word = $v > 1 ? 'いつもの同じ人気より買われている' : ($v < 1 ? 'いつもの同じ人気ほどは買われていない' : 'いつもの同じ人気と同じくらい');
+            return "{$h['horse_no']}番" . number_format($v, 2) . "（{$word}）";
+        };
+        return '発走6分前の期待数値は' . $one($winner) . '、' . $one($loser) . "で{$winner['horse_no']}番が上";
     }
 
     private static function odds(?float $value): string

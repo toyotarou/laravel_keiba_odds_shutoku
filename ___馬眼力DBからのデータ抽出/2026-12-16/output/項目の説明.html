@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>馬眼力データ 項目の説明</title>
+<style>
+  body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #222; line-height: 1.7; font-size: 15px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  h2 { font-size: 17px; margin: 28px 0 8px; padding-left: 8px; border-left: 4px solid #2a6ad8; }
+  .card { background: #fff; border-radius: 10px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .item { border-bottom: 1px solid #eee; padding: 8px 0; }
+  .item:last-child { border-bottom: none; }
+  .name { font-weight: bold; color: #1b4fa8; }
+  .note { font-size: 13px; color: #666; }
+  .missing { color: #c0392b; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { border-bottom: 1px solid #eee; padding: 6px 4px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<h1>馬眼力データ 項目の説明</h1>
+
+<div class="card">
+  <table>
+    <tr><th>ファイル名</th><td>baganriki_odds_selection_20251216_20261215.csv</td></tr>
+    <tr><th>対象期間</th><td>2025年12月16日〜2026年12月15日の中央競馬</td></tr>
+    <tr><th>件数</th><td>111開催日・3,462レース・47,777頭（1頭＝1行）</td></tr>
+    <tr><th>取得元</th><td>馬眼力に保存しているデータのみ</td></tr>
+    <tr><th>形式</th><td>CSV（Excelでそのまま開けます）</td></tr>
+  </table>
+</div>
+
+<h2>「欠損」について</h2>
+<div class="card">
+  馬眼力に保存されていないデータは、推測で埋めずに <span class="missing">欠損</span> と記載しています。<br>
+  どの表から取ったかは、右端の「取得元」の列に記載しています。
+</div>
+
+<h2>レースの情報</h2>
+<div class="card">
+  <div class="item"><span class="name">日付・競馬場・回・日目・R・レース名</span><br>レースを特定する情報です。</div>
+  <div class="item"><span class="name">グレード</span><br>GⅠ／GⅡ／GⅢ／リステッド（障害は J･GⅠ など）。重賞でないレースは空欄です。</div>
+  <div class="item"><span class="name">クラス・条件</span><br>「3歳未勝利」「4歳以上1勝クラス」など。<br><span class="note">2026年10月24日以前の特別戦（例：香取特別）は、何勝クラスかの記録がないため 629レースが欠損です。重賞・リステッドは「オープン」と記載しています。</span></div>
+  <div class="item"><span class="name">芝ダ・距離</span><br>コースの種類と距離（メートル）です。</div>
+  <div class="item"><span class="name">出走頭数</span><br>実際に走った頭数です（取消・除外を除く）。</div>
+  <div class="item"><span class="name">登録頭数（取消・除外を含む）</span><br>出馬表に載った頭数です。</div>
+</div>
+
+<h2>馬と結果</h2>
+<div class="card">
+  <div class="item"><span class="name">馬番・馬名</span></div>
+  <div class="item"><span class="name">最終人気順・最終単勝オッズ・最終複勝オッズ下限／上限</span><br>締切後の確定オッズと人気順です。1年分そろっています。</div>
+  <div class="item"><span class="name">確定着順</span></div>
+  <div class="item"><span class="name">中止・取消・除外</span><br>該当する馬だけ記載しています。</div>
+  <div class="item"><span class="name">単勝払戻・複勝払戻（100円あたり）</span><br>払戻がない馬は 0 です。<br><span class="note">7頭立て以下のレースは複勝が2着までのため、3着馬は 0 になります。払戻金の記録がない15レースは欠損です。</span></div>
+</div>
+
+<h2>オッズの推移</h2>
+<div class="card">
+  <div class="item"><span class="name">単勝24分前・21分前・18分前・15分前・12分前・9分前・6分前・3分前・締切時</span><br>発走前の各時点の単勝オッズです。<br><span class="note">2026年6月6日から保存を始めたため、それより前は欠損です。</span></div>
+  <div class="item"><span class="name">複勝6分前下限・上限</span><br>発走6分前の複勝オッズです。<br><span class="note">保存している範囲が限られるため、多くの行が欠損です。</span></div>
+  <div class="item"><span class="name">6分前オッズ取得時刻</span><br>6分前のオッズを実際に取得した時刻です。</div>
+  <div class="item"><span class="name">朝オッズ・発売開始からの全推移・複勝（6分前以外）</span><br><span class="missing">欠損</span>（馬眼力では保存していないため）</div>
+</div>
+
+<h2>馬眼力の選出記録</h2>
+<div class="card">
+  <div class="item"><span class="name">ファースト選出・セカンド選出・最終統合選出</span><br>
+    1 ＝ 選出した馬<br>
+    0 ＝ 選出しなかった馬<br>
+    欠損 ＝ そのレースの記録がない
+  </div>
+  <div class="item"><span class="note">2026年8月から記録があります（最終統合は9月22日から）。途中で予想の方式を切り替えたため、11月7日より前は旧方式、11月7日以降は新方式の記録です。予想を出せなかったレースは欠損です。</span></div>
+</div>
+
+<h2>取得元</h2>
+<div class="card">
+  <div class="item"><span class="name">取得元：結果・払戻／クラス・グレード／オッズ推移／馬眼力の選出</span><br>それぞれの値を、馬眼力のどの表から取ったかを記載しています。</div>
+</div>
+
+</body>
+</html>
