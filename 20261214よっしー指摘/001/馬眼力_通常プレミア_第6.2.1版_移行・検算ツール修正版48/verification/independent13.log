@@ -1,8 +1,0 @@
-version {'old_accepted': 12, 'pairs_written': 3, 'normal': 72, 'recovery': 18}
-version_annotated {'old_accepted': 12, 'pairs_written': 3, 'normal': 72, 'recovery': 18}
-eligible {'old_accepted': 12, 'pairs_written': 3, 'normal': 72, 'recovery': 18}
-eligible_annotated {'old_accepted': 12, 'pairs_written': 3, 'normal': 72, 'recovery': 18}
-reason {'old_accepted': 12, 'pairs_written': 3, 'normal': 72, 'recovery': 18}
-reason_wrapped {'old_accepted': 12, 'pairs_written': 3, 'normal': 72, 'recovery': 18}
-reason_dependent {'old_accepted': 12, 'pairs_written': 3, 'normal': 72, 'recovery': 18}
-連動条件21構成で通常504件、復旧126件をすべて受理。原本と共有定義は不変。

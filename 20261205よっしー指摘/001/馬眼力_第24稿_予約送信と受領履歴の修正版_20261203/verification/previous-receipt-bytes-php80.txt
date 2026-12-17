@@ -1,6 +1,0 @@
-{"source_bytes":["both","wrong"],"observed":["RESPONSE_HASH_MISMATCH",0,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"source_bytes":["both","absent"],"observed":["RESPONSE_HASH_MISMATCH",0,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"source_bytes":["both","restored"],"observed":["REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"source_bytes":["column-only","wrong"],"observed":["RESPONSE_HASH_MISMATCH",0,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"source_bytes":["column-only","absent"],"observed":["RESPONSE_HASH_MISMATCH",0,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"source_bytes":["column-only","restored"],"observed":["REPAIRABLE",13,true,true,1,["pub-20261108-5-08-2-2-900-c2161217e685"]]}

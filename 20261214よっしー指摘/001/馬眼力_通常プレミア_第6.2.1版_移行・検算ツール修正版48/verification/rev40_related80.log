@@ -1,3 +1,0 @@
-{"market_reject":324,"market_accept":12,"gap_reject":112,"gap_wrong_pair_reject":16,"gap_accept":16,"last_reject":12,"last_accept":8} 合計 500 不一致 0 []
-断層の確認と採点 {"checkReply_accept":100,"checkRecovery_accept":100,"checkReply_reject":228,"checkRecovery_reject":228} 合計 656 不一致 0
-通常・復旧の理由、根拠、識別欄 {"checkYellowInput_accept":18,"checkYellowInput_reject":18,"checkReply_accept":126,"checkReply_reject":1872,"checkRecovery_accept":126,"checkRecovery_reject":1620} 合計 3780件、不一致 0件

@@ -1,3 +1,0 @@
-展開後CLI単体、標準ライブラリだけで移行。日本語・空白を含むパス、UTF-8 BOM付き入力。
-3規格 × 2版で通常・復旧の2ファイルを再読込。既存ディレクトリの上書き防止、矛盾時の未出力、原本不変に合格。
-{'written': 6, 'normal': 72, 'audit_off': 72, 'audit_rejected': 72, 'recovery': 36, 'overwrite_prevented': 6, 'stopped': 6}

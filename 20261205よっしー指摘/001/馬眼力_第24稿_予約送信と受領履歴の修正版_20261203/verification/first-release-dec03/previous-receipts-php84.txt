@@ -1,4 +1,0 @@
-{"timestamp_case":"attempt alternate","observed":[1794101457700000,false,null,false,"STATE_CHANGED","REPAIRABLE",13,1,2,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"timestamp_case":"audit alternate","observed":[1794101457700000,false,null,false,"STATE_CHANGED","REPAIRABLE",13,2,3,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"timestamp_case":"both alternate","observed":[1794101457700000,false,null,false,"STATE_CHANGED","REPAIRABLE",13,3,4,["pub-20261108-5-08-2-2-900-c2161217e685"]]}
-{"timestamp_case":"one microsecond later","observed":[null,false,null,false,"STATE_CHANGED","RECEIVE_TIME_INVALID",0,4,4,["pub-20261108-5-08-2-2-900-c2161217e685"]]}

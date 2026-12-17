@@ -1,8 +1,0 @@
-{"case":"receipt-first","receipt":"OK","slot":"RECEIVED","first_sends":1,"correction_sends":1,"earlier":[],"latest":[1,2],"revision":1,"diagnostics":[]}
-{"case":"receipt-at-cutoff","receipt":"OK","slot":"RECEIVED","first_sends":1,"correction_sends":1,"earlier":[],"latest":[1,2],"revision":1,"diagnostics":[]}
-{"case":"patrol-at-cutoff","receipt":"OK","slot":"RECEIVED","first_sends":1,"correction_sends":1,"earlier":[1],"latest":[1,2],"revision":2,"diagnostics":[]}
-{"case":"cleanup-first","receipt":"TERMINAL","slot":"UNKNOWN_RESULT","first_sends":1,"correction_sends":1,"earlier":[1],"latest":[1],"revision":1,"diagnostics":[]}
-{"case":"actually-late","receipt":"DEADLINE_PASSED","slot":"UNKNOWN_RESULT","first_sends":1,"correction_sends":1,"earlier":[],"latest":[1],"revision":1,"diagnostics":[]}
-{"case":"no-response","receipt":"CONNECTION","slot":"UNKNOWN_RESULT","first_sends":1,"correction_sends":1,"earlier":[1],"latest":[1],"revision":2,"diagnostics":[]}
-{"case":"after-publication-cutoff","receipt":"OK","slot":"RECEIVED","first_sends":1,"correction_sends":1,"earlier":[1],"latest":[1],"revision":1,"diagnostics":[]}
-PASS 7 monotonic W1 correction-recovery cases through the formal API; one initial and one correction each

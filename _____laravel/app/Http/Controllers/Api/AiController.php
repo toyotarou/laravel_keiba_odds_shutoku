@@ -123,6 +123,59 @@ class AiController extends Controller
      *   ・隣り合う2頭の比：こちら fixed_gap_win_ratio・fixed_gap_place_ratio ／ 検査 W・P
      */
     public const BANDS621_CHECKER_VIEW_VERSION = 'CHECKER_VIEW_20261214_02';   // 読み替えの決まりの版（試験の記録に残す）
+    /**
+     * @ANCHOR-20261216-CHECK-KIND  なる 12/16 ⑪A：checkReply の結果を「表記の違い」と「採点・選出に影響しうる不一致」に分けて記録する（記録だけ・予想は止めない）
+     *   表記＝サーバーが自分で計算し直す所（合計点 SCORE_SUMMARY）と、AIの自己申告の欄（VALIDATION_ISSUES）。それ以外は影響しうる不一致
+     *   レース・役は記録の行（attempt）に、馬番・場所は checkReply が最初の1つで止まる作りのため出せない（今は記録しない）
+     */
+    public const BANDS621_NOTATION_CODES = ['BANDS621_SCORE_SUMMARY', 'BANDS621_VALIDATION_ISSUES'];
+    public static function bands621CheckKind(?string $check): ?string
+    {
+        if ($check === null) { return null; }
+        if ($check === 'OK') { return 'OK'; }
+        $code = (string) (strtok($check, ' :：') ?: '');
+        return in_array($code, self::BANDS621_NOTATION_CODES, true) ? 'NOTATION' : 'MAY_AFFECT_SCORE_OR_SELECTION';
+    }
+
+    /**
+     * @ANCHOR-20261217-MANUAL-HOLD  なる 12/17：レース単位の手動の公開停止・解除（明確な誤選出が分かったときだけ使う。自動の保留はしない）
+     *   置き場：storage/app/baganriki/hold/<race_id>.json（今の状態と、止めた・外した日時と理由の履歴）。操作はサーバーのコマンドだけ（管理者のみ）
+     *   ログ：storage/logs/prediction_manual_hold.log に1行ずつ足す
+     */
+    private static array $manualHoldCache = [];
+    public static function manualHoldPath(string $raceId): string
+    {
+        return storage_path('app/baganriki/hold/' . preg_replace('/[^0-9A-Za-z\-]/', '', $raceId) . '.json');
+    }
+    /** 止めていれば ['at'=>…, 'reason'=>…]、止めていなければ null（読めないファイルは「止めていない」とせず、止めている側に倒す） */
+    public static function manualHoldOf(string $raceId): ?array
+    {
+        if (array_key_exists($raceId, self::$manualHoldCache) && !app()->runningInConsole()) { return self::$manualHoldCache[$raceId]; }
+        $p = self::manualHoldPath($raceId); $v = null;
+        if (is_file($p)) {
+            $j = json_decode((string) @file_get_contents($p), true);
+            if (!is_array($j)) { $v = ['at' => null, 'reason' => '停止のファイルが読めません']; }
+            elseif (($j['held'] ?? false) === true) { $v = ['at' => $j['at'] ?? null, 'reason' => $j['reason'] ?? '']; }
+        }
+        return self::$manualHoldCache[$raceId] = $v;
+    }
+    /** 止める（$on=true）／外す（$on=false）。日時と理由を履歴とログに残す */
+    public static function manualHoldSet(string $raceId, bool $on, string $reason): array
+    {
+        $p = self::manualHoldPath($raceId);
+        $dir = dirname($p);
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true)) { throw new \RuntimeException('置き場を作れません：' . $dir); }
+        $now = date('Y-m-d H:i:s');
+        $cur = is_file($p) ? (json_decode((string) file_get_contents($p), true) ?: []) : [];
+        $hist = is_array($cur['history'] ?? null) ? $cur['history'] : [];
+        $hist[] = ['action' => $on ? 'HOLD' : 'RELEASE', 'at' => $now, 'reason' => $reason];
+        $doc = ['race_id' => $raceId, 'held' => $on, 'at' => $now, 'reason' => $reason, 'history' => $hist];
+        if (file_put_contents($p, json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) === false) { throw new \RuntimeException('書けません：' . $p); }
+        @file_put_contents(storage_path('logs/prediction_manual_hold.log'), $now . "\t" . $raceId . "\t" . ($on ? 'HOLD' : 'RELEASE') . "\t" . str_replace(["\t", "\n"], ' ', $reason) . "\n", FILE_APPEND | LOCK_EX);
+        unset(self::$manualHoldCache[$raceId]);
+        return $doc;
+    }
+
     public static function bands621CheckerView(array $input): array
     {
         $json = json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
@@ -1920,6 +1973,10 @@ class AiController extends Controller
     private function predictionAnswerForRace(string $raceId, object $row, string $date,
                                              $kaisuu, $basho, $day, $race): ?array
     {
+        // @ANCHOR-20261217-MANUAL-HOLD  手で公開を止めたレースは、予想の中身を返さない（保存済みの答え・公開記録は消さない。止めを外せば元どおり出る）
+        if (self::manualHoldOf($raceId) !== null) {
+            return self::predictionUndetermined($date, $kaisuu, $basho, $day, $race, 'このレースの予想は、確認のため公開を止めています');
+        }
         $startedAt = microtime(true);
         $finishedKey = null;
         try {
@@ -3927,6 +3984,17 @@ class AiController extends Controller
         if (BaganrikiCandidateSelection::bands621($src['prompt_version'] ?? null)) {
             try { \App\Support\Baganriki\Bands621::checkReply(self::bands621CheckerView($src), $res, true); $bands621Check = 'OK'; }
             catch (\Throwable $bandsError) { $bands621Check = mb_substr($bandsError->getMessage(), 0, 300); }
+            // @ANCHOR-20261217-CHECKREPLY-ALL  なる 12/16 確認②A：不合格のときだけ、最初で止めずに不一致を全部（馬番つき）記録する。合否と先頭の理由は上のまま。
+            //   診断が例外になっても予想は止めない（記録だけ）。保存済み18件で1回あたり最大116ミリ秒
+            if ($bands621Check !== 'OK') {
+                try {
+                    $bands621Issues = [];
+                    foreach (\App\Support\Baganriki\Bands621::diagnoseReply(self::bands621CheckerView($src), $res, true) as $issue) {
+                        $bands621Issues[] = [$issue['code'], $issue['horse_no'], self::bands621CheckKind($issue['code'])];
+                        if (count($bands621Issues) >= 400) break;
+                    }
+                } catch (\Throwable $diagError) { $bands621Issues = [['BANDS621_DIAGNOSE_FAILED', null, null]]; }
+            }
             if ($bands621Check !== 'OK' && self::$bands621ReplyCheckEnforce) {
                 $out['stage'] = 'bands621'; $out['code'] = strtok($bands621Check, ' :：') ?: 'BANDS621_CHECK';
                 $out['reason'] = $bands621Check;
@@ -4177,6 +4245,8 @@ class AiController extends Controller
         $out['salvaged']     = $salvaged;
         $out['diag']         = [
             'bands621_check' => $bands621Check,   // @ANCHOR-20261214-BANDS621
+            'bands621_check_kind' => self::bands621CheckKind($bands621Check),   // @ANCHOR-20261216-CHECK-KIND
+            'bands621_issues' => $bands621Issues ?? null,   // @ANCHOR-20261217-CHECKREPLY-ALL [コード, 馬番かnull（回答全体）, 表記/影響しうる]
             'findings'   => $d['findings'],
             'missing'    => $d['missing'],
             'duplicated' => $d['duplicated'],
@@ -4660,6 +4730,11 @@ class AiController extends Controller
         $snap = \DB::table('t_horse_odds_finder_snapshots')->where('id', $snapshotId)->first();
         if ($snap === null) {
             $out['code'] = 'NO_SNAPSHOT'; $out['reason'] = '凍結入力がありません';
+            return $out;
+        }
+        // @ANCHOR-20261217-MANUAL-HOLD  手で公開を止めているあいだは、自動の公開・再公開もしない（選び方・採点は変えない）
+        if (self::manualHoldOf((string) $snap->race_id) !== null) {
+            $out['code'] = 'MANUAL_HOLD'; $out['reason'] = '手で公開を止めています';
             return $out;
         }
         // 原応答手渡しは、ジャーナルがあるレースでは受け付けません（契約10章）

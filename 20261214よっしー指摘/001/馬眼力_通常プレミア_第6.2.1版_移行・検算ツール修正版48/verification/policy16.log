@@ -1,2 +1,0 @@
-{"valid":{"accepted":6},"old_excerpt":{"accepted":12},"mode_policy_id_copy":{"rejected":6},"mode_policy_id_frozen":{"rejected":6},"mode_policy_id_missing_left":{"rejected":6},"mode_policy_id_missing_right":{"rejected":6},"learning_stage_copy":{"rejected":6},"learning_stage_frozen":{"rejected":6},"learning_stage_missing_left":{"rejected":6},"learning_stage_missing_right":{"rejected":6}}
-failed=0

@@ -37,9 +37,35 @@ final class Bands621
         'VOLATILE' => [4=>[2,1,1], 5=>[2,2,1], 6=>[3,2,1], 7=>[3,3,1]],
     ];
 
+    // private static function need(bool $ok, string $code): void
+    // {
+    //     if (!$ok) throw new InvalidArgumentException('BANDS621_' . $code);
+    // }   // 旧（〜20261217）
+    // @ANCHOR-20261217-CHECKREPLY-ALL  なる 12/16 確認②A：合否と先頭の理由は今までどおり（最初の不一致で例外）。
+    //   診断（diagnoseReply）のときだけ、例外にせず不一致を全部ためて、最後まで見る。馬の行を見ている間は馬番も残す
+    private static ?array $diagCollected = null;
+    private static ?int $diagHorse = null;
     private static function need(bool $ok, string $code): void
     {
-        if (!$ok) throw new InvalidArgumentException('BANDS621_' . $code);
+        if ($ok) return;
+        if (self::$diagCollected !== null) { self::$diagCollected[] = ['code' => 'BANDS621_' . $code, 'horse_no' => self::$diagHorse]; return; }
+        throw new InvalidArgumentException('BANDS621_' . $code);
+    }
+
+    /**
+     * @ANCHOR-20261217-CHECKREPLY-ALL  checkReply と同じ検査を、最初の不一致で止めずに最後まで流し、不一致を全部返す（診断用。合否は checkReply で決める）
+     *   返す行：['code'=>…, 'horse_no'=>馬番か null（回答全体の不一致）]。途中で続けられなくなったときは 'BANDS621_CHECK_ABORTED' を最後に足す（検査不能）
+     */
+    public static function diagnoseReply(array $frozen, array $reply, bool $requireFull = false, array $slotRunners = []): array
+    {
+        self::$diagCollected = []; self::$diagHorse = null;
+        try {
+            try { self::checkReply($frozen, $reply, $requireFull, $slotRunners); }
+            catch (\Throwable $e) { self::$diagCollected[] = ['code' => 'BANDS621_CHECK_ABORTED', 'horse_no' => self::$diagHorse, 'reason' => mb_substr($e->getMessage(), 0, 120)]; }
+            $out = []; $seen = [];
+            foreach (self::$diagCollected as $r) { $k = $r['code'] . '|' . json_encode($r['horse_no']); if (isset($seen[$k])) continue; $seen[$k] = true; $out[] = $r; }
+            return $out;
+        } finally { self::$diagCollected = null; self::$diagHorse = null; }
     }
 
     private static function sequence(mixed $list, string $code): array
@@ -2697,6 +2723,7 @@ final class Bands621
         foreach (self::sequence($reply['horses'] ?? null, 'HORSES') as $row) {
             $h = $row['horse_no'] ?? null;
             $b = $row['band'] ?? null;
+            self::$diagHorse = is_int($h) ? $h : null;   // @ANCHOR-20261217-CHECKREPLY-ALL
             self::need(is_int($h) && isset($map[$h]) && $map[$h] === $b && !isset($horses[$h]), 'HORSE');
             self::need(!array_key_exists('buy_recommended', $row), 'HORSE_FIELDS');
             $horses[$h] = $row;
@@ -2731,6 +2758,7 @@ final class Bands621
             $members[$b][] = $h;
             if (!$complete) $basis[$b] = 'EVIDENCE';
         }
+        self::$diagHorse = null;   // @ANCHOR-20261217-CHECKREPLY-ALL
         self::need(count($horses) === count($map), 'HORSE_SET');
         foreach ($members as $b => $numbers) {
             foreach ($numbers as $h) {

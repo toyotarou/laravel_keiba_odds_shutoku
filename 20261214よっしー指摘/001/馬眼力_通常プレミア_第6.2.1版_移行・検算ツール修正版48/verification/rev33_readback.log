@@ -1,9 +1,0 @@
-文字列の検査　PythonのUnicode版 15.0.0
-単独のUnicodeスカラー値 1112064 種で順位計算のID検査と一致
-http://json-schema.org/draft-07/schema# 第24稿 通常・復旧の出力バイト数 760619 533200
-http://json-schema.org/draft-07/schema# 第6.2版 通常・復旧の出力バイト数 760619 533200
-https://json-schema.org/draft/2019-09/schema 第24稿 通常・復旧の出力バイト数 425662 198247
-https://json-schema.org/draft/2019-09/schema 第6.2版 通常・復旧の出力バイト数 425662 198247
-https://json-schema.org/draft/2020-12/schema 第24稿 通常・復旧の出力バイト数 430402 198247
-https://json-schema.org/draft/2020-12/schema 第6.2版 通常・復旧の出力バイト数 430402 198247
-復旧の任意欄に対する規則を独立検査。頭数1～18、両役、配分3種、3状態、3規格 {'PHP読込': 24, '再出力拒否・原本と出力の保護': 6, '明示した正常値': 972, '一つ省略した正常値': 9072, '矛盾拒否': 3888}

@@ -1705,6 +1705,722 @@ trait PredictionExpectedVersionChecks
     }
 
     /**
+     * @ANCHOR-20261217-SIMILAR-WHY  なる 12/17：類似成績の新条件（率と正の母数の組）の試験。0円・読むだけ
+     *   ・新条件の前と後で、役ごとの採否・残った行・適格が変わったレースと、増えた馬の「前は外された理由」を出す
+     *   ・凍結資料の類似成績を馬ごとに分ける：組あり（母数が正）・母数0だけ・率だけ／母数だけ・資料なし。率0％で母数が正の数も数える
+     *   ・AIが類似の系統を「支持あり」（別の有効な支持）と書いて検査を通った行の数
+     */
+    private function runPredictionSimilarWhy(string $arg): void
+    {
+        $dates = array_values(array_filter(array_map('trim', explode(',', $arg))));
+        $NS = '\\App\\Http\\Controllers\\Api\\';
+        $A = $NS . 'AiController'; $I = $NS . 'BaganrikiResponseInspection';
+        $c = app($A); $keep = $I::$similarRequirePositiveSample;
+        $A::$validationSaveOff = true;
+        $num = static fn($v) => (is_object($v) && method_exists($v, 'decimal')) ? (float) $v->decimal() : (is_numeric($v) ? (float) $v : null);
+        $kind = []; $supported = ['前' => 0, '後' => 0]; $changed = 0;
+        $this->line('==== 類似成績の新条件の試験（' . implode('・', $dates) . '・本番の答え 世代0・0円）');
+        try {
+            foreach ($dates as $date) {
+                foreach (\DB::table('t_horse_odds_finder_snapshots')->where('race_id', 'like', str_replace('-', '', $date) . '-%')->where('generation', 0)->orderBy('race_id')->get() as $snap) {
+                    foreach (['1st', '2nd'] as $role) {
+                        $types = null;
+                        $in = \App\Http\Controllers\Api\BaganrikiFrozenInput::forInspection($snap, $role, $types);
+                        if ($role === '2nd') {
+                            foreach ((array) ($in['runners'] ?? []) as $r0) {
+                                $n = (int) $r0['horse_no']; $pairs = [];
+                                foreach ((array) ($in['source_registry'] ?? []) as $id => $e) {
+                                    $name = (string) $id;
+                                    if (!str_starts_with($name, 'similar_') || ($e['scope'] ?? '') !== 'COHORT' || !in_array($n, (array) ($e['applicable_horse_nos'] ?? []), true) || ($e['value'] ?? null) === null) { continue; }
+                                    if (str_ends_with($name, '_top3_rate')) { $pairs[substr($name, 0, -10)]['rate'] = $num($e['value']); }
+                                    if (str_ends_with($name, '_sample_count')) { $pairs[substr($name, 0, -13)]['count'] = $num($e['value']); }
+                                }
+                                $k = '資料なし';
+                                foreach ($pairs as $pr) {
+                                    if (isset($pr['rate'], $pr['count']) && $pr['count'] > 0) { $k = '組あり（母数が正）'; if ($pr['rate'] == 0.0) { $kind['うち率0％・母数が正'] = ($kind['うち率0％・母数が正'] ?? 0) + 1; } break; }
+                                    if (isset($pr['count']) && $pr['count'] == 0.0) { $k = '母数0だけ'; }
+                                    elseif ($k === '資料なし') { $k = '率だけ／母数だけ'; }
+                                }
+                                $kind[$k] = ($kind[$k] ?? 0) + 1;
+                            }
+                        }
+                        $res = [];
+                        foreach (['前' => false, '後' => true] as $lb => $on) {
+                            $I::$similarRequirePositiveSample = $on; $I::$salvageWhy = [];
+                            try { $acc = $c->acceptedHorsesOf((int) $snap->id, $role); } catch (\Throwable $e) { $acc = ['code' => '例外 ' . mb_substr($e->getMessage(), 0, 50), 'merged' => []]; }
+                            $m = is_array($acc['merged'] ?? null) ? $acc['merged'] : [];
+                            $el = []; foreach ($m as $n => $h) { if (is_array($h) && ($h['eligibility'] ?? null) === 'ELIGIBLE') { $el[] = (int) $n; } if (is_array($h) && ($h['family_review']['similar_value']['status'] ?? null) === 'SUPPORTED') { $supported[$lb]++; } }
+                            sort($el);
+                            $res[$lb] = ['code' => (string) ($acc['code'] ?? '?'), 'ok' => (bool) ($acc['ok'] ?? false), 'rows' => array_map('intval', array_keys($m)), 'elig' => $el, 'why' => $I::$salvageWhy];
+                        }
+                        if ($res['前']['rows'] !== $res['後']['rows'] || $res['前']['elig'] !== $res['後']['elig'] || $res['前']['code'] !== $res['後']['code']) {
+                            $changed++;
+                            $plus = array_values(array_diff($res['後']['rows'], $res['前']['rows']));
+                            $this->line(sprintf('  %s %s：前 %s（行 %d・適格 %d）→ 後 %s（行 %d・適格 %d）・増えた行 %s', $snap->race_id, $role,
+                                $res['前']['code'], count($res['前']['rows']), count($res['前']['elig']), $res['後']['code'], count($res['後']['rows']), count($res['後']['elig']), json_encode($plus)));
+                            foreach (array_slice($plus, 0, 5) as $n) { $this->line('      ' . $n . '番の前の外された理由：' . mb_substr((string) ($res['前']['why'][$n] ?? '（記録なし）'), 0, 220)); }
+                        }
+                    }
+                }
+            }
+            $this->line('==== 役の結果が変わった数：' . $changed);
+            $this->line('==== 凍結資料の類似成績（2nd の入力・馬ごと）：' . json_encode($kind, JSON_UNESCAPED_UNICODE));
+            $this->line('==== 類似の系統が「支持あり」で検査を通った行（別の有効な支持・新条件では書き換えない）：' . json_encode($supported, JSON_UNESCAPED_UNICODE));
+        } finally {
+            $I::$similarRequirePositiveSample = $keep; $A::$validationSaveOff = false;
+        }
+    }
+
+    /**
+     * @ANCHOR-20261217-WEEKEND-JUDGE  なる 12/17「技術面の完成判定」の5項目を、記録から数える（0円・AIへは送らない・DBは読むだけ）
+     *   値：日付をカンマでつなぐ（例 2026-12-19,2026-12-20）
+     *   ①公開馬の採点・選出根拠を凍結資料と照合できない（参照が凍結入力に無い）／②誤った根拠（他馬の参照・事実の値が凍結資料と違う）
+     *   ③参考馬（17・18番人気）・公開時点で取消済みの馬の選出／④障害による未公開／⑤発走3分前までの初回公開（分母＝その日の全レース）
+     *   ①②は、公開した馬の行（サーバーの検査を通って選出に使われた行）の根拠・点の参照を、凍結入力の資料と1つずつ照合する
+     *   段階の時刻（入力確定・送信・返事・役の確定・初回公開・取消の反映・再公開）は監査の記録（audit_events）から出す
+     */
+    private function runPredictionWeekendJudge(string $arg): void
+    {
+        $dates = array_values(array_filter(array_map('trim', explode(',', $arg))));
+        foreach ($dates as $d) { if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) !== 1) { $this->error('日付は 2026-12-19,2026-12-20 の形で'); return; } }
+        $A = \App\Http\Controllers\Api\AiController::class;
+        $c = app($A);
+        $A::$validationSaveOff = true;
+        $num = static fn($v) => (is_object($v) && method_exists($v, 'decimal')) ? (string) $v->decimal() : (is_scalar($v) ? (string) $v : json_encode($v));
+        $applies = static function (array $e, int $n): bool {
+            $scope = (string) ($e['scope'] ?? '');
+            if ($scope === 'HORSE' || $scope === 'PAIR') { return in_array($n, array_map('intval', (array) ($e['horse_nos'] ?? [])), true); }
+            if ($scope === 'COHORT') { return in_array($n, array_map('intval', (array) ($e['applicable_horse_nos'] ?? [])), true); }
+            return true;   // レース全体の資料
+        };
+        $tot = ['races' => 0, 'published' => 0, 'in3min' => 0, 'unpub' => 0, 'unpub_system' => 0, 'c1' => 0, 'c2' => 0, 'c3' => 0, 'unchecked' => 0, 'cand' => 0, 'refs' => 0];
+        $this->line('==== 技術面の完成判定（' . implode('・', $dates) . '・0円・読むだけ）');
+        try {
+            foreach ($dates as $date) {
+                foreach (\DB::table('t_horse_odds_finder_races')->where('date', $date)->orderBy('basho')->orderBy('race')->get() as $race) {
+                    $raceId = str_replace('-', '', $date) . '-' . $race->kaisuu . '-' . $race->basho . '-' . $race->day . '-' . $race->race;
+                    $tot['races']++;
+                    $startUs = \App\Http\Controllers\Api\BaganrikiTime::us($date . 'T' . substr((string) $race->start_time, 0, 8) . '+09:00');
+                    $snap = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)->where('generation', 0)->first();   // 凍結入力の本文も要る（検査の読み直しに使う。12/17 1回目は欄を絞って EXPECTED_STORED_JSON）
+                    $ev = $snap === null ? collect() : \DB::table('t_horse_odds_finder_audit_events')->where('snapshot_id', $snap->id)->orderBy('id')->get(['kind', 'happened_at', 'diagnostics']);
+                    $rel = function ($at) use ($startUs) { $u = \App\Http\Controllers\Api\BaganrikiWorker::dbUs($at); return ($u === null || $startUs === null) ? null : round(($u - $startUs) / 1000000, 1); };
+                    $pubs = []; $applied = []; $times = [];
+                    foreach ($ev as $e) {
+                        $dg = json_decode((string) $e->diagnostics, true) ?: [];
+                        if ($e->kind === 'PUBLISHED') { $pubs[] = ['at' => $rel($e->happened_at), 'cands' => array_map('intval', (array) ($dg['candidates'] ?? []))]; }
+                        if ($e->kind === 'R122_LIVE_APPLIED') { $applied[] = ['at' => $rel($e->happened_at), 'after' => array_map('intval', (array) ($dg['cancellations']['後'] ?? []))]; }
+                        if (in_array($e->kind, ['QUEUE_SENT', 'QUEUE_RECEIVED', 'R122_ROLE_SETTLED'], true)) { $times[$e->kind . ' ' . ($dg['role'] ?? '?')] ??= $rel($e->happened_at); }
+                    }
+                    $label = $raceId . '（発走 ' . substr((string) $race->start_time, 0, 5) . '）';
+                    if ($pubs === []) {
+                        $tot['unpub']++;
+                        $np = $ev->firstWhere('kind', 'PREDICTION_NOT_PUBLISHED');
+                        $cat = $np ? (string) ((json_decode((string) $np->diagnostics, true) ?: [])['category'] ?? '?') : ($snap === null ? '凍結なし' : '記録なし');
+                        $sys = !in_array($cat, ['NO_CANDIDATE', 'SELECTION_EMPTY', 'MANUAL_HOLD'], true);
+                        if ($sys) { $tot['unpub_system']++; }
+                        $this->line('  ' . $label . '：未公開（' . $cat . ($sys ? '・障害として数える' : '') . '）');
+                        continue;
+                    }
+                    $tot['published']++;
+                    $first = $pubs[0];
+                    if ($first['at'] !== null && $first['at'] <= -180) { $tot['in3min']++; }
+                    // ③ 参考馬・公開時点で取消済みの馬
+                    $in = \App\Http\Controllers\Api\BaganrikiFrozenInput::forInspection($snap, '1st', $types0);
+                    $rankOf = []; $ref = [];
+                    foreach ((array) ($in['runners'] ?? []) as $r0) { $rankOf[(int) $r0['horse_no']] = (int) $r0['win_rank']; if ((int) $r0['win_rank'] >= 17 || ($r0['band'] ?? null) === 'REF') { $ref[] = (int) $r0['horse_no']; } }
+                    $bad3 = [];
+                    foreach ($pubs as $p) {
+                        $cancelAt = []; foreach ($applied as $ap) { if ($ap['at'] !== null && $p['at'] !== null && $ap['at'] <= $p['at']) { $cancelAt = $ap['after']; } }
+                        foreach ($p['cands'] as $n) {
+                            if (in_array($n, $ref, true)) { $bad3[] = $n . '番（参考馬）@' . $p['at']; }
+                            if (in_array($n, $cancelAt, true)) { $bad3[] = $n . '番（取消済み）@' . $p['at']; }
+                        }
+                    }
+                    $tot['c3'] += count($bad3);
+                    // ①② 最後の公開の馬の行を、凍結資料と照合
+                    $last = end($pubs)['cands']; $c1 = []; $c2 = []; $checked = 0; $refsN = 0;
+                    foreach (['1st', '2nd'] as $role) {
+                        $types = null;
+                        $inR = \App\Http\Controllers\Api\BaganrikiFrozenInput::forInspection($snap, $role, $types);
+                        $reg = (array) ($inR['source_registry'] ?? []);
+                        try { $acc = $c->acceptedHorsesOf((int) $snap->id, $role); } catch (\Throwable $e) { $acc = []; }
+                        $merged = is_array($acc['merged'] ?? null) ? $acc['merged'] : [];
+                        foreach ($last as $n) {
+                            $row = $merged[$n] ?? null;
+                            if (!is_array($row)) { continue; }
+                            $checked++;
+                            $refs = [];
+                            foreach ((array) ($row['evidence'] ?? []) as $e) {
+                                foreach ((array) ($e['source_refs'] ?? []) as $r) { $refs[] = (string) $r; }
+                                foreach ((array) ($e['facts'] ?? []) as $f) {
+                                    $r = (string) ($f['source_ref'] ?? ''); $refs[] = $r;
+                                    if (isset($reg[$r]) && array_key_exists('value', $f) && $num($f['value']) !== $num($reg[$r]['value'] ?? null)
+                                        && !(is_numeric($num($f['value'])) && is_numeric($num($reg[$r]['value'] ?? null)) && abs((float) $num($f['value']) - (float) $num($reg[$r]['value'])) < 1e-9)) {
+                                        $c2[] = $role . ' ' . $n . '番 ' . $r . '（値 ' . $num($f['value']) . '≠' . $num($reg[$r]['value'] ?? null) . '）';
+                                    }
+                                }
+                            }
+                            foreach ((array) ($row['score_evidence'] ?? []) as $k => $se) {
+                                if (($row['scores'][$k] ?? null) === null) { continue; }   // 空欄の点は採点に使っていない
+                                foreach ((array) ($se['source_refs'] ?? []) as $r) { $refs[] = (string) $r; }
+                            }
+                            foreach (array_unique($refs) as $r) {
+                                if ($r === '') { continue; }
+                                $refsN++;
+                                if (!isset($reg[$r])) { $c1[] = $role . ' ' . $n . '番 ' . $r; continue; }
+                                if (!$applies((array) $reg[$r], (int) $n)) { $c2[] = $role . ' ' . $n . '番 ' . $r . '（他馬の資料）'; }
+                            }
+                        }
+                    }
+                    $tot['c1'] += count($c1); $tot['c2'] += count($c2); $tot['cand'] += count($last); $tot['refs'] += $refsN;
+                    if ($checked === 0) { $tot['unchecked']++; }
+                    $this->line(sprintf('  %s：初回公開 %s秒・公開 %d回・最後の候補 %s・照合した行 %d・参照 %d ／ ①%d ②%d ③%d ／ 時刻 %s%s',
+                        $label, json_encode($first['at']), count($pubs), json_encode($last), $checked, $refsN, count($c1), count($c2), count($bad3),
+                        json_encode($times, JSON_UNESCAPED_UNICODE), $applied ? ' ／ 取消の反映 ' . json_encode($applied, JSON_UNESCAPED_UNICODE) : ''));
+                    foreach (array_slice(array_merge($c1, $c2, $bad3), 0, 10) as $x) { $this->line('      ' . $x); }
+                }
+            }
+            $rate = $tot['races'] > 0 ? sprintf('%.1f％', 100 * $tot['in3min'] / $tot['races']) : '-';
+            $this->line('==== 判定');
+            $this->line(sprintf('  ① 根拠を凍結資料と照合できない：%d件（照合した参照 %d・公開馬 %d頭・照合できなかったレース %d）', $tot['c1'], $tot['refs'], $tot['cand'], $tot['unchecked']));
+            $this->line(sprintf('  ② 誤った根拠（他馬の資料・値の違い）：%d件', $tot['c2']));
+            $this->line(sprintf('  ③ 参考馬・取消済みの馬の選出：%d件', $tot['c3']));
+            $this->line(sprintf('  ④ 障害による未公開：%d件（未公開 全部で %d）', $tot['unpub_system'], $tot['unpub']));
+            $this->line(sprintf('  ⑤ 発走3分前までの初回公開：%d／%dレース（%s）', $tot['in3min'], $tot['races'], $rate));
+            $pass = $tot['c1'] === 0 && $tot['c2'] === 0 && $tot['c3'] === 0 && $tot['unpub_system'] === 0 && $tot['unchecked'] === 0 && $tot['races'] > 0 && $tot['in3min'] * 100 >= $tot['races'] * 95;
+            $this->line('==== 技術面：' . ($pass ? '合格' : '不合格または判定できない項目あり'));
+        } finally {
+            $A::$validationSaveOff = false;
+        }
+    }
+
+    /**
+     * @ANCHOR-20261217-MANUAL-HOLD  レース単位の手動の公開停止・解除（なる 12/17）
+     *   値：レースID:on:理由（止める）／レースID:off:理由（外す）／レースID:status（今の状態と履歴）
+     *   ・明確な誤選出が分かったときだけ使う。予想の作り方・採点・選び方は変えない。指定したレースだけに効く
+     *   ・止めているあいだは、画面へ予想を返さず、自動の公開・再公開もしない。外せば、保存済みの公開がそのまま出る
+     */
+    private function runPredictionHold(string $arg): void
+    {
+        $A = \App\Http\Controllers\Api\AiController::class;
+        $parts = explode(':', $arg, 3);
+        $raceId = $parts[0] ?? ''; $act = $parts[1] ?? 'status'; $reason = trim((string) ($parts[2] ?? ''));
+        if (preg_match('/^\d{8}-\d+-\d+-\d+-\d+$/', $raceId) !== 1) { $this->error('レースIDは 20261219-5-06-5-1 の形で指定してください'); return; }
+        if (!in_array($act, ['on', 'off', 'status'], true)) { $this->error('2つ目は on・off・status のどれかです'); return; }
+        if ($act !== 'status') {
+            if ($reason === '') { $this->error('理由を書いてください（例 ' . $raceId . ':' . $act . ':参考馬を選んでいた）'); return; }
+            $A::manualHoldSet($raceId, $act === 'on', $reason);
+            $this->info(($act === 'on' ? '公開を止めました' : '止めを外しました') . '：' . $raceId . '（理由：' . $reason . '）');
+        }
+        $h = $A::manualHoldOf($raceId);
+        $this->line('今の状態：' . ($h === null ? '公開している（止めていない）' : '止めている（' . ($h['at'] ?? '日時不明') . '・' . ($h['reason'] ?? '') . '）'));
+        $p = $A::manualHoldPath($raceId);
+        if (is_file($p)) {
+            foreach ((array) (json_decode((string) file_get_contents($p), true)['history'] ?? []) as $r) { $this->line('  履歴：' . ($r['at'] ?? '') . ' ' . ($r['action'] ?? '') . ' ' . ($r['reason'] ?? '')); }
+        }
+    }
+
+    /**
+     * @ANCHOR-20261217-MANUAL-HOLD  手動の公開停止の試験（0円・AIへは送らない）。値は過去のレースID（世代0の凍結と公開があるもの）
+     *   止める → 画面に返す答えが「止めています」になる・自動の公開が MANUAL_HOLD で断られる → 外す → 元の答えに戻る → 試験のファイルを片付ける
+     */
+    private function runPredictionHoldTest(string $raceId): void
+    {
+        $A = \App\Http\Controllers\Api\AiController::class;
+        $c = app($A);
+        $p = $A::manualHoldPath($raceId);
+        $before = is_file($p) ? (string) file_get_contents($p) : null;
+        $snap = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)->where('generation', 0)->first(['id']);
+        $race = \DB::table('t_horse_odds_finder_races')->get(['date', 'kaisuu', 'basho', 'day', 'race'])
+            ->first(static fn($r) => str_replace('-', '', substr((string) $r->date, 0, 10)) . '-' . $r->kaisuu . '-' . $r->basho . '-' . $r->day . '-' . $r->race === $raceId);
+        if ($snap === null || $race === null) { $this->error('そのレースの凍結（世代0）か出馬表がありません'); return; }
+        $date = substr((string) $race->date, 0, 10);
+        $show = function (string $label) use ($c, $date, $race): ?array {
+            $ans = $c->predictionAnswerForPastRace($date, $race->kaisuu, $race->basho, $race->day, (int) $race->race);
+            $sec = $ans['second'] ?? null;
+            $nums = is_array($sec['merged_horses'] ?? null) ? array_map(static fn($h) => (int) ($h['num'] ?? 0), $sec['merged_horses']) : [];
+            $this->line(sprintf('  %s：状態 %s・候補 %s・理由 %s', $label, (string) ($ans['state'] ?? '?'), json_encode($nums), (string) ($sec['status_reason'] ?? '')));
+            return $ans;
+        };
+        $ok = true;
+        try {
+            $this->line('==== 手動の公開停止の試験：' . $raceId . '（0円・AIへは送らない）');
+            $a0 = $show('止める前');
+            $A::manualHoldSet($raceId, true, '試験');
+            $a1 = $show('止めた後');
+            if (($a1['state'] ?? null) !== 'UNAVAILABLE' || ($a1['second']['merged_horses'] ?? null) !== []) { $ok = false; $this->error('  止めたのに予想が返っています'); }
+            if ($A::manualHoldOf($raceId) === null) { throw new \RuntimeException('止めたはずの状態が読めません（自動公開の試験は行いません）'); }   // 止まっていないのに公開処理を呼ばない
+            $pub = $c->publishPrediction((int) $snap->id);
+            $this->line('  止めた後の自動公開：' . ($pub['code'] ?? '?') . '（' . ($pub['reason'] ?? '') . '）');
+            if (($pub['code'] ?? null) !== 'MANUAL_HOLD') { $ok = false; $this->error('  自動公開が断られていません'); }
+            $A::manualHoldSet($raceId, false, '試験');
+            $a2 = $show('外した後');
+            if (json_encode($a2['second']['merged_horses'] ?? null) !== json_encode($a0['second']['merged_horses'] ?? null)) { $ok = false; $this->error('  外した後の答えが、止める前と違います'); }
+            // @ANCHOR-20261217-MANUAL-HOLD-CANCEL  なる 12/17 ①：止めている間に取消が起きても自動で再公開しない／外した後も取消馬が戻らない（DB は1つの取引の中で動かして必ず巻き戻す）
+            $nums0 = array_map(static fn($h) => (int) ($h['num'] ?? 0), (array) ($a0['second']['merged_horses'] ?? []));
+            if ($nums0 !== []) {
+                $victim = $nums0[0];
+                $pubCount0 = \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snap->id)->count();
+                \DB::beginTransaction();
+                try {
+                    $A::manualHoldSet($raceId, true, '試験（取消）');
+                    $chg = $c->applyLiveChange((int) $snap->id, ['cancellations' => [$victim]]);
+                    $this->line('  止めている間に ' . $victim . '番を取消にした：' . ($chg['code'] ?? '?') . '（' . mb_substr((string) ($chg['reason'] ?? ''), 0, 80) . '）');
+                    if ($A::manualHoldOf($raceId) === null) { throw new \RuntimeException('止めたはずの状態が読めません'); }
+                    $pubC = $c->publishPrediction((int) $snap->id);
+                    $this->line('  取消の後の自動公開：' . ($pubC['code'] ?? '?'));
+                    if (($pubC['code'] ?? null) !== 'MANUAL_HOLD') { $ok = false; $this->error('  止めている間に自動公開が断られていません'); }
+                    $pubCount1 = \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snap->id)->count();
+                    $this->line('  公開の記録の数：' . $pubCount0 . ' → ' . $pubCount1 . '（増えていなければ再公開していない）');
+                    if ($pubCount1 !== $pubCount0) { $ok = false; $this->error('  止めている間に公開の記録が増えました'); }
+                    $A::manualHoldSet($raceId, false, '試験（取消）');
+                    $a3 = $show('取消のあと外した後');
+                    $nums3 = array_map(static fn($h) => (int) ($h['num'] ?? 0), (array) ($a3['second']['merged_horses'] ?? []));
+                    if (str_starts_with((string) ($chg['code'] ?? ''), 'APPLIED') || ($chg['ok'] ?? false)) {
+                        if (in_array($victim, $nums3, true)) { $ok = false; $this->error('  外した後に取消馬 ' . $victim . '番が戻っています'); }
+                        else { $this->line('  外した後も取消馬 ' . $victim . '番は出ていない'); }
+                    } else { $this->line('  （過去のレースのため取消を入れられなかったので、外した後の取消馬の確認はできませんでした）'); }
+                } finally {
+                    \DB::rollBack();
+                    $this->line('  DB を巻き戻した（公開の記録 ' . \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snap->id)->count() . '件・試験の前は ' . $pubCount0 . '件）');
+                }
+            }
+        } catch (\Throwable $e) {
+            $ok = false; $this->error('例外: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());
+        } finally {
+            if ($before === null) { @unlink($p); } else { file_put_contents($p, $before); }   // 試験の前の状態に戻す
+        }
+        $this->line('==== 結果: ' . ($ok ? 'OK（止める・自動公開を断る・外すと元に戻る）' : 'NG'));
+    }
+
+    /**
+     * @ANCHOR-20261216-VERSION-RESULTS  なる 12/16「週末の比較でそろえるもの」：版ごとの成績を同じ決まりで数える（0円・DBは読むだけ）
+     *   値：日付をカンマでつなぐ（例 2026-12-19,2026-12-20）
+     *   ・1頭あたり複勝100円。選出数／的中数／有効額（取消・除外の馬は返還なので除く）／払戻／回収率／未公開数
+     *   ・全レースを主の集計にし、払戻が最も大きかった1レースを除いた数字も並べる（同じ版の比べでは同じレースを除く）
+     *   ・実配信（世代0）と、試験・再構成（世代900）は分けて数える。入力確定の時刻（input_freeze_at）も版ごとに表示する
+     */
+    private function runPredictionVersionResults(string $arg): void
+    {
+        $dates = array_values(array_filter(array_map('trim', explode(',', $arg))));
+        foreach ($dates as $d) { if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) !== 1) { $this->error('日付は 2026-12-19,2026-12-20 の形で指定してください'); return; } }
+        $fuku = function (string $date, string $basho, int $race): ?array {
+            $pay = \DB::table('t_horse_odds_finder_race_result_payout')->where('date', $date)->where('basho_code', $basho)->where('race', $race)->value('fuku');
+            if ($pay === null || trim((string) $pay) === '') { return null; }
+            $o = [];
+            foreach (explode('/', (string) $pay) as $part) { $x = explode('|', $part); if (count($x) === 2 && ctype_digit(trim($x[0]))) { $o[(int) trim($x[0])] = (int) preg_replace('/\D/', '', $x[1]); } }
+            return $o;
+        };
+        $stat = []; $perRace = []; $byBand = [];
+        foreach ($dates as $date) {
+            foreach (\DB::table('t_horse_odds_finder_snapshots')->where('race_id', 'like', str_replace('-', '', $date) . '-%')->orderBy('race_id')->orderBy('generation')->get(['id', 'race_id', 'generation', 'release_version', 'input_freeze_at']) as $snap) {   // 入力の本文は読まない（12/16 1回目：全部読んでメモリ不足）
+                $g = (int) $snap->generation;
+                $kind = $g === 0 ? '実配信' : '試験・再構成（世代' . $g . '）';
+                $ver = (string) $snap->release_version;
+                $key = $kind . '｜' . $ver;
+                $p = explode('-', (string) $snap->race_id);
+                $stat[$key]['レース'] = ($stat[$key]['レース'] ?? 0) + 1;
+                $stat[$key]['入力確定'][(string) substr((string) $snap->input_freeze_at, 11, 8)] = true;
+                $pub = \DB::table('t_horse_odds_finder_publications')->where('snapshot_id', $snap->id)->orderByDesc('id')->first();
+                if ($pub === null) { $stat[$key]['未公開'] = ($stat[$key]['未公開'] ?? 0) + 1; continue; }
+                $cands = array_map(static fn($c) => (int) ($c['horse_no'] ?? 0), (array) json_decode((string) $pub->candidates, true));
+                $bandOfC = []; foreach ((array) json_decode((string) $pub->candidates, true) as $cc) { $bandOfC[(int) ($cc['horse_no'] ?? 0)] = (string) ($cc['band'] ?? '?'); }   // @ANCHOR-20261217-BAND-RESULTS
+                $live = \DB::table('t_horse_odds_finder_live_states')->where('snapshot_id', $snap->id)->value('cancellations');
+                $cancel = array_map('intval', (array) json_decode((string) $live, true));
+                $pay = $fuku($date, $p[2], (int) $p[4]);
+                if ($pay === null) { $stat[$key]['払戻なし（未確定）'] = ($stat[$key]['払戻なし（未確定）'] ?? 0) + 1; continue; }
+                $sel = count($cands); $valid = 0; $hit = 0; $ret = 0;
+                foreach ($cands as $n) {
+                    if (in_array($n, $cancel, true)) { continue; }   // 取消・除外は返還
+                    $valid++;
+                    if (isset($pay[$n])) { $hit++; $ret += $pay[$n]; }
+                    // @ANCHOR-20261217-BAND-RESULTS  なる 12/17 ③：帯（A・B・D）別の的中率と回収率
+                    $bd = $bandOfC[$n] ?? '?';
+                    $byBand[$key][$bd]['選出'] = ($byBand[$key][$bd]['選出'] ?? 0) + 1;
+                    $byBand[$key][$bd]['的中'] = ($byBand[$key][$bd]['的中'] ?? 0) + (isset($pay[$n]) ? 1 : 0);
+                    $byBand[$key][$bd]['払戻'] = ($byBand[$key][$bd]['払戻'] ?? 0) + ($pay[$n] ?? 0);
+                }
+                foreach (['選出' => $sel, '的中' => $hit, '有効額' => $valid * 100, '払戻' => $ret] as $k => $v) { $stat[$key][$k] = ($stat[$key][$k] ?? 0) + $v; }
+                $perRace[$key][(string) $snap->race_id] = ['有効額' => $valid * 100, '払戻' => $ret, '的中' => $hit, '選出' => $sel];
+            }
+        }
+        $this->line('==== 版ごとの成績：' . implode('・', $dates) . '（1頭複勝100円。0円・読むだけ）');
+        foreach ($stat as $key => $s) {
+            $rate = ($s['有効額'] ?? 0) > 0 ? sprintf('%.1f％', 100 * $s['払戻'] / $s['有効額']) : '-';
+            $this->line(sprintf('  %s', $key));
+            $this->line(sprintf('    全レース：レース %d・未公開 %d・選出 %d・的中 %d・有効額 %d円・払戻 %d円・回収率 %s・入力確定の時刻 %d通り',
+                $s['レース'], $s['未公開'] ?? 0, $s['選出'] ?? 0, $s['的中'] ?? 0, $s['有効額'] ?? 0, $s['払戻'] ?? 0, $rate, count($s['入力確定'] ?? [])));
+            $rows = $perRace[$key] ?? [];
+            if ($rows !== []) {
+                uasort($rows, static fn($a, $b) => $b['払戻'] <=> $a['払戻']);
+                $topId = (string) array_key_first($rows); $top = $rows[$topId];
+                $inv = ($s['有効額'] ?? 0) - $top['有効額']; $ret = ($s['払戻'] ?? 0) - $top['払戻'];
+                $this->line(sprintf('    払戻が最も大きい1レース（%s・%d円）を除く：有効額 %d円・払戻 %d円・回収率 %s', $topId, $top['払戻'], $inv, $ret, $inv > 0 ? sprintf('%.1f％', 100 * $ret / $inv) : '-'));
+            }
+            if (($s['払戻なし（未確定）'] ?? 0) > 0) { $this->line('    払戻がまだ無いレース：' . $s['払戻なし（未確定）']); }
+            foreach (($byBand[$key] ?? []) as $bd => $x) {   // @ANCHOR-20261217-BAND-RESULTS（取消・除外の馬は返還なので数えない）
+                $this->line(sprintf('    %s帯：選出 %d・的中 %d（的中率 %.1f％）・有効額 %d円・払戻 %d円・回収率 %.1f％', $bd, $x['選出'], $x['的中'], 100 * $x['的中'] / max(1, $x['選出']), $x['選出'] * 100, $x['払戻'], 100 * $x['払戻'] / max(1, $x['選出'] * 100)));
+            }
+        }
+        $this->line('==== 終わり（世代0＝お客様に出した予想。世代900＝試験・再構成で、実配信には数えない）');
+    }
+
+    /**
+     * @ANCHOR-20261216-SAME-CONDITION  なる 12/16 ⑬A：同じ条件（平地芝・平地ダート・障害の別＋距離mが完全一致）の成績を、サーバーで別に集計する
+     *   【0円・AIへは送らない・DBは読むだけ】結果は storage/app/baganriki/same_condition/日付.json に書き出す（本番の入力・配点には入れない）
+     *   ・窓：凍結時点（input_freeze_at）までに手に入れていた過去走を新しい順に最大10走。取消・除外（距離が空の行）は飛ばす
+     *   ・着順の無い走（距離はある）：中止か結果未確認かを表から区別できないので、窓と同条件の出走数には入れ、n と x には入れない。数は unknown_result に残す
+     *   ・障害：レース名に「障害」があるもの。今回の条件は、レース名に「障害」があるか、コースに「→」があるもの
+     */
+    private function runPredictionSameCondition(string $date): void
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) { $this->error('日付は 2026-12-13 の形で指定してください'); return; }
+        $T = \App\Http\Controllers\Api\BaganrikiTime::class;
+        $kindOfPast = static function (string $raceName, string $dist): ?array {
+            if (preg_match('/^(\d+)/', $dist, $m) !== 1) { return null; }
+            if (mb_strpos($raceName, '障害') !== false) { return ['障害', (int) $m[1]]; }
+            if (str_ends_with($dist, '芝')) { return ['平地芝', (int) $m[1]]; }
+            if (str_ends_with($dist, 'ダ')) { return ['平地ダート', (int) $m[1]]; }
+            return null;
+        };
+        $out = ['date' => $date, 'rule' => 'SAME_CONDITION_V1_20261216', 'races' => []];
+        $tot = ['races' => 0, 'horses' => 0, 'n0_history_short' => 0, 'n0_none_in_window' => 0, 'n_pos' => 0, 'unknown_result_runs' => 0, 'window_lt10' => 0, 'no_kind' => 0];
+        $this->line('==== 同条件成績の別集計：' . $date . '（0円・読むだけ。本番の入力・配点には入れない）');
+        foreach (\DB::table('t_horse_odds_finder_races')->where('date', $date)->orderBy('basho')->orderBy('race')->get() as $race) {
+            $raceId = str_replace('-', '', $date) . '-' . $race->kaisuu . '-' . $race->basho . '-' . $race->day . '-' . $race->race;
+            $snap = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', $raceId)->orderBy('generation')->first();
+            if ($snap === null) { $this->line('  ' . $raceId . '：凍結なし（飛ばす）'); continue; }
+            $in = json_decode((string) $snap->input_json_1st, true);
+            $freezeAt = (string) ($in['input_freeze_at'] ?? $snap->input_freeze_at);
+            $freezeUs = $T::us($freezeAt);
+            $nos = array_map(static fn($r) => (int) $r['horse_no'], (array) ($in['runners'] ?? []));
+            $jump = mb_strpos((string) $race->race_name, '障害') !== false || mb_strpos((string) $race->course, '→') !== false;
+            $nowKind = $jump ? '障害' : ((string) $race->course === '芝' ? '平地芝' : ((string) $race->course === 'ダート' ? '平地ダート' : null));
+            $nowDist = (int) $race->dist;
+            $names = [];
+            foreach (\DB::table('t_horse_odds_finder_horses')->where('date', $date)->where('kaisuu', $race->kaisuu)->where('basho', $race->basho)->where('day', $race->day)->where('race', $race->race)->get(['num', 'name']) as $h) {
+                $names[(int) ltrim((string) $h->num, '0')] = trim((string) $h->name);
+            }
+            $rows = [];
+            $hist = \DB::table('t_horse_odds_finder_shutsuba_history')->whereIn('name', array_values(array_filter($names)))->where('date', '<', $date)
+                ->orderBy('name')->orderByDesc('date')->orderBy('race')->get(['id', 'name', 'date', 'race_name', 'dist', 'finishing_position', 'created_at', 'updated_at']);
+            $byName = []; foreach ($hist as $r) { $byName[(string) $r->name][] = $r; }
+            $tot['races']++;
+            $line = [];
+            foreach ($nos as $no) {
+                $nm = $names[$no] ?? '';
+                $win = 0; $starts = 0; $n = 0; $x = 0; $best = null; $unknown = 0; $noKind = 0; $ids = [];
+                foreach ($byName[$nm] ?? [] as $r) {
+                    if ($win >= 10) { break; }
+                    $av = max((string) $r->created_at, (string) $r->updated_at);
+                    $avUs = $T::us(str_replace(' ', 'T', $av) . '+09:00');
+                    if ($freezeUs !== null && ($avUs === null || $avUs > $freezeUs)) { continue; }   // 凍結の後に手に入れた行は使わない
+                    if (trim((string) $r->dist) === '') { continue; }                               // 取消・除外
+                    $win++;
+                    $k = $kindOfPast((string) $r->race_name, (string) $r->dist);
+                    if ($k === null) { $noKind++; continue; }                                        // 条件不明（古い走で埋めない）
+                    if ($nowKind === null || $k[0] !== $nowKind || $k[1] !== $nowDist) { continue; }
+                    $starts++; $ids[] = (int) $r->id;
+                    $f = $r->finishing_position;
+                    if ($f === null) { $unknown++; continue; }                                       // 中止か結果未確認（区別できない）
+                    $n++; if ((int) $f <= 3) { $x++; } $best = $best === null ? (int) $f : min($best, (int) $f);
+                }
+                $row = ['horse_no' => $no, 'past_window_runs' => $win, 'same_condition_starts' => $starts, 'same_condition_evaluated' => $n,
+                    'same_condition_top3_count' => $x, 'same_condition_top3_rate' => $n > 0 ? round($x / $n, 4) : null, 'same_condition_best_finish' => $best,
+                    'unknown_result' => $unknown, 'condition_unknown' => $noKind, 'source_ids' => $ids,
+                    'zero_reason' => $starts > 0 ? null : ($win < 10 ? 'HISTORY_SHORT' : 'NONE_IN_WINDOW')];
+                $rows[] = $row;
+                $tot['horses']++; $tot['unknown_result_runs'] += $unknown; $tot['no_kind'] += $noKind;
+                if ($win < 10) { $tot['window_lt10']++; }
+                if ($starts === 0) { $tot[$win < 10 ? 'n0_history_short' : 'n0_none_in_window']++; }
+                if ($n > 0) { $tot['n_pos']++; }
+                $line[] = $no . ':' . $starts . '走' . ($n > 0 ? '(' . $x . '/' . $n . ')' : '');
+            }
+            $out['races'][$raceId] = ['condition' => [$nowKind, $nowDist], 'input_freeze_at' => $freezeAt, 'horses' => $rows];
+            $this->line(sprintf('  %s %s%dm：%s', $raceId, (string) $nowKind, $nowDist, implode(' ', $line)));
+        }
+        $this->line('==== まとめ：' . json_encode($tot, JSON_UNESCAPED_UNICODE));
+        $this->line('     （馬番:同条件の出走数(3着内/結果のある走)。n0_history_short＝履歴が10走に満たず該当0、n0_none_in_window＝10走の中に該当0）');
+        // 置き場が作れない・書けないときは、まとめは出したうえで書き出しだけ失敗を表示する（12/16 1回目：storage の権限で止まった）
+        $dir = storage_path('app/baganriki/same_condition');
+        $ok = is_dir($dir) || @mkdir($dir, 0775, true);
+        $ok = $ok && @file_put_contents($dir . '/' . $date . '.json', json_encode($out, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)) !== false;
+        $this->line('==== 書き出し：' . $dir . '/' . $date . '.json' . ($ok ? '' : '（書けませんでした。置き場の権限を確かめてください）'));
+    }
+
+    /**
+     * @ANCHOR-20261216-REPLY-TABLE  なる 12/16（報告⑧への回答・週末前の確認 1・2）
+     *   保存済みの18の答え（原文1st 6・原文2nd 6・追記つき1st 6）ごとに、checkReply の結果、サーバーの検査の結果（検査の直し2つ なし／あり）、
+     *   公開候補（原文1st＋2nd／追記つき1st＋2nd）を並べる。【0円・AIへは送らない・DBは読むだけ・保存しない】
+     *   値：日付（例 2026-12-13。世代900・第6.2.1版の有料の試しの答え）
+     *   ・訂正（修正後）は設定 never のため送っていない＝未評価。checkRecovery の 0／18 は別の数字（ここでは出さない）
+     */
+    private function runPredictionReplyTable(string $date): void
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) { $this->error('日付は 2026-12-13 の形で指定してください'); return; }
+        $NS = '\\App\\Http\\Controllers\\Api\\';
+        $A = $NS . 'AiController'; $S = $NS . 'BaganrikiCandidateSelection'; $SE = $NS . 'BaganrikiSourceEvidence'; $I = $NS . 'BaganrikiResponseInspection';
+        $keepOwner = $SE::$refOwnerPerItem; $keepSim = $I::$similarNoSupportFromOwnStats;
+        self::$trialBands621 = true;
+        $tmp = ''; $made = [];
+        $c = app($A);
+        // 控えの返事（DBに無い返事）を、本番と同じ検査・採否・公開の組み立てに通すための口（保存しない）
+        $setDry = \Closure::bind(function (?string $v): void { $this->dryInspectRaw = $v; }, $c, ltrim($A, '\\'));
+        $readReply = static function (?string $raw): ?array {
+            if ($raw === null || preg_match('/<<<BAGANRIKI_V041_R8_BEGIN>>>(.*)<<<BAGANRIKI_V041_R8_END>>>/s', $raw, $mm) !== 1) { return null; }
+            $j = json_decode(trim($mm[1]), true);
+            return (is_array($j) && is_array($j['horses'] ?? null)) ? $j : null;
+        };
+        $eligOf = static function (array $kept): array {
+            $o = []; foreach ($kept as $n => $h) { if (is_array($h) && ($h['eligibility'] ?? null) === 'ELIGIBLE') { $o[] = (int) $n; } } sort($o); return $o;
+        };
+        $diff = static function (array $before, array $after): string {
+            $plus = array_values(array_diff($after, $before)); $minus = array_values(array_diff($before, $after));
+            if ($plus === [] && $minus === []) { return '変化なし'; }
+            return ($plus !== [] ? '増 ' . json_encode($plus) : '') . ($plus !== [] && $minus !== [] ? '・' : '') . ($minus !== [] ? '減 ' . json_encode($minus) : '');
+        };
+        $sum = []; $why = []; $blankStat = []; $diagByHorse = []; $diagAbort = []; $impact = [];
+        try {
+            [$tmp, $made] = self::yellowTrialBegin();
+            $A::$validationSaveOff = true;
+            $this->line('==== 保存済みの答えの表：' . $date . '（第6.2.1版の有料の試し・世代900。0円・AIへは送らない・保存しない）');
+            $this->line('     検査の直し2つ＝①参照の持ち主違いはその項目だけ空欄 ②類似成績は本人の率と母数があり支持が確認できないとき「支持なし」。本番は今「あり」');
+            $this->line('     訂正（修正後）：設定 never のため送っていない＝未評価');
+            $snaps = \DB::table('t_horse_odds_finder_snapshots')->where('race_id', 'like', str_replace('-', '', $date) . '-%')->where('generation', 900)
+                ->where('release_version', 'like', '%bands621%')->orderBy('race_id')->get();
+            foreach ($snaps as $snap) {
+                $raceId = (string) $snap->race_id;
+                $active = json_decode((string) $snap->frozen_nums, true) ?: [];
+                $raws = []; $diagByHorse = []; $diagAbort = [];   // @ANCHOR-20261217-CANDIDATE-ROW-CHECK レースごとに数え直す
+                foreach (['1st', '2nd'] as $role) {
+                    $att = \DB::table('t_horse_odds_finder_ai_attempts')->where('snapshot_id', $snap->id)->where('role', $role)->where('attempt_no', 0)->where('status', 'RECEIVED')->first();
+                    $raws[$role] = $att !== null ? (string) $att->raw_response : null;
+                }
+                $sf = storage_path('app/baganriki/bands621_shadow/addendum/' . $raceId . '.json');
+                $raws['1st+'] = is_file($sf) ? (string) (json_decode((string) file_get_contents($sf), true)['raw'] ?? '') : null;
+                $this->line('');
+                $this->line('==== ' . $raceId . '（' . count($active) . '頭）');
+                $cases = ['原文1st' => ['1st', '1st'], '原文2nd' => ['2nd', '2nd'], '追記つき1st' => ['1st', '1st+']];
+                foreach ($cases as $cn => [$role, $rk]) {
+                    $raw = $raws[$rk];
+                    if ($raw === null || $raw === '') { $this->line('  ' . $cn . '：保存済みの返事なし'); $sum[$cn]['返事なし'] = ($sum[$cn]['返事なし'] ?? 0) + 1; continue; }
+                    $types = null;
+                    $in = \App\Http\Controllers\Api\BaganrikiFrozenInput::forInspection($snap, $role, $types);
+                    $reply = $readReply($raw);
+                    if ($reply === null) { $cr = '未評価（返事が読めない）'; }
+                    else {
+                        try { \App\Support\Baganriki\Bands621::checkReply($A::bands621CheckerView((array) $in), $reply, true); $cr = '合格'; }
+                        catch (\Throwable $e) { $cr = '不合格（' . mb_substr($e->getMessage(), 0, 70) . '）'; }
+                    }
+                    $sum[$cn]['checkReply ' . preg_replace('/（.*$/u', '', $cr)] = ($sum[$cn]['checkReply ' . preg_replace('/（.*$/u', '', $cr)] ?? 0) + 1;
+                    // @ANCHOR-20261217-CHECKREPLY-ALL  なる 12/16 確認②A：最初の1つで止めずに、不一致を全部（馬番つき）数える。かかった時間も測る
+                    if ($reply !== null && method_exists(\App\Support\Baganriki\Bands621::class, 'diagnoseReply')) {
+                        $t9 = microtime(true);
+                        $all = \App\Support\Baganriki\Bands621::diagnoseReply($A::bands621CheckerView((array) $in), $reply, true);
+                        $ms9 = (int) round((microtime(true) - $t9) * 1000);
+                        $byCode = []; $horses9 = []; $whole = 0; $abort = false;
+                        foreach ($all as $r9) {
+                            if ($r9['horse_no'] !== null) { $diagByHorse[$cn][(int) $r9['horse_no']][$r9['code']] = true; }   // @ANCHOR-20261217-CANDIDATE-ROW-CHECK
+                            $byCode[$r9['code']] = ($byCode[$r9['code']] ?? 0) + 1;
+                            if ($r9['code'] === 'BANDS621_CHECK_ABORTED') { $abort = true; }
+                            if ($r9['horse_no'] === null) { $whole++; } else { $horses9[$r9['horse_no']] = true; }
+                        }
+                        arsort($byCode);
+                        $diagAbort[$cn] = $abort;   // @ANCHOR-20261217-IMPACT-CLASS
+                        $kind9 = static fn(string $code): string => in_array($code, $A::BANDS621_NOTATION_CODES, true) ? '表記' : '影響しうる';
+                        $notation = 0; $affect = 0; foreach ($all as $r9) { if ($r9['code'] === 'BANDS621_CHECK_ABORTED') { continue; } $kind9($r9['code']) === '表記' ? $notation++ : $affect++; }
+                        $first9 = (string) (strtok(preg_replace('/^不合格（|）$/u', '', $cr), ' :：') ?: '');
+                        $this->line(sprintf('      全件の診断：不一致 %d件（表記 %d・影響しうる %d）・馬の行 %d頭・回答全体 %d件%s・%dミリ秒 → %s',
+                            count($all) - ($abort ? 1 : 0), $notation, $affect, count($horses9), $whole, $abort ? '・途中で検査不能' : '', $ms9, json_encode($byCode, JSON_UNESCAPED_UNICODE)));
+                        $sum[$cn]['全件 不一致'] = ($sum[$cn]['全件 不一致'] ?? 0) + count($all) - ($abort ? 1 : 0);
+                        $sum[$cn]['全件 影響しうる'] = ($sum[$cn]['全件 影響しうる'] ?? 0) + $affect;
+                        if ($abort) { $sum[$cn]['全件 検査不能'] = ($sum[$cn]['全件 検査不能'] ?? 0) + 1; }
+                        $sum[$cn]['診断の最大ミリ秒'] = max($sum[$cn]['診断の最大ミリ秒'] ?? 0, $ms9);
+                        if (in_array($first9, $A::BANDS621_NOTATION_CODES, true)) {
+                            $sum['先頭が表記の答え']['件数'] = ($sum['先頭が表記の答え']['件数'] ?? 0) + 1;
+                            if ($affect > 0) { $sum['先頭が表記の答え']['ほかに影響しうる不一致あり'] = ($sum['先頭が表記の答え']['ほかに影響しうる不一致あり'] ?? 0) + 1; }
+                        }
+                    }
+                    $res = [];
+                    foreach (['直しなし' => false, '直しあり' => true] as $fx => $on) {
+                        $SE::$refOwnerPerItem = $on; $I::$similarNoSupportFromOwnStats = $on;
+                        $I::$salvageWhy = [];
+                        try {
+                            $d = $c->dryInspectResult((int) $snap->id, $role, $raw);
+                            $kept = is_array($d['normal_kept'] ?? null) ? $d['normal_kept'] : [];
+                            $res[$fx] = ['code' => (string) ($d['code'] ?? '?'), 'rows' => count($kept), 'elig' => $eligOf($kept),
+                                'complete' => count(array_filter($kept, static fn($h) => is_array($h) && ($h['score_status'] ?? null) === 'complete'))];
+                            if ($on) {
+                                foreach ($I::$salvageWhy as $text) {
+                                    if (preg_match_all('/EXPECTED_[A-Z0-9_]+/', (string) $text, $mm)) { foreach (array_unique($mm[0]) as $code) { $why[$cn][$code] = ($why[$cn][$code] ?? 0) + 1; } }
+                                }
+                                // @ANCHOR-20261216-BLANK-ROWS  なる 12/16 ⑫：系統は「支持あり／なし」と書いてあるのに点が空欄の行。レース数・頭数と、
+                                //   その空欄が埋まれば7項目がそろう頭数、そろえば帯の全適格馬が得点順（SCORE）になる帯の数を数える（点は埋めない・null のまま）
+                                $bandOfNo = []; foreach ((array) ($in['runners'] ?? []) as $r9) { $bandOfNo[(int) $r9['horse_no']] = (string) $r9['band']; }
+                                $bandNow = []; $bandFill = [];
+                                foreach ($kept as $n9 => $h9) {
+                                    if (!is_array($h9)) { continue; }
+                                    $blank = [];
+                                    foreach (['ability' => 'H1', 'market' => 'H2', 'gap' => 'H3', 'win_place' => 'H5'] as $fn9 => $sk9) {
+                                        $st9 = $h9['family_review'][$fn9]['status'] ?? null;
+                                        if ($st9 !== null && $st9 !== 'DATA_MISSING' && ($h9['scores'][$sk9] ?? null) === null) { $blank[] = $sk9; }
+                                    }
+                                    $others = true;
+                                    foreach (array_keys($S::scoreCaps()) as $ck9) { if (!in_array($ck9, $blank, true) && !is_int($h9['scores'][$ck9] ?? null)) { $others = false; } }
+                                    $done9 = ($h9['score_status'] ?? null) === 'complete';
+                                    if (($h9['eligibility'] ?? null) === 'ELIGIBLE') { $b9 = $bandOfNo[(int) $n9] ?? '?'; $bandNow[$b9][] = $done9; $bandFill[$b9][] = $done9 || ($blank !== [] && $others); }
+                                    if ($blank === []) { continue; }
+                                    $blankStat[$cn]['行'] = ($blankStat[$cn]['行'] ?? 0) + 1;
+                                    $blankStat[$cn]['レース'][$raceId] = true;
+                                    if (($h9['eligibility'] ?? null) === 'ELIGIBLE') { $blankStat[$cn]['うち適格'] = ($blankStat[$cn]['うち適格'] ?? 0) + 1; }
+                                    if ($others) { $blankStat[$cn]['埋まれば7項目そろう'] = ($blankStat[$cn]['埋まれば7項目そろう'] ?? 0) + 1; }
+                                    foreach ($blank as $bk9) { $blankStat[$cn]['項目'][$bk9] = ($blankStat[$cn]['項目'][$bk9] ?? 0) + 1; }
+                                }
+                                foreach ($bandNow as $b9 => $list9) {
+                                    if (in_array(false, $list9, true) && !in_array(false, $bandFill[$b9], true)) { $blankStat[$cn]['埋まれば得点順になる帯'] = ($blankStat[$cn]['埋まれば得点順になる帯'] ?? 0) + 1; }
+                                }
+                            }
+                        } catch (\Throwable $e) { $res[$fx] = ['code' => '例外 ' . mb_substr($e->getMessage(), 0, 60), 'rows' => 0, 'elig' => [], 'complete' => 0]; }
+                    }
+                    $a0 = $res['直しなし']; $a1 = $res['直しあり'];
+                    $this->line(sprintf('  %s：checkReply %s', $cn, $cr));
+                    $this->line(sprintf('      サーバーの検査 直しなし：%s・残った行 %d頭・適格 %s・7項目そろい %d頭', $a0['code'], $a0['rows'], json_encode($a0['elig']), $a0['complete']));
+                    $this->line(sprintf('      サーバーの検査 直しあり：%s・残った行 %d頭・適格 %s・7項目そろい %d頭（適格の変化：%s）', $a1['code'], $a1['rows'], json_encode($a1['elig']), $a1['complete'], $diff($a0['elig'], $a1['elig'])));
+                    $sum[$cn]['適格 直しなし'] = ($sum[$cn]['適格 直しなし'] ?? 0) + count($a0['elig']);
+                    $sum[$cn]['適格 直しあり'] = ($sum[$cn]['適格 直しあり'] ?? 0) + count($a1['elig']);
+                }
+                foreach (['原文1st＋2nd' => '1st', '追記つき1st＋2nd' => '1st+'] as $pn => $k1) {
+                    if (($raws[$k1] ?? '') === '' || ($raws['2nd'] ?? '') === '') { $this->line('  公開候補 ' . $pn . '：返事が足りない'); continue; }
+                    $pc = []; $usedRows = []; $stripped = [];
+                    // @ANCHOR-20261217-IMPACT-RESELECT  原文の組だけ、なるさんの指摘が当たった点の項目を空欄にして選出を組み直す（最も厳しく外した場合）
+                    $fxList = ['直しなし' => false, '直しあり' => true] + ($k1 === '1st' ? ['指摘の点を外す' => true] : []);
+                    $itemOfR = static function (string $code): ?string {
+                        if (preg_match('/_(H[1-5]|V2|V5)$/', $code, $mm) === 1) { return $mm[1]; }
+                        if ($code === 'BANDS621_SCORE_MATERIAL_SIMILAR') { return 'H4'; }
+                        if (str_starts_with($code, 'BANDS621_GAP_')) { return 'H3'; }
+                        if (str_starts_with($code, 'BANDS621_MARKET_')) { return 'H2'; }
+                        return null;
+                    };
+                    foreach ($fxList as $fx => $on) {
+                        $SE::$refOwnerPerItem = $on; $I::$similarNoSupportFromOwnStats = $on;
+                        $raw1 = $k1 === '1st+' ? $raws['1st+'] : null;   // 原文の 1st は保存済みの返事をそのまま読む
+                        try {
+                            $sel = $S::submittedPublication($snap, $active, function ($role) use ($c, $snap, $setDry, $raw1, &$usedRows, $fx, $diagByHorse, $itemOfR, &$stripped) {
+                                $setDry($role === '1st' ? $raw1 : null);
+                                try {
+                                    $acc = $c->acceptedHorsesOf((int) $snap->id, $role);
+                                    if ($fx === '直しあり') { $usedRows[$role] = is_array($acc['merged'] ?? null) ? $acc['merged'] : []; }   // @ANCHOR-20261217-IMPACT-CLASS
+                                    if ($fx === '指摘の点を外す' && is_array($acc['merged'] ?? null)) {
+                                        $cnR = $role === '1st' ? '原文1st' : '原文2nd';
+                                        foreach ($acc['merged'] as $nR => $rowR) {
+                                            if (!is_array($rowR)) { continue; }
+                                            $hit = false;
+                                            foreach (array_keys($diagByHorse[$cnR][(int) $nR] ?? []) as $cdR) {
+                                                $itR = $itemOfR($cdR);
+                                                if ($itR !== null && is_int($rowR['scores'][$itR] ?? null)) { $rowR['scores'][$itR] = null; $hit = true; $stripped[$role . ' ' . $nR][] = $itR; }
+                                            }
+                                            if ($hit) {
+                                                $sumR = 0; foreach ((array) $rowR['scores'] as $vR) { if (is_int($vR)) { $sumR += $vR; } }
+                                                $rowR['observed_sum'] = $sumR; $rowR['score_status'] = 'partial'; $rowR['total_score'] = null;
+                                                $acc['merged'][$nR] = $rowR;
+                                            }
+                                        }
+                                    }
+                                    $rk = (($acc['ok'] ?? false) && ($acc['complete'] ?? false) === true) ? $c->markResponseUsed((int) $snap->id, $role, $acc) : null;
+                                } finally { $setDry(null); }
+                                return [$acc, $rk];
+                            });
+                            $pc[$fx] = array_map('intval', array_column((array) ($sel['candidates'] ?? []), 'horse_no'));
+                        } catch (\Throwable $e) {
+                            $pc[$fx] = '公開できない（' . mb_substr($e->getMessage(), 0, 60) . '）';
+                        }
+                    }
+                    // @ANCHOR-20261217-CANDIDATE-ROW-CHECK  なる 12/17：公開予定馬に、なるさんの検査で不一致のある行が使われていないか（馬別。直しありの候補で見る）
+                    if (is_array($pc['直しあり'] ?? null)) {
+                        $c1 = $k1 === '1st+' ? '追記つき1st' : '原文1st';
+                        $parts9 = [];
+                        foreach ($pc['直しあり'] as $hn) {
+                            $n1 = count($diagByHorse[$c1][$hn] ?? []); $n2 = count($diagByHorse['原文2nd'][$hn] ?? []);
+                            $parts9[] = $hn . '番(1st ' . $n1 . '種・2nd ' . $n2 . '種)';
+                            $sum[$pn]['候補の馬'] = ($sum[$pn]['候補の馬'] ?? 0) + 1;
+                            if ($n1 + $n2 > 0) { $sum[$pn]['候補のうち不一致のある行'] = ($sum[$pn]['候補のうち不一致のある行'] ?? 0) + 1; }
+                            if ($n1 === 0 && $n2 === 0) { $sum[$pn]['候補のうち両役とも不一致なし'] = ($sum[$pn]['候補のうち両役とも不一致なし'] ?? 0) + 1; }
+                        }
+                        $this->line('  公開予定馬の行の不一致（なるさんの検査・種類の数）' . $pn . '：' . implode(' ', $parts9));
+                    }
+                    // @ANCHOR-20261217-IMPACT-CLASS  なる 12/17：公開予定馬の不一致を「影響なし／影響あり／確認不能」に分ける（原文の組・直しあり）
+                    //   影響あり＝不一致の指摘が点の項目（H1〜H5・V2・V5）に当たり、その点を実際に採点に使っている（点の合計が変わる）
+                    //   影響なし＝指摘の当たった項目は、サーバーの検査ですでに空欄にしていて採点に使っていない
+                    //   確認不能＝根拠・区分・順位など点の項目に結びつかない不一致がある、または診断が途中で止まり見られていない
+                    if ($k1 === '1st' && is_array($pc['直しあり'] ?? null)) {
+                        $itemOf = static function (string $code): ?string {
+                            if (preg_match('/_(H[1-5]|V2|V5)$/', $code, $mm) === 1) { return $mm[1]; }
+                            if ($code === 'BANDS621_SCORE_MATERIAL_SIMILAR') { return 'H4'; }
+                            if (str_starts_with($code, 'BANDS621_GAP_')) { return 'H3'; }
+                            if (str_starts_with($code, 'BANDS621_MARKET_')) { return 'H2'; }
+                            return null;
+                        };
+                        $rank9 = ['影響なし' => 0, '確認不能' => 1, '影響あり' => 2];
+                        $parts8 = [];
+                        foreach ($pc['直しあり'] as $hn) {
+                            $worst = '影響なし'; $det = [];
+                            foreach (['1st' => '原文1st', '2nd' => '原文2nd'] as $rl => $cn8) {
+                                $row = $usedRows[$rl][$hn] ?? null;
+                                if (!is_array($row)) { continue; }
+                                $codes = array_keys($diagByHorse[$cn8][$hn] ?? []);
+                                $k8 = '影響なし'; $usedItems = []; $unmapped = 0;
+                                foreach ($codes as $cd) {
+                                    $it = $itemOf($cd);
+                                    if ($it === null) { $unmapped++; continue; }
+                                    if (is_int($row['scores'][$it] ?? null)) { $usedItems[$it] = (int) $row['scores'][$it]; }
+                                }
+                                if ($usedItems !== []) { $k8 = '影響あり'; }
+                                elseif ($unmapped > 0 || ($codes === [] && ($diagAbort[$cn8] ?? false))) { $k8 = '確認不能'; }
+                                if ($rank9[$k8] > $rank9[$worst]) { $worst = $k8; }
+                                $det[] = $rl . ' ' . $k8 . ($usedItems ? '（' . implode('・', array_map(static fn($k, $v) => $k . '=' . $v . '点', array_keys($usedItems), $usedItems)) . '）' : '');
+                            }
+                            $impact[$worst] = ($impact[$worst] ?? 0) + 1;
+                            $parts8[] = $hn . '番 ' . $worst . ' [' . implode(' / ', $det) . ']';
+                        }
+                        $this->line('  公開予定馬の影響の区分（原文の組）：' . implode(' ', $parts8));
+                    }
+                    $line = '  公開候補 ' . $pn . '：直しなし ' . (is_array($pc['直しなし']) ? json_encode($pc['直しなし']) : $pc['直しなし'])
+                          . ' → 直しあり ' . (is_array($pc['直しあり']) ? json_encode($pc['直しあり']) : $pc['直しあり']);
+                    if (is_array($pc['直しなし']) && is_array($pc['直しあり'])) {
+                        $same = ($pc['直しなし'] === $pc['直しあり']);
+                        $line .= '（' . ($same ? '変化なし' : (count(array_diff($pc['直しなし'], $pc['直しあり'])) === 0 && count(array_diff($pc['直しあり'], $pc['直しなし'])) === 0 ? '順番だけ' : $diff($pc['直しなし'], $pc['直しあり']))) . '）';
+                        $sum[$pn][$same ? '公開候補 変化なし' : '公開候補 変化あり'] = ($sum[$pn][$same ? '公開候補 変化なし' : '公開候補 変化あり'] ?? 0) + 1;
+                    } else { $sum[$pn]['公開できない'] = ($sum[$pn]['公開できない'] ?? 0) + 1; }
+                    $this->line($line);
+                    if (array_key_exists('指摘の点を外す', $pc)) {
+                        $x = $pc['指摘の点を外す']; $y = $pc['直しあり'];
+                        if (is_array($x) && is_array($y)) {
+                            $plus = array_values(array_diff($x, $y)); $minus = array_values(array_diff($y, $x));
+                            $kindR = ($x === $y) ? '変化なし' : (($plus === [] && $minus === []) ? '順番だけ' : '入れ替わりあり');
+                            $sum['指摘の点を外した組み直し'][$kindR] = ($sum['指摘の点を外した組み直し'][$kindR] ?? 0) + 1;
+                            $this->line('  指摘の点を外して組み直し：' . json_encode($x) . '（今 ' . json_encode($y) . '）→ ' . $kindR . ($plus ? '・入った ' . json_encode($plus) : '') . ($minus ? '・外れた ' . json_encode($minus) : '') . '・外した項目 ' . count($stripped) . '行');
+                        } else { $this->line('  指摘の点を外して組み直し：' . (is_array($x) ? '' : $x)); $sum['指摘の点を外した組み直し']['組み立てできない'] = ($sum['指摘の点を外した組み直し']['組み立てできない'] ?? 0) + 1; }
+                    }
+                }
+            }
+            $this->line('');
+            $this->line('==== まとめ（答え：結果＝件数・頭数）：' . json_encode($sum, JSON_UNESCAPED_UNICODE));
+            foreach ($why as $cn => $list) { arsort($list); $this->line('==== 直しありで行・項目を外した理由 ' . $cn . '（種類＝頭数）：' . json_encode($list, JSON_UNESCAPED_UNICODE)); }
+            $this->line('==== 公開予定馬の影響の区分（原文の組・6レース）：' . json_encode($impact ?? [], JSON_UNESCAPED_UNICODE));
+            foreach ($blankStat as $cn => $bs) { $bs['レース'] = count($bs['レース'] ?? []); $this->line('==== ⑫ 系統は書いてあるのに点が空欄の行 ' . $cn . '（直しあり）：' . json_encode($bs, JSON_UNESCAPED_UNICODE)); }
+            $this->line('==== 終わり（DBは変えていません）');
+        } catch (\Throwable $e) {
+            $this->error('例外: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());
+        } finally {
+            $setDry(null);
+            $A::$validationSaveOff = false;
+            $SE::$refOwnerPerItem = $keepOwner; $I::$similarNoSupportFromOwnStats = $keepSim;
+            self::yellowTrialEnd($tmp, $made);
+            self::$trialBands621 = false;
+        }
+    }
+
+    /**
      * @ANCHOR-20261214-CORRECTION-MOCK  【0円・外部へ送らない】訂正の道すじの模擬の試験（なる 12/14 指示書 第9節）
      *   値：レース:bands621:場面　（例 20261213-5-06-4-8:bands621:good）
      *   場面：off＝訂正の設定が「切」／good＝サーバーが整えた行を訂正として返す模擬／full＝2nd の検査済みの行を借りて全項目をそろえた模擬（1st の訂正として返す。実際のAIの訂正ではない）／outscope＝good に加えて許可の範囲の外の馬も書き換えた模擬／
@@ -2388,6 +3104,9 @@ trait PredictionExpectedVersionChecks
                     if (($h['score_status'] ?? null) !== 'complete' && !$anyNull) { $partialNoNull[$role] = ($partialNoNull[$role] ?? 0) + 1; }
                     $mgComplete = isset($merged[$n]) && ($merged[$n]['score_status'] ?? null) === 'complete';
                     $complete[$b][] = $mgComplete;
+                    // @ANCHOR-20261216-HORSE-COMPLETE  なる 12/16：馬ごとに7項目すべてそろった頭数（役・帯ごと。AIが ELIGIBLE とした馬が分母）
+                    $horseAll7[$role][$b]['適格'] = ($horseAll7[$role][$b]['適格'] ?? 0) + 1;
+                    if ($mgComplete) { $horseAll7[$role][$b]['7項目そろい'] = ($horseAll7[$role][$b]['7項目そろい'] ?? 0) + 1; }
                 }
                 foreach ($complete as $b => $list) {
                     $key = in_array(false, $list, true) ? 'EVIDENCE（採点がそろわない）' : 'SCORE（全頭そろう）';
@@ -2408,6 +3127,7 @@ trait PredictionExpectedVersionChecks
             $this->line(sprintf('==== %s %s帯：%s', $role, $b, implode(' ／ ', $parts)));
         }
         $this->line('==== 帯の順位の決め方（検査後）：' . json_encode($bands, JSON_UNESCAPED_UNICODE));
+        foreach (($horseAll7 ?? []) as $r7 => $bb7) foreach ($bb7 as $b7 => $x7) { $this->line(sprintf('==== 馬ごとの7項目そろい %s %s帯：%d／%d頭（%.1f％）', $r7, $b7, $x7['7項目そろい'] ?? 0, $x7['適格'], 100 * ($x7['7項目そろい'] ?? 0) / max(1, $x7['適格']))); }
         if ($dryStage !== []) { $this->line('==== 控えの返事を本番と同じ検査に通した結果（役：段階/結果＝レース数）：' . json_encode($dryStage, JSON_UNESCAPED_UNICODE)); }   // @ANCHOR-20261214-BANDS621-SHADOW-FIX
         // @ANCHOR-20261214-SCORE-GAP-CHECK-GEN0  同じ馬・同じ項目で、2nd は採点が通ったのに 1st は通らなかった数（1st の種類別）
         foreach ($verdict as $vid => $hs) foreach ($hs as $vn => $ks) foreach ($ks as $vk => $rr) {

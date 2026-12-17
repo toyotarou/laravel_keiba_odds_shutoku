@@ -49,6 +49,8 @@ final class BaganrikiResponseInspection
     /** @ANCHOR-20261214-SIMILAR-NO-SUPPORT  試験用の切り替え。false＝今までどおり（本番）。true にするのは試しのコマンドだけ */
     // public static bool $similarNoSupportFromOwnStats=false;   // 旧（〜20261214）試験のときだけ true
     public static bool $similarNoSupportFromOwnStats=true;   // @ANCHOR-20261214-BANDS621-GO  12/14 豊田さん A：本番でも有効（72レースで今の版の候補は変わらないことを確認）
+    /** @ANCHOR-20261217-SIMILAR-POSITIVE-SAMPLE  なる 12/16 確認①A。false＝旧の動き。保存済みの答えで前後を比べてから true にする */
+    public static bool $similarRequirePositiveSample=false;
 
     private static function defaultFamilyRefs(array $in,int $no,string $family):array
     {
@@ -67,11 +69,30 @@ final class BaganrikiResponseInspection
         //   そうでないと、書き直した行が類似の系統の確かめに落ちて、行ごと使えなくなる（72レースの比較の「①今のまま」で組み立て失敗34を確認）
         elseif ($family==='similar_value' && self::$similarNoSupportFromOwnStats && BaganrikiScoreMaterials::$acceptDerivedSimilarForH4
             && BaganrikiCandidateSelection::scoreYellow($in['prompt_version']??null)) {
+            // foreach ($reg as $id=>$e) {
+            //     $name=(string)$id;
+            //     if (str_starts_with($name,'similar_') && ($e['scope']??'')==='COHORT' && in_array($no,(array)($e['applicable_horse_nos']??[]),true) && ($e['value']??null)!==null
+            //         && (str_ends_with($name,'_top3_rate') || str_ends_with($name,'_sample_count'))) $out[]=$name;
+            // }   // 旧（〜20261217）率か母数のどちらかがあれば参照にしていた
+            // @ANCHOR-20261217-SIMILAR-POSITIVE-SAMPLE  なる 12/16 確認①A：同じ集まりの「率」と「正の母数」が組でそろうときだけ、支持なしの参照にする
+            //   率が0％でも母数が正なら有効。母数0・率だけ・母数だけは参照にしない（→ 資料なし DATA_MISSING のまま。資料不足・判定保留と同じ扱いにはしない）
+            //   ほかの有効な支持（SUPPORTED）がある系統は、呼び出し元で書き換えない（status が SUPPORTED のときは触らない）
+            //   $similarRequirePositiveSample=false にすると旧の動き（前後を比べる試験用）
+            $pairs=[];
             foreach ($reg as $id=>$e) {
                 $name=(string)$id;
-                if (str_starts_with($name,'similar_') && ($e['scope']??'')==='COHORT' && in_array($no,(array)($e['applicable_horse_nos']??[]),true) && ($e['value']??null)!==null
-                    && (str_ends_with($name,'_top3_rate') || str_ends_with($name,'_sample_count'))) $out[]=$name;
+                if (!str_starts_with($name,'similar_') || ($e['scope']??'')!=='COHORT' || !in_array($no,(array)($e['applicable_horse_nos']??[]),true) || ($e['value']??null)===null) continue;
+                if (!self::$similarRequirePositiveSample) {
+                    if (str_ends_with($name,'_top3_rate') || str_ends_with($name,'_sample_count')) $out[]=$name;
+                    continue;
+                }
+                if (str_ends_with($name,'_top3_rate')) $pairs[substr($name,0,-strlen('_top3_rate'))]['rate']=$name;
+                elseif (str_ends_with($name,'_sample_count')) {
+                    $v=$e['value']; $num=(is_object($v) && method_exists($v,'decimal')) ? (float)$v->decimal() : (is_numeric($v) ? (float)$v : null);
+                    if ($num!==null && $num>0) $pairs[substr($name,0,-strlen('_sample_count'))]['count']=$name;
+                }
             }
+            foreach ($pairs as $pr) if (isset($pr['rate'],$pr['count'])) { $out[]=$pr['rate']; $out[]=$pr['count']; }
         }
         return $out;
     }

@@ -1,7 +1,0 @@
-checkReply valid 66
-checkReply invalid 1362
-checkRecovery valid 126
-checkRecovery invalid 546
-PASS 2100
-delegated to schema: extra review key accepted
-delegated to source validation: invalid source on present rank accepted

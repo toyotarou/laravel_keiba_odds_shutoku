@@ -205,6 +205,19 @@ class SummaryAiAnalysisCompensate extends Command
                            // @ANCHOR-20261206-R24-YELLOW-CHECK  第24稿（黄色期待値数・強化版）を、本番のスイッチを入れずに試す
                            . ' {--prediction-json-repair-check= : 【0円・読むだけ】保存済みのAIの返事（指定日以降）を本番の読み取りに通し、読めない返事と、直して読めた返事の数を表示する。値は日付（例 2026-11-25）}'
                            . ' {--prediction-active-version : 今の本番の版・本文の版・切り替えの状態を表示する（読むだけ）}'
+                           // @ANCHOR-20261217-SIMILAR-WHY
+                           . ' {--prediction-similar-why= : 【0円・読むだけ】類似成績の新条件の試験（前後で採否が変わったレース・増えた馬の理由・母数0／率0％／別の支持の数）。値は日付をカンマでつなぐ}'
+                           // @ANCHOR-20261217-WEEKEND-JUDGE
+                           . ' {--prediction-weekend-judge= : 【0円・読むだけ】技術面の完成判定の5項目（根拠の照合・誤った根拠・参考馬と取消馬・障害の未公開・3分前の初回公開率）を記録から数える。値は日付をカンマでつなぐ}'
+                           // @ANCHOR-20261217-MANUAL-HOLD
+                           . ' {--prediction-hold= : レース単位の手動の公開停止・解除。値は レースID:on:理由／レースID:off:理由／レースID:status（明確な誤選出が分かったときだけ使う）}'
+                           . ' {--prediction-hold-test= : 【0円】手動の公開停止の試験。値は過去のレースID（止める→自動公開を断る→外すと元に戻る、を確かめて元の状態に戻す）}'
+                           // @ANCHOR-20261216-VERSION-RESULTS
+                           . ' {--prediction-version-results= : 【0円・読むだけ】版ごとの成績（1頭複勝100円：選出・的中・有効額・払戻・回収率・未公開、払戻最大の1レースを除いた数字）。実配信（世代0）と試験（世代900）を分ける。値は日付をカンマでつなぐ（例 2026-12-19,2026-12-20）}'
+                           // @ANCHOR-20261216-SAME-CONDITION
+                           . ' {--prediction-same-condition= : 【0円・読むだけ】同じ条件（平地芝・平地ダート・障害＋距離が同じ）の過去成績を、凍結時点の直近10走から集計して storage/app/baganriki/same_condition/日付.json に書き出す（本番の入力・配点には入れない）。値は日付（例 2026-12-13）}'
+                           // @ANCHOR-20261216-REPLY-TABLE
+                           . ' {--prediction-reply-table= : 【0円・保存しない】保存済みの18の答え（原文1st・原文2nd・追記つき1st）ごとに、checkReply・サーバーの検査（直しなし／あり）・公開候補を並べる。値は日付（例 2026-12-13）}'
                            . ' {--prediction-recovery-trial= : 【0円・保存しない】復旧の形（recovery_schema）を、検査を通った行から組み立てて、スキーマと checkRecovery にかける試し。値は 日付:bands621[:shadow=名前][:owneritem]}'
                            . ' {--prediction-correction-mock= : 【0円・外部へ送らない】訂正の道すじの模擬の試験。値は レース:bands621:場面（off／good／full／outscope／broken／timeout／notime／onerole）。保存済みの返事と模擬の訂正を差し込み、DBは最後に巻き戻す}'
                            . ' {--prediction-yellow-check-day= : 指定した日（例 2026-12-06）の全レースで、第24稿（黄色期待値数・強化版）としての凍結と、両AIへ送る原文の準備を試す（この実行の中だけ第24稿にする。本番の設定・スイッチは変えない。AIへは送らない・費用0円・レースごとにDBを元に戻す）}'
@@ -290,6 +303,11 @@ class SummaryAiAnalysisCompensate extends Command
     {
         // @ANCHOR-20261214-REF-OWNER-PER-ITEM  試験用：コマンドの前に BAGANRIKI_TRIAL_REF_OWNER_PER_ITEM=1 を付けて手で実行したときだけ、参照の持ち主違いを「その項目だけ」の扱いにする（cron・Web からは付かないので本番は今までどおり）
         // @ANCHOR-20261214-SIMILAR-NO-SUPPORT  試験用：先頭に BAGANRIKI_TRIAL_SIMILAR_NO_SUPPORT=1 を付けて手で実行したときだけ
+        // @ANCHOR-20261217-SIMILAR-POSITIVE-SAMPLE  試験用：先頭に BAGANRIKI_TRIAL_SIMILAR_POSITIVE=1 を付けて手で実行したときだけ、類似の支持なしを「率＋正の母数の組」に限る
+        if (getenv('BAGANRIKI_TRIAL_SIMILAR_POSITIVE') === '1') {
+            \App\Http\Controllers\Api\BaganrikiResponseInspection::$similarRequirePositiveSample = true;
+            $this->line('==== 試験：類似成績の支持なしは「率と正の母数の組」があるときだけにして動かします（本番の決まりは変えません）');
+        }
         if (getenv('BAGANRIKI_TRIAL_SIMILAR_NO_SUPPORT') === '1') {
             \App\Http\Controllers\Api\BaganrikiResponseInspection::$similarNoSupportFromOwnStats = true;
             $this->line('==== 試験：類似成績の率と母数があるときは、類似の系統を「支持は確認できない」として動かします（本番の決まりは変えません）');
@@ -420,6 +438,40 @@ class SummaryAiAnalysisCompensate extends Command
             return;
         }
         // @ANCHOR-20261214-RECOVERY-TRIAL
+        // @ANCHOR-20261217-SIMILAR-WHY
+        if ((string) ($this->option('prediction-similar-why') ?? '') !== '') {
+            $this->runPredictionSimilarWhy((string) $this->option('prediction-similar-why'));
+            return;
+        }
+        // @ANCHOR-20261217-WEEKEND-JUDGE
+        if ((string) ($this->option('prediction-weekend-judge') ?? '') !== '') {
+            $this->runPredictionWeekendJudge((string) $this->option('prediction-weekend-judge'));
+            return;
+        }
+        // @ANCHOR-20261217-MANUAL-HOLD
+        if ((string) ($this->option('prediction-hold') ?? '') !== '') {
+            $this->runPredictionHold((string) $this->option('prediction-hold'));
+            return;
+        }
+        if ((string) ($this->option('prediction-hold-test') ?? '') !== '') {
+            $this->runPredictionHoldTest((string) $this->option('prediction-hold-test'));
+            return;
+        }
+        // @ANCHOR-20261216-VERSION-RESULTS
+        if ((string) ($this->option('prediction-version-results') ?? '') !== '') {
+            $this->runPredictionVersionResults((string) $this->option('prediction-version-results'));
+            return;
+        }
+        // @ANCHOR-20261216-SAME-CONDITION
+        if ((string) ($this->option('prediction-same-condition') ?? '') !== '') {
+            $this->runPredictionSameCondition((string) $this->option('prediction-same-condition'));
+            return;
+        }
+        // @ANCHOR-20261216-REPLY-TABLE
+        if ((string) ($this->option('prediction-reply-table') ?? '') !== '') {
+            $this->runPredictionReplyTable((string) $this->option('prediction-reply-table'));
+            return;
+        }
         if ((string) ($this->option('prediction-recovery-trial') ?? '') !== '') {
             $this->runPredictionRecoveryTrial((string) $this->option('prediction-recovery-trial'));
             return;
